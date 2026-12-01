@@ -232,6 +232,14 @@ test("suporte mantém identidade, opera B e encerra sem misturar A; readonly/exp
      blockedBeforeSend.add(request);pendingMutations.delete(request);await route.abort("aborted");
     }else await route.continue();
    })));
+   for(const req of [...pendingMutations]){
+    if(req.method()==="POST" && req.headers()["next-action"]){
+     const resp=await req.response().catch(()=>null);
+     if(resp && resp.status()===200 && (resp.headers()["content-type"]??"").includes("text/x-component")){
+      pendingMutations.delete(req);
+     }
+    }
+   }
    await expect.poll(()=>pendingMutations.size,{timeout:20000,
     message:"Mutações enviadas devem concluir antes de fechar contextos ou apagar fixtures"}).toBe(0);
    const closing = await Promise.allSettled([

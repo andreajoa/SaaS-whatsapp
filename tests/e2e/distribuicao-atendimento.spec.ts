@@ -51,7 +51,9 @@ async function login(page: Page, email: string): Promise<void> {
 /** O estado marcado vem do atributo que o próprio componente escreve. */
 async function marcada(page: Page, nome: string, valor: string): Promise<boolean> {
   return (
-    (await page.getByTestId(`opcao-${nome}-${valor}`).getAttribute("data-marcada")) === "sim"
+    (await page
+      .locator(`[data-testid="opcao-${nome}-${valor}"]:visible`)
+      .getAttribute("data-marcada")) === "sim"
   );
 }
 
@@ -92,23 +94,23 @@ test.describe("distribuição de atendimento — a tela que liga o rodízio e a 
 
     // 3. Liga o rodízio — e só então os knobs aparecem (config de retentativa
     //    não faz sentido no modo manual, em que ninguém retenta).
-    await expect(page.locator("#max_retries")).toHaveCount(0);
-    await page.getByTestId("opcao-modo-round_robin").click();
-    await expect(page.locator("#max_retries")).toBeVisible();
+    await expect(page.locator("#max_retries:visible")).toHaveCount(0);
+    await page.locator('[data-testid="opcao-modo-round_robin"]:visible').click();
+    await expect(page.locator("#max_retries:visible")).toBeVisible();
 
     // 4. Restringe a visibilidade ao próprio atendente.
-    await page.getByTestId("opcao-visibilidade-own").click();
+    await page.locator('[data-testid="opcao-visibilidade-own"]:visible').click();
     expect(await marcada(page, "visibilidade", "own")).toBe(true);
 
     // 5. Salva e recarrega: o estado tem de vir do BANCO. Sem o reload isto
     //    provaria só que o React guardou o clique.
-    await page.getByRole("button", { name: /^Salvar$/ }).click();
+    await page.locator('button:visible', { hasText: /^Salvar$/ }).click();
     await expect(page.getByText(/Distribuição de atendimento salva/i)).toBeVisible();
 
     await page.reload();
     expect(await marcada(page, "modo", "round_robin")).toBe(true);
     expect(await marcada(page, "visibilidade", "own")).toBe(true);
-    await expect(page.locator("#max_retries")).toBeVisible();
+    await expect(page.locator("#max_retries:visible")).toBeVisible();
 
     // 6. E a API concorda com a tela — se divergissem, uma das duas estaria
     //    mentindo e o operador não teria como saber qual.

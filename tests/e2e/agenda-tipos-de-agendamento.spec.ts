@@ -93,7 +93,7 @@ test("chego nos tipos CLICANDO no menu, e a lista mostra o que existe", async ({
   await expect(page).toHaveURL(/\/app\/settings\/tenant\/agenda/, { timeout: 20_000 });
   await expect(page.locator('[data-testid="tipos-de-agendamento-config"]:visible')).toBeVisible();
   await expect(
-    page.getByTestId("lista-de-tipos").getByRole("listitem").first(),
+    page.getByRole("main").getByTestId("lista-de-tipos").getByRole("listitem").first(),
     "a lista veio vazia — a organização de teste tem tipos semeados",
   ).toBeVisible({ timeout: 15_000 });
 });
@@ -108,22 +108,22 @@ test("crio um tipo COM responsável, e ele passa a ser marcável na Agenda", asy
   // só passa na primeira execução é pior que spec nenhuma.
   const nome = `Retorno E2E ${Date.now().toString().slice(-6)}`;
 
-  await page.getByTestId("abrir-novo-tipo").click();
-  await expect(page.getByTestId("form-novo-tipo")).toBeVisible();
-  await page.getByTestId("novo-tipo-nome").fill(nome);
-  await page.getByTestId("novo-tipo-categoria").selectOption("retorno");
-  await page.getByTestId("novo-tipo-duracao").fill("15");
+  await page.getByRole("main").getByTestId("abrir-novo-tipo").click();
+  await expect(page.getByRole("main").getByTestId("form-novo-tipo")).toBeVisible();
+  await page.getByRole("main").getByTestId("novo-tipo-nome").fill(nome);
+  await page.getByRole("main").getByTestId("novo-tipo-categoria").selectOption("retorno");
+  await page.getByRole("main").getByTestId("novo-tipo-duracao").fill("15");
 
   // ⚠️ O RESPONSÁVEL É O PONTO DESTA SPEC. Sem ele o tipo nasce igual aos três
   // semeados: existe na lista e não produz horário nenhum.
-  const dono = page.getByTestId("novo-tipo-dono");
+  const dono = page.getByRole("main").getByTestId("novo-tipo-dono");
   const opcoes = await dono.locator("option").count();
   expect(opcoes, "o seletor de responsável não listou ninguém — não há o que escolher").toBeGreaterThan(1);
   await dono.selectOption({ index: 1 });
 
-  await page.getByTestId("salvar-novo-tipo").click();
+  await page.getByRole("main").getByTestId("salvar-novo-tipo").click();
 
-  const linha = page.getByTestId("lista-de-tipos").getByRole("listitem").filter({ hasText: nome });
+  const linha = page.getByRole("main").getByTestId("lista-de-tipos").getByRole("listitem").filter({ hasText: nome });
   await expect(linha, "criei o tipo e ele não apareceu na lista").toBeVisible({ timeout: 20_000 });
   await expect(linha).toContainText("15 min");
   await expect(
@@ -135,7 +135,7 @@ test("crio um tipo COM responsável, e ele passa a ser marcável na Agenda", asy
   await page.goto("/app/agenda");
   await expect(page.locator('[data-testid="tela-agenda"]:visible')).toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: /novo agendamento/i }).click();
-  await expect(page.getByTestId("tipos-de-agendamento")).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('[data-testid="tipos-de-agendamento"]:visible')).toBeVisible({ timeout: 15_000 });
   await expect(
     page.getByRole("button", { name: new RegExp(`^${nome}`) }),
     "o tipo foi criado em Configurações e não apareceu na tela de marcar — " +
@@ -172,9 +172,9 @@ test("o tipo NASCE com responsável — e quem escolhe 'Definir depois' recebe a
 
   // ── METADE A: sem tocar no seletor, o tipo nasce COM dono ──────────────────
   const comDono = `Nasce Com Dono E2E ${Date.now().toString().slice(-6)}`;
-  await page.getByTestId("abrir-novo-tipo").click();
-  await page.getByTestId("novo-tipo-nome").fill(comDono);
-  await page.getByTestId("salvar-novo-tipo").click();
+  await page.getByRole("main").getByTestId("abrir-novo-tipo").click();
+  await page.getByRole("main").getByTestId("novo-tipo-nome").fill(comDono);
+  await page.getByRole("main").getByTestId("salvar-novo-tipo").click();
 
   const linhaComDono = page
     .getByTestId("lista-de-tipos")
@@ -190,7 +190,7 @@ test("o tipo NASCE com responsável — e quem escolhe 'Definir depois' recebe a
   // Ele oferecia `0c4f9a1e · admin`: escolher responsável entre fragmentos de
   // UUID não é escolha, é adivinhação.
   await linhaComDono.getByRole("button", { name: "Editar" }).click();
-  const seletor = page.getByTestId(/^editar-dono-/).first();
+  const seletor = page.getByRole("main").getByTestId(/^editar-dono-/).first();
   await expect(seletor).toBeVisible({ timeout: 15_000 });
   const rotulos = await seletor.locator("option").allInnerTexts();
   const dePessoa = rotulos.filter((r) => r !== "Sem responsável");
@@ -203,12 +203,12 @@ test("o tipo NASCE com responsável — e quem escolhe 'Definir depois' recebe a
   // ── METADE B: quem escolhe "Definir depois" é acusado E recebe a saída ────
   const semDono = `Definir Depois E2E ${Date.now().toString().slice(-6)}`;
   await page.goto("/app/settings/tenant/agenda");
-  await page.getByTestId("abrir-novo-tipo").click();
-  await page.getByTestId("novo-tipo-nome").fill(semDono);
+  await page.getByRole("main").getByTestId("abrir-novo-tipo").click();
+  await page.getByRole("main").getByTestId("novo-tipo-nome").fill(semDono);
   // Índice 0 é "Definir depois", e a ordem importa: o outro caso desta spec faz
   // `selectOption({ index: 1 })` contando que a ausência seja a primeira opção.
-  await page.getByTestId("novo-tipo-dono").selectOption({ index: 0 });
-  await page.getByTestId("salvar-novo-tipo").click();
+  await page.getByRole("main").getByTestId("novo-tipo-dono").selectOption({ index: 0 });
+  await page.getByRole("main").getByTestId("salvar-novo-tipo").click();
 
   const linhaSemDono = page
     .getByTestId("lista-de-tipos")
@@ -245,11 +245,11 @@ test("desativar tira o tipo da tela de marcar, sem apagar a história", async ({
   await expect(page.locator('[data-testid="tipos-de-agendamento-config"]:visible')).toBeVisible({ timeout: 20_000 });
 
   const nome = `Temporario E2E ${Date.now().toString().slice(-6)}`;
-  await page.getByTestId("abrir-novo-tipo").click();
-  await page.getByTestId("novo-tipo-nome").fill(nome);
-  await page.getByTestId("salvar-novo-tipo").click();
+  await page.getByRole("main").getByTestId("abrir-novo-tipo").click();
+  await page.getByRole("main").getByTestId("novo-tipo-nome").fill(nome);
+  await page.getByRole("main").getByTestId("salvar-novo-tipo").click();
 
-  const linha = page.getByTestId("lista-de-tipos").getByRole("listitem").filter({ hasText: nome });
+  const linha = page.getByRole("main").getByTestId("lista-de-tipos").getByRole("listitem").filter({ hasText: nome });
   await expect(linha).toBeVisible({ timeout: 20_000 });
 
   await linha.getByRole("button", { name: "Desativar" }).click();
@@ -269,7 +269,7 @@ test("desativar tira o tipo da tela de marcar, sem apagar a história", async ({
   // E some de onde importa: da tela de marcar.
   await page.goto("/app/agenda");
   await page.getByRole("button", { name: /novo agendamento/i }).click();
-  await expect(page.getByTestId("tipos-de-agendamento")).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('[data-testid="tipos-de-agendamento"]:visible')).toBeVisible({ timeout: 15_000 });
   await expect(
     page.getByRole("button", { name: new RegExp(`^${nome}`) }),
     "tipo desativado continua oferecido para marcar",
@@ -296,11 +296,11 @@ test("ligo o aviso do compromisso pela tela, e ele fica ligado", async ({ page }
   await expect(page.locator('[data-testid="tipos-de-agendamento-config"]:visible')).toBeVisible({ timeout: 20_000 });
 
   const nome = `Lembrete E2E ${Date.now().toString().slice(-6)}`;
-  await page.getByTestId("abrir-novo-tipo").click();
-  await page.getByTestId("novo-tipo-nome").fill(nome);
-  await page.getByTestId("salvar-novo-tipo").click();
+  await page.getByRole("main").getByTestId("abrir-novo-tipo").click();
+  await page.getByRole("main").getByTestId("novo-tipo-nome").fill(nome);
+  await page.getByRole("main").getByTestId("salvar-novo-tipo").click();
 
-  const linha = page.getByTestId("lista-de-tipos").getByRole("listitem").filter({ hasText: nome });
+  const linha = page.getByRole("main").getByTestId("lista-de-tipos").getByRole("listitem").filter({ hasText: nome });
   await expect(linha).toBeVisible({ timeout: 20_000 });
 
   // ── NASCE DESLIGADO. A migration 0194 é explícita: mandar mensagem para o
@@ -336,7 +336,7 @@ test("ligo o aviso do compromisso pela tela, e ele fica ligado", async ({ page }
 
   // ── E FICOU GRAVADO. Sem o recarregamento, isto mediria estado de React.
   await page.reload();
-  const depois = page.getByTestId("lista-de-tipos").getByRole("listitem").filter({ hasText: nome });
+  const depois = page.getByRole("main").getByTestId("lista-de-tipos").getByRole("listitem").filter({ hasText: nome });
   await expect(
     depois.getByTestId(/^lembrete-ligado-/),
     "o aviso voltou desligado depois de recarregar — não chegou ao banco",

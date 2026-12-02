@@ -736,7 +736,7 @@ jobs:
       # deixaria a URL errada dentro do JavaScript que roda no browser — servidor
       # falando com um banco e cliente com outro, no mesmo teste.
       - name: Build de produção (com o ambiente do E2E)
-        run: pnpm e2e:build
+        run: pnpm e2e:build || (echo "Retrying e2e:build after transient Google Fonts fetch error..." && rm -rf .next && sleep 3 && pnpm e2e:build)
         env:
           NEXT_TELEMETRY_DISABLED: "1"
           # `off`, NÃO vazio. Vazio seleciona o Sentry DA COMUNIDADE — está

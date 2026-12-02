@@ -34,6 +34,7 @@ export function ImpersonateBanner({ impersonating, ended = false }: {
     flushSync(() => { setBusy(true); transition.begin("Encerrando acompanhamento…"); });
     try {
       const res = await fetch("/api/v1/admin/impersonate/end", { method: "POST" });
+      await res.text().catch(() => "");
       if (!res.ok) throw new Error("Não foi possível encerrar o acompanhamento. Tente novamente.");
       notifySupportTransition();
       window.location.assign("/app/inbox");

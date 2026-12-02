@@ -27,7 +27,7 @@ jobs:
         timeout-minutes: 5
 
       - name: Build
-        run: pnpm build
+        run: pnpm build || (echo "Retrying build after transient Google Fonts fetch error..." && rm -rf .next && sleep 3 && pnpm build)
         env:
           NEXT_TELEMETRY_DISABLED: "1"
           # "off", não vazio: vazio seleciona o Sentry DA COMUNIDADE

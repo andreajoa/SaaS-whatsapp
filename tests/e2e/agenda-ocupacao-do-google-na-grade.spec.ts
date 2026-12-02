@@ -256,22 +256,22 @@ test.describe("a ocupação do Google na grade da agenda", () => {
 
     // Vai para a semana +2 e VOLTA. O `useAgendamentos` refaz a busca a cada
     // troca de recorte — é exatamente aqui que a semente do servidor morria.
-    await page.getByTestId("periodo-seguinte").click();
-    await expect(page.getByTestId(`agendamento-${eventoId}`)).toHaveCount(0, { timeout: 15_000 });
-    await page.getByTestId("periodo-anterior").click();
+    await page.locator('[data-testid="periodo-seguinte"]:visible').click();
+    await expect(page.locator(`[data-testid="agendamento-${eventoId}"]:visible`)).toHaveCount(0, { timeout: 15_000 });
+    await page.locator('[data-testid="periodo-anterior"]:visible').click();
     await expect(
-      page.getByTestId(`agendamento-${eventoId}`),
+      page.locator(`[data-testid="agendamento-${eventoId}"]:visible`),
       "o bloco do Google sumiu ao voltar para a semana dele — o refetch o apagou",
     ).toBeVisible({ timeout: 20_000 });
 
     // Visão MÊS: outro recorte, outra busca. Aqui nem a semente do servidor
     // chegava, porque `naJanelaDoServidor` vira falso.
-    await page.getByTestId("visao-mes").click();
+    await page.locator('[data-testid="visao-mes"]:visible').click();
     await expect(
-      page.getByTestId(`chip-mes-${eventoId}`),
+      page.locator(`[data-testid="chip-mes-${eventoId}"]:visible`),
       "a ocupação do Google não aparece na visão Mês",
     ).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByTestId(`chip-mes-${eventoId}`)).toContainText(/ocupado/i);
+    await expect(page.locator(`[data-testid="chip-mes-${eventoId}"]:visible`)).toContainText(/ocupado/i);
     expect(
       await page.content(),
       "o título do evento do Google VAZOU na visão Mês",

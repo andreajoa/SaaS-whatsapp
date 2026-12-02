@@ -55,7 +55,10 @@ test.describe("moeda da organização", () => {
   test.afterEach(async ({ page }) => {
     // Devolve o padrão para não vazar estado a outros specs do mesmo banco.
     await page.goto("/app/settings/tenant");
-    const moeda = page.locator("#currency");
+    const moeda = page.locator("#currency:visible");
+    if (!/\/login/.test(page.url())) {
+      await moeda.waitFor({ state: "visible", timeout: 10_000 }).catch(() => {});
+    }
     if (await moeda.isVisible().catch(() => false)) {
       await moeda.click();
       await page.getByRole("option", { name: /^BRL/ }).click();
@@ -68,7 +71,7 @@ test.describe("moeda da organização", () => {
     await loginAdmin(page);
     await page.goto("/app/settings/tenant");
 
-    const moeda = page.locator("#currency");
+    const moeda = page.locator("#currency:visible");
     await expect(moeda).toBeVisible();
     // Estado inicial: a única organização deste banco local nasce em BRL.
     await expect(moeda).toContainText("BRL");
@@ -87,7 +90,7 @@ test.describe("moeda da organização", () => {
     // a BRL — foi exatamente o defeito que o seletor de idioma do perfil teve
     // meses antes desta feature.
     await page.reload();
-    await expect(page.locator("#currency")).toContainText("MXN");
+    await expect(page.locator("#currency:visible")).toContainText("MXN");
 
     await page.screenshot({ path: path.join(EVIDENCE, "moeda-03-mxn-apos-reload.png") });
   });
@@ -97,24 +100,26 @@ test.describe("moeda da organização", () => {
 
     // Precondição: a organização precisa estar em MXN para este produto herdar.
     await page.goto("/app/settings/tenant");
-    await page.locator("#currency").click();
+    const moeda = page.locator("#currency:visible");
+    await expect(moeda).toBeVisible();
+    await moeda.click();
     await page.getByRole("option", { name: /^MXN/ }).click();
     await page.getByRole("button", { name: /salvar/i }).click();
     await expect(page.getByText(/organiza..o atualizada/i)).toBeVisible({ timeout: 10_000 });
 
     await page.goto("/app/products");
-    await expect(page.getByTestId("tela-produtos")).toBeVisible();
-    await page.getByTestId("novo-produto").click();
-    await expect(page.getByTestId("form-produto")).toBeVisible();
+    await expect(page.locator('[data-testid="tela-produtos"]:visible')).toBeVisible();
+    await page.locator('[data-testid="novo-produto"]:visible').click();
+    await expect(page.locator('[data-testid="form-produto"]:visible')).toBeVisible();
 
     const codigo = `E2E-MXN-${SUFIXO}`;
-    await page.getByTestId("produto-codigo").fill(codigo);
+    await page.locator('[data-testid="produto-codigo"]:visible').fill(codigo);
     await page.getByLabel(/^Nome$/).fill("Producto de prueba MXN");
-    await page.getByTestId("produto-preco").fill("249,90");
-    await page.getByTestId("salvar-produto").click();
+    await page.locator('[data-testid="produto-preco"]:visible').fill("249,90");
+    await page.locator('[data-testid="salvar-produto"]:visible').click();
     await expect(page.getByText(/produto cadastrado/i)).toBeVisible({ timeout: 15_000 });
 
-    const linha = page.getByTestId(`produto-${codigo}`);
+    const linha = page.locator(`[data-testid="produto-${codigo}"]:visible`);
     await expect(linha).toBeVisible({ timeout: 15_000 });
 
     // ⚠️ A ASSERÇÃO É O NÚMERO, não a presença da linha. `comoMoeda()` (o

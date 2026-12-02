@@ -64,14 +64,14 @@ const DIAS_POR_SEMANA = 7;
  * busca quando o recorte muda, e medir no meio da troca lê a semana velha.
  */
 export async function irParaASemanaSeguinte(page: Page): Promise<string[]> {
-  const colunas = page.locator('[data-testid^="coluna-dia-"]');
+  const colunas = page.locator('[data-testid^="coluna-dia-"]:visible');
   await expect(
     colunas.first(),
     "a grade não desenhou dia nenhum — a tela da agenda não chegou a montar",
   ).toBeAttached({ timeout: 25_000 });
   const antes = await diasDesenhados(page);
 
-  await page.getByTestId("periodo-seguinte").click();
+  await page.locator('[data-testid="periodo-seguinte"]:visible').click();
 
   await expect
     .poll(async () => (await diasDesenhados(page))[0] ?? "", {
@@ -113,7 +113,7 @@ export async function irParaASemanaDoCompromisso(page: Page, instanteISO: string
   }, instanteISO);
 
   await expect(
-    page.locator('[data-testid^="coluna-dia-"]').first(),
+    page.locator('[data-testid^="coluna-dia-"]:visible').first(),
     "a grade não desenhou dia nenhum — a tela da agenda não chegou a montar",
   ).toBeAttached({ timeout: 25_000 });
 
@@ -137,7 +137,7 @@ export async function irParaASemanaDoCompromisso(page: Page, instanteISO: string
 export async function diasDesenhados(page: Page): Promise<string[]> {
   return (
     await page
-      .locator('[data-testid^="coluna-dia-"]')
+      .locator('[data-testid^="coluna-dia-"]:visible')
       .evaluateAll((els) => els.map((el) => el.getAttribute("data-testid")!.replace("coluna-dia-", "")))
   ).sort();
 }
@@ -158,22 +158,22 @@ export async function escolherDiaDesenhado(page: Page, dias: readonly string[]):
   const disponiveis = async (): Promise<string[]> =>
     (
       await page
-        .locator('[data-testid^="dia-"][data-disponivel="true"]')
+        .locator('[data-testid^="dia-"][data-disponivel="true"]:visible')
         .evaluateAll((els) => els.map((el) => el.getAttribute("data-testid")!.slice(4)))
     ).filter((k) => dias.includes(k));
 
   // Até a consulta de horários responder, TODO dia nasce indisponível — uma
   // varredura feita antes disso leria "nenhum dia da semana desenhada" onde há.
   await expect(
-    page.locator('[data-testid^="dia-"][data-disponivel="true"]').first(),
+    page.locator('[data-testid^="dia-"][data-disponivel="true"]:visible').first(),
     "nenhum dia disponível no painel — o seed da agenda não deixou jornada publicada",
   ).toBeVisible({ timeout: 20_000 });
 
   let candidatos = await disponiveis();
   if (candidatos.length === 0) {
-    await page.getByTestId("mes-seguinte").click();
+    await page.locator('[data-testid="mes-seguinte"]:visible').click();
     await expect(
-      page.locator('[data-testid^="dia-"][data-disponivel="true"]').first(),
+      page.locator('[data-testid^="dia-"][data-disponivel="true"]:visible').first(),
       "nem o mês seguinte oferece dia — a janela de busca do painel é de 30 dias",
     ).toBeVisible({ timeout: 20_000 });
     candidatos = await disponiveis();
@@ -185,7 +185,7 @@ export async function escolherDiaDesenhado(page: Page, dias: readonly string[]):
     `nenhum dia da semana desenhada (${dias.join(", ")}) está disponível no painel — ` +
       "o alvo e a grade deixariam de falar do mesmo período",
   ).toBeTruthy();
-  await page.getByTestId(`dia-${escolhido}`).click();
+  await page.locator(`[data-testid="dia-${escolhido}"]:visible`).click();
   return escolhido!;
 }
 
@@ -232,14 +232,14 @@ async function diasCheios(page: Page): Promise<string[]> {
       return `${d.getFullYear()}-${dd(d.getMonth() + 1)}-${dd(d.getDate())}`;
     });
     const chaves = await page
-      .locator('[data-testid^="dia-"][data-disponivel="true"]')
+      .locator('[data-testid^="dia-"][data-disponivel="true"]:visible')
       .evaluateAll((els) => els.map((el) => el.getAttribute("data-testid")!.slice(4)));
     // `yyyy-MM-dd` compara como texto na mesma ordem em que compara como data.
     return chaves.filter((k) => k > hoje).sort();
   };
 
   await expect(
-    page.locator('[data-testid^="dia-"][data-disponivel="true"]').first(),
+    page.locator('[data-testid^="dia-"][data-disponivel="true"]:visible').first(),
     "nenhum dia disponível — o seed da agenda não deixou jornada publicada, e sem " +
       "dia clicável a coluna de horários nunca abre (o defeito ficaria invisível)",
   ).toBeVisible({ timeout: 20_000 });
@@ -251,9 +251,9 @@ async function diasCheios(page: Page): Promise<string[]> {
   // mês seguinte, e o mini-calendário só torna clicável o que é `isSameMonth` do
   // mês em tela. Sem este passo as specs reprovariam nos dias 30/31 — a mesma
   // classe de vermelho-por-calendário que este módulo existe para fechar.
-  await page.getByTestId("mes-seguinte").click();
+  await page.locator('[data-testid="mes-seguinte"]:visible').click();
   await expect(
-    page.locator('[data-testid^="dia-"][data-disponivel="true"]').first(),
+    page.locator('[data-testid^="dia-"][data-disponivel="true"]:visible').first(),
     "nem o mês seguinte oferece dia — a janela de busca da tela é de 30 dias",
   ).toBeVisible({ timeout: 20_000 });
   return varrer();
@@ -272,7 +272,7 @@ function exigirDia(cheios: readonly string[], qual: string): string {
 /** O PRIMEIRO dia cheio que o painel oferece. Clica nele e devolve a chave. */
 export async function escolherPrimeiroDiaCheio(page: Page): Promise<string> {
   const dia = exigirDia(await diasCheios(page), "primeiro");
-  await page.getByTestId(`dia-${dia}`).click();
+  await page.locator(`[data-testid="dia-${dia}"]:visible`).click();
   return dia;
 }
 
@@ -288,6 +288,6 @@ export async function escolherPrimeiroDiaCheio(page: Page): Promise<string> {
  */
 export async function escolherUltimoDiaCheio(page: Page): Promise<string> {
   const dia = exigirDia(await diasCheios(page), "ultimo");
-  await page.getByTestId(`dia-${dia}`).click();
+  await page.locator(`[data-testid="dia-${dia}"]:visible`).click();
   return dia;
 }

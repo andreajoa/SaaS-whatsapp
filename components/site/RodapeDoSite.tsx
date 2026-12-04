@@ -22,6 +22,22 @@ const MARCA_RECLAME_AQUI = ["Reclame", "AQUI"] as const;
  * conexão pela API oficial da Meta, LGPD (pedidos de titular, anonimização,
  * DPA publicado) e cancelamento em um clique pelo portal do Stripe.
  */
+/** Links discretos para os outros produtos do mesmo dono (NovaMail e NexaCloud). */
+const PARCEIROS = {
+  pt: [
+    { prefixo: "Parceiros:", href: "https://app.novamail.nexaclouds.online/pt/", rotulo: "E-mail marketing NovaMail" },
+    { prefixo: "", href: "https://nexaclouds.online/", rotulo: "Hospedagem de sites NexaCloud" },
+  ],
+  es: [
+    { prefixo: "Socios:", href: "https://app.novamail.nexaclouds.online/", rotulo: "Email marketing NovaMail" },
+    { prefixo: "", href: "https://nexaclouds.online/", rotulo: "Hosting web NexaCloud" },
+  ],
+  en: [
+    { prefixo: "Partners:", href: "https://app.novamail.nexaclouds.online/", rotulo: "NovaMail email marketing" },
+    { prefixo: "", href: "https://nexaclouds.online/", rotulo: "NexaCloud web hosting" },
+  ],
+} as const;
+
 export function RodapeDoSite({ nome, idioma = "pt-BR" }: { nome: string; idioma?: IdiomaDoSite }) {
   const t = (texto: string) => textoDoSite(texto, idioma);
   if (!instalacaoCobra()) {
@@ -183,6 +199,14 @@ export function RodapeDoSite({ nome, idioma = "pt-BR" }: { nome: string; idioma?
         <p className={styles.base}>
           © {new Date().getFullYear()} {nome}.{" "}
           {t("Atendimento e vendas por WhatsApp para empresas de todo o Brasil.")}
+        </p>
+        <p className={styles.parceiros}>
+          {PARCEIROS[idioma === "pt-BR" ? "pt" : idioma === "es" ? "es" : "en"].map((p, i) => (
+            <span key={p.href}>
+              {i === 0 ? `${p.prefixo} ` : " · "}
+              <a href={p.href}>{p.rotulo}</a>
+            </span>
+          ))}
         </p>
       </div>
     </footer>

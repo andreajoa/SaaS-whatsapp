@@ -52,19 +52,32 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "*.supabase.in" },
     ],
   },
+  async redirects() {
+    return [
+      { source: "/termos", destination: "/legal/terms", permanent: true },
+      { source: "/privacidade", destination: "/legal/privacy", permanent: true },
+    ];
+  },
   async headers() {
     const scriptSrc =
       process.env.NODE_ENV === "production"
         ? "script-src 'self' 'unsafe-inline' https://js.stripe.com"
         : "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com";
+    const allowLocalLoopback =
+      process.env.NODE_ENV !== "production" ||
+      /^http:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(
+        process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
+      );
+    const localHttp = allowLocalLoopback ? " http://127.0.0.1:* http://localhost:*" : "";
+    const localWs = allowLocalLoopback ? " ws://127.0.0.1:* ws://localhost:*" : "";
     const csp = [
       "default-src 'self'",
       scriptSrc,
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https: http://127.0.0.1:* http://localhost:*",
+      `img-src 'self' data: blob: https:${localHttp}`,
       "font-src 'self' data:",
-      "media-src 'self' blob: https: http://127.0.0.1:* http://localhost:*",
-      "connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*",
+      `media-src 'self' blob: https:${localHttp}`,
+      `connect-src 'self' https: wss:${localHttp}${localWs}`,
       "frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://checkout.stripe.com",
       "worker-src 'self' blob:",
       "object-src 'none'",

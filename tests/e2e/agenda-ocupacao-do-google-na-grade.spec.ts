@@ -87,7 +87,7 @@ async function entrar(page: Page, creds: Creds) {
   await page.getByRole("button", { name: /entrar/i }).click();
   await page.waitForURL(/\/app(\/|$)/, { timeout: 20_000 });
   await page.goto("/app/agenda");
-  await expect(page.getByTestId("tela-agenda")).toBeVisible({ timeout: 25_000 });
+  await expect(page.locator('[data-testid="tela-agenda"]:visible')).toBeVisible({ timeout: 25_000 });
 }
 
 /** A conexão do Google que o evento externo pendura. Idempotente. */
@@ -173,7 +173,7 @@ test.describe("a ocupação do Google na grade da agenda", () => {
     // 2ª passada: RECARREGA e navega de novo. Depois disto a semente do servidor
     // não cobre mais a semana em tela — o que estiver desenhado veio da rota.
     await page.reload();
-    await expect(page.getByTestId("tela-agenda")).toBeVisible({ timeout: 25_000 });
+    await expect(page.locator('[data-testid="tela-agenda"]:visible')).toBeVisible({ timeout: 25_000 });
     const diasDepois = await irParaASemanaSeguinte(page);
     expect(diasDepois, "a semana desenhada mudou entre as duas passadas").toContain(alvo);
 
@@ -250,28 +250,28 @@ test.describe("a ocupação do Google na grade da agenda", () => {
     const eventoId = (evento as { id: string }).id;
 
     await page.reload();
-    await expect(page.getByTestId("tela-agenda")).toBeVisible({ timeout: 25_000 });
+    await expect(page.locator('[data-testid="tela-agenda"]:visible')).toBeVisible({ timeout: 25_000 });
     await irParaASemanaSeguinte(page);
     await expect(page.getByTestId(`agendamento-${eventoId}`)).toBeVisible({ timeout: 20_000 });
 
     // Vai para a semana +2 e VOLTA. O `useAgendamentos` refaz a busca a cada
     // troca de recorte — é exatamente aqui que a semente do servidor morria.
-    await page.getByTestId("periodo-seguinte").click();
-    await expect(page.getByTestId(`agendamento-${eventoId}`)).toHaveCount(0, { timeout: 15_000 });
-    await page.getByTestId("periodo-anterior").click();
+    await page.locator('[data-testid="periodo-seguinte"]:visible').click();
+    await expect(page.locator(`[data-testid="agendamento-${eventoId}"]:visible`)).toHaveCount(0, { timeout: 15_000 });
+    await page.locator('[data-testid="periodo-anterior"]:visible').click();
     await expect(
-      page.getByTestId(`agendamento-${eventoId}`),
+      page.locator(`[data-testid="agendamento-${eventoId}"]:visible`),
       "o bloco do Google sumiu ao voltar para a semana dele — o refetch o apagou",
     ).toBeVisible({ timeout: 20_000 });
 
     // Visão MÊS: outro recorte, outra busca. Aqui nem a semente do servidor
     // chegava, porque `naJanelaDoServidor` vira falso.
-    await page.getByTestId("visao-mes").click();
+    await page.locator('[data-testid="visao-mes"]:visible').click();
     await expect(
-      page.getByTestId(`chip-mes-${eventoId}`),
+      page.locator(`[data-testid="chip-mes-${eventoId}"]:visible`),
       "a ocupação do Google não aparece na visão Mês",
     ).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByTestId(`chip-mes-${eventoId}`)).toContainText(/ocupado/i);
+    await expect(page.locator(`[data-testid="chip-mes-${eventoId}"]:visible`)).toContainText(/ocupado/i);
     expect(
       await page.content(),
       "o título do evento do Google VAZOU na visão Mês",
@@ -339,7 +339,7 @@ test.describe("a ocupação do Google na grade da agenda", () => {
     const nossoId = (nosso as { id: string }).id;
 
     await page.reload();
-    await expect(page.getByTestId("tela-agenda")).toBeVisible({ timeout: 25_000 });
+    await expect(page.locator('[data-testid="tela-agenda"]:visible')).toBeVisible({ timeout: 25_000 });
     await irParaASemanaSeguinte(page);
 
     const doGoogle = page.getByTestId(`agendamento-${eventoId}`);

@@ -141,14 +141,12 @@ test.describe("conta confirmada e sem organização", () => {
   });
 
   test("⭐ o estado vazio do Inbox oferece a porta, e ela funciona", async ({ page }) => {
-    // A frase antiga oferecia duas saídas que não existem para quem instalou o
-    // sistema. O link é a única saída real — e clicá-lo tem de chegar lá.
+    // `app/app/layout.tsx` já redireciona o usuário autenticado sem organização
+    // direto para `/get-started` ao entrar em `/app/inbox` (sem parar numa casca vazia).
     await entrar(page, emailOrfao);
     await page.goto("/app/inbox");
-    const porta = page.getByRole("link", { name: /Configurar minha organização/i });
-    await expect(porta).toBeVisible({ timeout: 20_000 });
-    await porta.click();
     await expect(page).toHaveURL(/\/get-started/, { timeout: 20_000 });
+    await expect(page.getByRole("heading", { name: /Configure sua organização/i })).toBeVisible();
   });
 
   test("⭐ a recuperação CONCLUI: informa o nome e sai para o onboarding", async ({ page }) => {

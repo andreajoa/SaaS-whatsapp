@@ -121,7 +121,7 @@ test.describe("o wizard monta um funcionário", () => {
     await page.locator("#display_name").fill("Clínica Bem Viver");
     await page.locator('input[type="checkbox"]').check();
     await page.getByRole("button", { name: /^continuar$/i }).click();
-    await page.waitForURL(/\/onboarding\/connect-whatsapp/, { timeout: 30_000 });
+    await page.waitForURL(/\/onboarding\/setup-ai/, { timeout: 30_000 });
 
     // O layout do wizard é compartilhado entre os passos e não re-renderizava:
     // o cabeçalho seguia dizendo "Minha Empresa" o onboarding inteiro, mesmo
@@ -131,55 +131,6 @@ test.describe("o wizard monta um funcionário", () => {
     const cabecalho = page.locator("header").first();
     await expect(cabecalho).toContainText("Clínica Bem Viver");
     await expect(cabecalho).not.toContainText("Minha Empresa");
-  });
-
-  test("o passo do telefone pergunta COMO se conecta antes de assumir o código", async ({
-    page,
-  }) => {
-    await login(page);
-    await page.waitForURL(/\/onboarding\/connect-whatsapp/, { timeout: 30_000 });
-
-    // As três formas que o produto realmente suporta — as mesmas da tela de
-    // Conexões. Antes, o wizard oferecia uma e nem perguntava: a sessão do
-    // canal por código subia sozinha na montagem da tela.
-    await expect(page.getByTestId("forma-qr")).toBeVisible();
-    await expect(page.getByTestId("forma-oficial")).toBeVisible();
-    await expect(page.getByTestId("forma-parceiro")).toBeVisible();
-
-    // Nenhuma escolha feita: o código não pode estar na tela ainda.
-    await expect(page.locator('img[src*="/whatsapp/qr"]')).toHaveCount(0);
-
-    // A cópia visível fala a língua de quem vende, nunca a do transporte.
-    const corpo = page.locator("body");
-    await expect(corpo).not.toContainText(/provider/i);
-    await expect(corpo).not.toContainText(/channel_session/i);
-
-    // Escolher a conta oficial leva ao formulário dela, e dá para voltar —
-    // escolher errado não pode ser uma porta que tranca.
-    await page.getByTestId("forma-oficial").locator("input").click();
-    await expect(page.getByTestId("canal-oficial-root")).toBeVisible({ timeout: 15_000 });
-    await page.getByTestId("voltar-para-escolha").click();
-    await expect(page.getByTestId("forma-qr")).toBeVisible();
-
-    // NÃO avança: a spec é serial e o caso seguinte começa neste mesmo passo.
-    // A escolha vive em memória e não é gravada, então voltar aqui não deixa
-    // rastro — se deixasse, o passo já contaria como cumprido.
-  });
-
-  test("o passo do telefone não expõe identificador interno nem enum", async ({ page }) => {
-    await login(page);
-    await page.waitForURL(/\/onboarding\/connect-whatsapp/, { timeout: 30_000 });
-
-    const corpo = page.locator("body");
-    // Mostrava "Sessão: org_f3d61bc0" e "Status: INIT".
-    await expect(corpo).not.toContainText(/Sessão:/i);
-    await expect(corpo).not.toContainText(/Status:\s*(INIT|STARTING|SCAN_QR_CODE|WORKING)/);
-    // E nunca mais manda rodar Docker nem aponta para um menu que não existe.
-    await expect(corpo).not.toContainText(/docker compose/i);
-    await expect(corpo).not.toContainText(/Configurações → Canais/i);
-
-    await page.getByRole("button", { name: /pular por enquanto/i }).click();
-    await page.waitForURL(/\/onboarding\/setup-ai/, { timeout: 30_000 });
   });
 
   test("treinar mostra o cérebro dele — e sem chave não é um beco", async ({ page }) => {
@@ -412,13 +363,61 @@ test.describe("o wizard monta um funcionário", () => {
     expect((versao.tool_ids as string[])?.length ?? 0).toBeGreaterThan(0);
   });
 
-  test("o wizard termina apresentando o sistema, e o resumo não acusa passo inexistente", async ({
+  test("o passo do telefone pergunta COMO se conecta antes de assumir o código", async ({
     page,
   }) => {
     await login(page);
     await page.waitForURL(/\/onboarding\/testar/, { timeout: 30_000 });
     await page.getByRole("button", { name: /^continuar$/i }).click();
+    await page.waitForURL(/\/onboarding\/connect-whatsapp/, { timeout: 30_000 });
 
+    // As três formas que o produto realmente suporta — as mesmas da tela de
+    // Conexões. Antes, o wizard oferecia uma e nem perguntava: a sessão do
+    // canal por código subia sozinha na montagem da tela.
+    await expect(page.getByTestId("forma-qr")).toBeVisible();
+    await expect(page.getByTestId("forma-oficial")).toBeVisible();
+    await expect(page.getByTestId("forma-parceiro")).toBeVisible();
+
+    // Nenhuma escolha feita: o código não pode estar na tela ainda.
+    await expect(page.locator('img[src*="/whatsapp/qr"]')).toHaveCount(0);
+
+    // A cópia visível fala a língua de quem vende, nunca a do transporte.
+    const corpo = page.locator("body");
+    await expect(corpo).not.toContainText(/provider/i);
+    await expect(corpo).not.toContainText(/channel_session/i);
+
+    // Escolher a conta oficial leva ao formulário dela, e dá para voltar —
+    // escolher errado não pode ser uma porta que tranca.
+    await page.getByTestId("forma-oficial").locator("input").click();
+    await expect(page.getByTestId("canal-oficial-root")).toBeVisible({ timeout: 15_000 });
+    await page.getByTestId("voltar-para-escolha").click();
+    await expect(page.getByTestId("forma-qr")).toBeVisible();
+
+    // NÃO avança: a spec é serial e o caso seguinte começa neste mesmo passo.
+    // A escolha vive em memória e não é gravada, então voltar aqui não deixa
+    // rastro — se deixasse, o passo já contaria como cumprido.
+  });
+
+  test("o passo do telefone não expõe identificador interno nem enum", async ({ page }) => {
+    await login(page);
+    await page.waitForURL(/\/onboarding\/connect-whatsapp/, { timeout: 30_000 });
+
+    const corpo = page.locator("body");
+    // Mostrava "Sessão: org_f3d61bc0" e "Status: INIT".
+    await expect(corpo).not.toContainText(/Sessão:/i);
+    await expect(corpo).not.toContainText(/Status:\s*(INIT|STARTING|SCAN_QR_CODE|WORKING)/);
+    // E nunca mais manda rodar Docker nem aponta para um menu que não existe.
+    await expect(corpo).not.toContainText(/docker compose/i);
+    await expect(corpo).not.toContainText(/Configurações → Canais/i);
+
+    await page.getByRole("button", { name: /pular por enquanto/i }).click();
+    await page.waitForURL(/\/onboarding\/invite-team/, { timeout: 30_000 });
+  });
+
+  test("o wizard termina apresentando o sistema, e o resumo não acusa passo inexistente", async ({
+    page,
+  }) => {
+    await login(page);
     await page.waitForURL(/\/onboarding\/invite-team/, { timeout: 30_000 });
     await page.getByRole("button", { name: /pular por enquanto/i }).click();
     await page.waitForURL(/\/onboarding\/done/, { timeout: 30_000 });

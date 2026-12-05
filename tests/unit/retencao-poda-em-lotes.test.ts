@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  type ArgsDePoda,
   GET,
   MAX_LOTES,
+  type NomeDeFuncaoDePoda,
   type PodaDb,
   TAMANHO_DO_LOTE,
   houveEfeito,
@@ -85,8 +87,10 @@ function bancoQueDevolve(sequencias: {
   const chamadas: { nome: string; dias: number; limite: number }[] = [];
   const restante = { fila: [...sequencias.fila], auditoria: [...sequencias.auditoria] };
   const db: PodaDb = {
-    async rpc(nome, args) {
-      chamadas.push({ nome, dias: args.p_retencao_dias, limite: args.p_limite });
+    async rpc(nome: NomeDeFuncaoDePoda, args: ArgsDePoda) {
+      const dias = "p_dias" in args ? args.p_dias : args.p_retencao_dias;
+      const limite = "p_lote" in args ? args.p_lote : args.p_limite;
+      chamadas.push({ nome, dias, limite });
       const balde = nome === "fn_podar_fila_de_jobs" ? restante.fila : restante.auditoria;
       return { data: balde.shift() ?? 0, error: null };
     },

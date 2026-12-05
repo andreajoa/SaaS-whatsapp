@@ -109,25 +109,39 @@ export interface ResultadoDaRetencao {
 }
 
 /** Só a superfície que este cron usa — o teste injeta uma implementação. */
+export type NomeDeFuncaoDePoda =
+  | "fn_podar_fila_de_jobs"
+  | "fn_expurgar_auditoria_vencida"
+  | "fn_expurgar_espelho_da_agenda"
+  | "fn_expurgar_nonces_de_oauth";
+
+export type ArgsDePoda =
+  | { p_retencao_dias: number; p_limite: number }
+  | { p_dias: number; p_lote: number };
+
 export interface PodaDb {
   rpc(
-    nome: "fn_podar_fila_de_jobs" | "fn_expurgar_auditoria_vencida" | "fn_expurgar_espelho_da_agenda" | "fn_expurgar_nonces_de_oauth",
+    nome: "fn_expurgar_nonces_de_oauth",
+    args: { p_dias: number; p_lote: number },
+  ): Promise<{ data: number | null; error: { message: string } | null }>;
+  rpc(
+    nome: Exclude<NomeDeFuncaoDePoda, "fn_expurgar_nonces_de_oauth">,
     args: { p_retencao_dias: number; p_limite: number },
   ): Promise<{ data: number | null; error: { message: string } | null }>;
 }
 
 async function drenar(
   db: PodaDb,
-  nome: "fn_podar_fila_de_jobs" | "fn_expurgar_auditoria_vencida" | "fn_expurgar_espelho_da_agenda" | "fn_expurgar_nonces_de_oauth",
+  nome: NomeDeFuncaoDePoda,
   dias: number,
 ): Promise<{ apagadas: number; lotes: number; temResto: boolean }> {
   let apagadas = 0;
   let lotes = 0;
   for (let i = 0; i < MAX_LOTES; i += 1) {
-    const { data, error } = await db.rpc(nome, {
-      p_retencao_dias: dias,
-      p_limite: TAMANHO_DO_LOTE,
-    });
+    const { data, error } =
+      nome === "fn_expurgar_nonces_de_oauth"
+        ? await db.rpc(nome, { p_dias: dias, p_lote: TAMANHO_DO_LOTE })
+        : await db.rpc(nome, { p_retencao_dias: dias, p_limite: TAMANHO_DO_LOTE });
     if (error) throw new Error(`${nome}: ${error.message}`);
     const n = data ?? 0;
     lotes += 1;
@@ -242,7 +256,7 @@ async function handle(req: NextRequest): Promise<Response> {
     // partir de um projeto Supabase vivo) — mesmo tratamento que
     // `recover-stuck-messages` dá a `emit_event`.
     const db: PodaDb = {
-      async rpc(nome, args) {
+      async rpc(nome: NomeDeFuncaoDePoda, args: ArgsDePoda) {
         const { data, error } = await admin.rpc(nome as never, args as never);
         return { data: typeof data === "number" ? data : null, error };
       },

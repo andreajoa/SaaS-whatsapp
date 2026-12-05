@@ -119,7 +119,7 @@ export function SidebarContent({
     <>
       <div
         className={cn(
-          "flex h-14 items-center border-b-2 border-neutral-900/90 px-4 dark:border-border-strong",
+          "flex h-14 items-center border-b border-neutral-900/90 px-4 dark:border-border-strong",
           collapsed ? "justify-center" : "justify-start",
         )}
       >
@@ -197,14 +197,14 @@ export function SidebarContent({
         o PR: cada linha custa 32px (28px de altura + 4px de `space-y-1`), e
         trocar N destinos do menu por um único link de hub devolve (N-1)×32px.
       */}
-      <nav className="flex-1 space-y-2 overflow-y-auto p-2" aria-label={t("Navegação principal")}>
+      <nav className="flex-1 space-y-1.5 overflow-y-auto p-2" aria-label={t("Navegação principal")}>
         {grupos.map(({ group, items }) => {
           const tituloId = `nav-grupo-${group.id}`;
           // Recolhido o sidebar inteiro (rail de 64px), o grupo sempre mostra
           // seus itens — não há onde desenhar cabeçalho nem seta para fechá-lo.
           const aberto = collapsed || !gruposFechados.has(group.id);
           return (
-            <div key={group.id} className="space-y-1">
+            <div key={group.id} className="space-y-0.5">
               {/* Colapsado, o sidebar tem 64px: seis rótulos ali seriam ilegíveis.
                   Vira um filete separador, que preserva o agrupamento sem texto. */}
               {collapsed ? (
@@ -234,7 +234,7 @@ export function SidebarContent({
                 <ul
                   aria-labelledby={collapsed ? undefined : tituloId}
                   aria-label={collapsed ? t(group.label) : undefined}
-                  className="space-y-1"
+                  className="space-y-0.5"
                 >
                   {items.map((item) => {
                     const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
@@ -247,10 +247,10 @@ export function SidebarContent({
                           aria-current={isActive ? "page" : undefined}
                           onClick={onNavigate}
                           className={cn(
-                            "relative flex items-center gap-3 rounded-md border px-3 py-1 text-sm font-medium transition-all",
+                            "relative flex items-center gap-3 rounded-md px-3 py-1 text-sm font-medium ring-1 ring-inset transition-all",
                             isActive
-                              ? "border-neutral-900 bg-accent font-semibold text-accent-foreground shadow-[3px_3px_0_var(--color-neutral-900)] dark:border-accent-200 dark:shadow-[3px_3px_0_rgba(0,0,0,0.65)]"
-                              : "border-transparent text-muted-foreground hover:bg-accent/15 hover:text-foreground",
+                              ? "bg-accent font-semibold text-accent-foreground ring-neutral-900 shadow-[3px_3px_0_var(--color-neutral-900)] dark:ring-accent-200 dark:shadow-[3px_3px_0_rgba(0,0,0,0.65)]"
+                              : "text-muted-foreground ring-transparent hover:bg-accent/15 hover:text-foreground",
                             collapsed && "justify-center px-2",
                           )}
                         >
@@ -273,10 +273,10 @@ export function SidebarContent({
                         aria-current={pathname === group.hub.href ? "page" : undefined}
                         onClick={onNavigate}
                         className={cn(
-                          "flex items-center gap-3 rounded-md border px-3 py-1 text-sm font-medium transition-all",
+                          "flex items-center gap-3 rounded-md px-3 py-1 text-sm font-medium ring-1 ring-inset transition-all",
                           pathname === group.hub.href
-                            ? "border-neutral-900 bg-accent font-semibold text-accent-foreground shadow-[3px_3px_0_var(--color-neutral-900)] dark:border-accent-200 dark:shadow-[3px_3px_0_rgba(0,0,0,0.65)]"
-                            : "border-transparent text-muted-foreground hover:bg-accent/15 hover:text-foreground",
+                            ? "bg-accent font-semibold text-accent-foreground ring-neutral-900 shadow-[3px_3px_0_var(--color-neutral-900)] dark:ring-accent-200 dark:shadow-[3px_3px_0_rgba(0,0,0,0.65)]"
+                            : "text-muted-foreground ring-transparent hover:bg-accent/15 hover:text-foreground",
                           collapsed && "justify-center px-2",
                         )}
                       >
@@ -291,7 +291,7 @@ export function SidebarContent({
           );
         })}
       </nav>
-      <div className="border-t-2 border-neutral-900/15 p-2 dark:border-border">
+      <div className="border-t border-neutral-900/15 p-2 dark:border-border">
         {rodape && (
           <Link
             href={rodape.href}
@@ -299,10 +299,10 @@ export function SidebarContent({
             aria-current={pathname.startsWith(rodape.href) ? "page" : undefined}
             onClick={onNavigate}
             className={cn(
-              "mb-1 flex items-center gap-3 rounded-md border px-3 py-1 text-sm font-medium transition-all",
+              "mb-1 flex items-center gap-3 rounded-md px-3 py-1 text-sm font-medium ring-1 ring-inset transition-all",
               pathname.startsWith(rodape.href)
-                ? "border-neutral-900 bg-accent font-semibold text-accent-foreground shadow-[3px_3px_0_var(--color-neutral-900)] dark:border-accent-200 dark:shadow-[3px_3px_0_rgba(0,0,0,0.65)]"
-                : "border-transparent text-muted-foreground hover:bg-accent/15 hover:text-foreground",
+                ? "bg-accent font-semibold text-accent-foreground ring-neutral-900 shadow-[3px_3px_0_var(--color-neutral-900)] dark:ring-accent-200 dark:shadow-[3px_3px_0_rgba(0,0,0,0.65)]"
+                : "text-muted-foreground ring-transparent hover:bg-accent/15 hover:text-foreground",
               collapsed && "justify-center px-2",
             )}
           >

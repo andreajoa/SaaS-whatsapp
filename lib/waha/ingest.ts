@@ -973,6 +973,10 @@ async function handleSessionStatus(
   const now = new Date().toISOString();
 
   const update: Record<string, unknown> = { status, last_status_change_at: now };
+  if (status === "WORKING") {
+    update.status_reason = null;
+    update.consecutive_health_fails = 0;
+  }
   if (status === "WORKING" && session.warmup_started_at && !session.is_warmup_complete) {
     // Só `warmup_completed_at`: `is_warmup_complete` é `GENERATED ALWAYS AS
     // (warmup_completed_at IS NOT NULL)`, e atribuir a ela abortava o UPDATE

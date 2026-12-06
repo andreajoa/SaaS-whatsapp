@@ -94,8 +94,11 @@ export function createDefaultRegistry(opts?: { allowedHosts?: string[] }): Provi
       createAnthropic({ apiKey, fetch: contain(ANTHROPIC_ENDPOINT) })(modelId),
     openai: (apiKey, modelId) =>
       createOpenAI({ apiKey, fetch: contain(OPENAI_ENDPOINT) })(modelId),
-    google: (apiKey, modelId) =>
-      createGoogleGenerativeAI({ apiKey, fetch: contain(GOOGLE_ENDPOINT) })(modelId),
+    google: (apiKey, modelId) => {
+      const google = createGoogleGenerativeAI({ apiKey, fetch: contain(GOOGLE_ENDPOINT) });
+      const reserva = modeloGoogleDeReserva(modelId);
+      return reserva === null ? google(modelId) : comReservaSeSobrecarregado(google(modelId), google(reserva));
+    },
     /**
      * O `baseUrl` do painel é honrado aqui, e a allowlist do egress passa a ser
      * a DELE — não a da OpenRouter mais um furo. Apontar para um gateway
@@ -113,6 +116,74 @@ export function createDefaultRegistry(opts?: { allowedHosts?: string[] }): Provi
       })(modelId);
     },
   };
+}
+
+type ModeloGoogle = ReturnType<ReturnType<typeof createGoogleGenerativeAI>>;
+
+/**
+ * Reserva do Gemini quando o modelo pedido está SOBRECARREGADO.
+ *
+ * Medido em 06/12/2026 com a chave gratuita da instalação: `gemini-3.5-flash`
+ * devolvia 503 "This model is currently experiencing high demand" em 2 de 3
+ * chamadas seguidas, enquanto `gemini-3.5-flash-lite` (mesma chave, mesmo
+ * plano, chamada de ferramenta suportada) respondeu 3 de 3 com tool call. Sem
+ * reserva, cada 503 vira um lead sem resposta no WhatsApp.
+ *
+ * Não é fallback silencioso de CHAVE nem de provedor: é o mesmo provedor e a
+ * mesma chave, só outro modelo da família, e cada troca é logada. Só entra em
+ * erro de capacidade (503/429/UNAVAILABLE/RESOURCE_EXHAUSTED) — erro de
+ * requisição, de chave ou de conteúdo continua estourando como antes.
+ * `GEMINI_MODELO_RESERVA=off` desliga.
+ */
+export function modeloGoogleDeReserva(modelId: string): string | null {
+  const configurado = (process.env.GEMINI_MODELO_RESERVA ?? '').trim();
+  if (configurado.toLowerCase() === 'off') return null;
+  const reserva = configurado !== '' ? configurado : 'gemini-3.5-flash-lite';
+  return reserva === modelId ? null : reserva;
+}
+
+export function ehSobrecarga(err: unknown): boolean {
+  const e = err as { statusCode?: unknown; message?: unknown; responseBody?: unknown } | null;
+  if (e === null || typeof e !== 'object') return false;
+  if (e.statusCode === 503 || e.statusCode === 429) return true;
+  const texto = `${typeof e.message === 'string' ? e.message : ''} ${typeof e.responseBody === 'string' ? e.responseBody : ''}`;
+  return /high demand|overloaded|UNAVAILABLE|RESOURCE_EXHAUSTED/i.test(texto);
+}
+
+function avisarTroca(de: string, para: string, err: unknown): void {
+  const message = err instanceof Error ? err.message.split('\n', 1)[0]?.slice(0, 200) : String(err).slice(0, 200);
+  // eslint-disable-next-line no-console
+  console.warn(JSON.stringify({ level: 'warn', msg: 'llm: modelo sobrecarregado — usando a reserva', de, para, error: message }));
+}
+
+export function comReservaSeSobrecarregado(principal: ModeloGoogle, reserva: ModeloGoogle): ModeloGoogle {
+  return new Proxy(principal, {
+    get(alvo, prop, receptor) {
+      if (prop === 'doGenerate') {
+        return async (opcoes: Parameters<ModeloGoogle['doGenerate']>[0]) => {
+          try {
+            return await alvo.doGenerate(opcoes);
+          } catch (err) {
+            if (!ehSobrecarga(err)) throw err;
+            avisarTroca(alvo.modelId, reserva.modelId, err);
+            return reserva.doGenerate(opcoes);
+          }
+        };
+      }
+      if (prop === 'doStream') {
+        return async (opcoes: Parameters<ModeloGoogle['doStream']>[0]) => {
+          try {
+            return await alvo.doStream(opcoes);
+          } catch (err) {
+            if (!ehSobrecarga(err)) throw err;
+            avisarTroca(alvo.modelId, reserva.modelId, err);
+            return reserva.doStream(opcoes);
+          }
+        };
+      }
+      return Reflect.get(alvo, prop, receptor) as unknown;
+    },
+  });
 }
 
 /**

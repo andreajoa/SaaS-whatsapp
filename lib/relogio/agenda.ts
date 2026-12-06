@@ -64,6 +64,9 @@ export interface TarefaAgendada {
  */
 export const AGENDA: readonly TarefaAgendada[] = [
   { rota: "agent-dispatcher", cadencia: "* * * * *", timeoutS: 25 },
+  // Só informa o estado: SUBIR o worker embutido exige `?ligar=1`, que quem
+  // manda é o relógio da Cloudflare (cloudflare/relogio), não este tick.
+  { rota: "agent-worker", cadencia: "* * * * *", timeoutS: 25 },
   { rota: "followup-flow-worker", cadencia: "* * * * *", timeoutS: 25, emProcesso: true },
   { rota: "event-log-drain", cadencia: "* * * * *", timeoutS: 45, emProcesso: true },
   { rota: "routing-worker", cadencia: "* * * * *", timeoutS: 25, emProcesso: true },

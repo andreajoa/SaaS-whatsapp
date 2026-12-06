@@ -9,18 +9,24 @@ import { Medidor } from "@/components/site/Medidor";
 import { instalacaoCobra } from "@/lib/billing/planos";
 import { marcaDaSaida } from "@/lib/branding/saida";
 import { env } from "@/lib/env";
-import { PAGES_SEO } from "@/lib/marketing/conteudo-seo";
+import { PAGES_SEO, type PaginaSeo } from "@/lib/marketing/conteudo-seo";
 import { ilustracaoDaPagina } from "@/lib/marketing/ilustracoes";
 import { INTERFACE_SEO as ui } from "@/lib/marketing/interface-seo";
+import { schemaDoSoftware } from "@/lib/marketing/schema-do-produto";
 import { jsonLdSeguro, metadadosPublicos, schemaDaPagina, schemaDoFaq } from "@/lib/marketing/seo";
 import { visitanteAtual } from "@/lib/mercado/visitante";
 import styles from "./solucoes.module.css";
 
+function comMarca(pagina: PaginaSeo, marca: string): PaginaSeo {
+  return JSON.parse(JSON.stringify(pagina).replaceAll("{marca}", marca)) as PaginaSeo;
+}
+
 export async function metadadosDaSolucao(slug: string) {
-  const pagina = PAGES_SEO.find((p) => p.slug === slug);
-  if (!pagina || !instalacaoCobra()) return { robots: { index: false, follow: false } };
+  const bruta = PAGES_SEO.find((p) => p.slug === slug);
+  if (!bruta || !instalacaoCobra()) return { robots: { index: false, follow: false } };
   const marca = await marcaDaSaida(null);
-  return metadadosPublicos({
+  const pagina = comMarca(bruta, marca.nome);
+  const meta = metadadosPublicos({
     nome: marca.nome,
     titulo: pagina.title,
     descricao: pagina.description,
@@ -28,14 +34,26 @@ export async function metadadosDaSolucao(slug: string) {
     base: env.NEXT_PUBLIC_APP_URL,
     imagem: ilustracaoDaPagina(slug)?.src ?? pagina.image.src,
   });
+  return {
+    ...meta,
+    alternates: {
+      ...meta.alternates,
+      types: {
+        "text/markdown": new URL(`/llms-md/${slug}`, env.NEXT_PUBLIC_APP_URL).toString(),
+      },
+    },
+  };
 }
 
 /** Lista editorial fechada: nenhuma URL arbitrária cria conteúdo comercial. */
 export async function PaginaDeSolucao({ slug }: { readonly slug: string }) {
-  if (!instalacaoCobra()) notFound();
-  const pagina = PAGES_SEO.find((p) => p.slug === slug);
-  if (!pagina) notFound();
+  const cobrando = instalacaoCobra();
+  if (!cobrando) notFound();
+  const bruta = PAGES_SEO.find((p) => p.slug === slug);
+  if (!bruta) notFound();
   const [marca, visitante] = await Promise.all([marcaDaSaida(null), visitanteAtual()]);
+  const pagina = comMarca(bruta, marca.nome);
+  const temKeyFacts = Boolean(pagina.fatosChave && pagina.fatosChave.length > 0);
   const paginaSchema = schemaDaPagina(
     marca.nome,
     env.NEXT_PUBLIC_APP_URL,
@@ -43,18 +61,28 @@ export async function PaginaDeSolucao({ slug }: { readonly slug: string }) {
     pagina.title,
     pagina.description,
     marca.logoUrl,
+    {
+      idioma: "pt-BR",
+      temKeyFacts,
+      incluirSoftwareRef: cobrando,
+    },
   );
-  // FAQPage repete as perguntas que a página mostra; buscadores de IA citam esse par.
+  // FAQPage + SoftwareApplication + SpeakableSpecification para citação literal em motores de IA.
   const dados = {
     ...paginaSchema,
     "@graph": [
       ...paginaSchema["@graph"],
+      ...(cobrando
+        ? [schemaDoSoftware(marca.nome, env.NEXT_PUBLIC_APP_URL, "pt-BR", visitante.mercado)]
+        : []),
       schemaDoFaq(env.NEXT_PUBLIC_APP_URL, `/${slug}`, pagina.faq),
     ],
   };
   const ilustracao = ilustracaoDaPagina(slug);
   const imagem = ilustracao ?? pagina.image;
-  const relacionadas = PAGES_SEO.filter((p) => pagina.relatedSlugs.includes(p.slug));
+  const relacionadas = PAGES_SEO.filter((p) => pagina.relatedSlugs.includes(p.slug)).map((p) =>
+    comMarca(p, marca.nome),
+  );
   return (
     <div className={styles.page} lang="pt-BR">
       <Medidor idioma="pt-BR" moeda={visitante.mercado.moeda} dispositivo={visitante.dispositivo} />
@@ -76,7 +104,17 @@ export async function PaginaDeSolucao({ slug }: { readonly slug: string }) {
             </nav>
             <p className={styles.eyebrow}>{pagina.eyebrow}</p>
             <h1>{pagina.headline}</h1>
-            <p className={styles.intro}>{pagina.intro}</p>
+            {pagina.resumoCitavel ? (
+              <>
+                <p className={styles.intro}>{pagina.intro}</p>
+                <div className={styles.answerBox}>
+                  <span className={styles.answerLabel}>{ui.tldr}</span>
+                  <p className={`answer ${styles.answerLead}`}>{pagina.resumoCitavel}</p>
+                </div>
+              </>
+            ) : (
+              <p className={`answer ${styles.intro}`}>{pagina.intro}</p>
+            )}
             <div className={styles.actions}>
               <Link href="/precos" className={styles.primary}>
                 {ui.plans}
@@ -105,6 +143,8 @@ export async function PaginaDeSolucao({ slug }: { readonly slug: string }) {
           <aside>
             <nav aria-label={ui.index}>
               <p>{ui.index}</p>
+              {temKeyFacts && <a href="#fatos">{ui.keyFacts}</a>}
+              {pagina.tabelaComparativa && <a href="#comparativo">{ui.comparison}</a>}
               {pagina.sections.map((s, i) => (
                 <a key={s.title} href={`#parte-${i + 1}`}>
                   {s.title}
@@ -114,6 +154,55 @@ export async function PaginaDeSolucao({ slug }: { readonly slug: string }) {
             </nav>
           </aside>
           <article>
+            {pagina.fatosChave && pagina.fatosChave.length > 0 && (
+              <section id="fatos" className={styles.chapter}>
+                <h2>{ui.keyFacts}</h2>
+                <dl className={`key-facts ${styles.keyFacts}`}>
+                  {pagina.fatosChave.map((f) => (
+                    <div key={f.rotulo}>
+                      <dt>{f.rotulo}</dt>
+                      <dd>{f.valor}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )}
+            {pagina.tabelaComparativa && (
+              <section id="comparativo" className={styles.chapter}>
+                <h2>{pagina.tabelaComparativa.titulo ?? ui.comparison}</h2>
+                <div className={styles.tableWrap}>
+                  <table className={styles.comparisonTable}>
+                    {pagina.tabelaComparativa.legenda && (
+                      <caption>{pagina.tabelaComparativa.legenda}</caption>
+                    )}
+                    <thead>
+                      <tr>
+                        {pagina.tabelaComparativa.colunas.map((col) => (
+                          <th key={col} scope="col">
+                            {col}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {pagina.tabelaComparativa.linhas.map((linha) => (
+                        <tr key={linha[0]}>
+                          {linha.map((celula, idx) =>
+                            idx === 0 ? (
+                              <th key={`${linha[0]}-${idx}`} scope="row">
+                                {celula}
+                              </th>
+                            ) : (
+                              <td key={`${linha[0]}-${idx}`}>{celula}</td>
+                            ),
+                          )}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
             {pagina.sections.map((s, i) => (
               <section key={s.title} id={`parte-${i + 1}`} className={styles.chapter}>
                 <span className={styles.number}>{String(i + 1).padStart(2, "0")}</span>

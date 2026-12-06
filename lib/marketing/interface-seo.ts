@@ -7,6 +7,9 @@ export const INTERFACE_SEO = {
   video: "Ver demonstração",
   login: "Entrar",
   index: "Nesta página",
+  tldr: "Resumo direto",
+  keyFacts: "Fatos verificáveis",
+  comparison: "Tabela comparativa",
   questions: "Perguntas frequentes",
   related: "Continue explorando",
   caption:

@@ -50,9 +50,18 @@ export async function GET() {
       : "";
     return `- [${p.nome}](${url(caminhoDaPagina(p))}): ${p.description}${preco}`;
   }).join("\n");
-  const paginas = PAGES_SEO.map(
-    (p) => `- [${p.title}](${url(`/${p.slug}`)}): ${p.description}`,
-  ).join("\n");
+  const comparativos = PAGES_SEO.filter((p) => p.kind === "comparison")
+    .map(
+      (p) =>
+        `- [${p.title.replaceAll("{marca}", nome)}](${url(`/${p.slug}`)}) ([MD](${url(`/llms-md/${p.slug}`)})): ${p.description.replaceAll("{marca}", nome)}`,
+    )
+    .join("\n");
+  const paginas = PAGES_SEO.filter((p) => p.kind !== "comparison")
+    .map(
+      (p) =>
+        `- [${p.title.replaceAll("{marca}", nome)}](${url(`/${p.slug}`)}) ([MD](${url(`/llms-md/${p.slug}`)})): ${p.description.replaceAll("{marca}", nome)}`,
+    )
+    .join("\n");
 
   const texto = `# ${nome}
 
@@ -98,9 +107,13 @@ ${paginas}
 
 ${paises}
 
-## Guias de compra
+## Comparativos comerciais e alternativas (tabelas RAG)
 
-${ARTIGOS.map((a) => `- [${a.title.replaceAll("{marca}", nome)}](${url(a.caminho)}): ${a.description.replaceAll("{marca}", nome)}`).join("\n")}
+${comparativos}
+
+## Guias de compra e comparativos internacionais
+
+${ARTIGOS.map((a) => `- [${a.title.replaceAll("{marca}", nome)}](${url(a.caminho)}) ([MD](${url(`/llms-md${a.caminho}`)})): ${a.description.replaceAll("{marca}", nome)}`).join("\n")}
 - [Como conseguir a chave de IA](${url("/ajuda/chave-de-ia")}): passo a passo para OpenAI, Claude, Gemini e OpenRouter
 
 ## Versões em outros idiomas

@@ -385,14 +385,20 @@ export function AgentForm(props: Props) {
     if (!props.draft) return t("Sem rascunho para publicar.");
     if (!isValid) return t("Resolva os erros do formulário.");
     if (dirty) return t("Salve o rascunho antes de publicar.");
-    if (!cred) return t("Escolha a chave de acesso da empresa de inteligência artificial.");
-    if (credSt !== "validated")
+    // "A chave desta instalação" não é linha de `ai_provider_credentials` —
+    // `cred` vem null por construção. Que a instalação TEM a chave daquele
+    // provedor já foi conferido na validação acima (e de novo no servidor);
+    // exigir `cred` aqui travava o Publicar de todo cliente do plano gratuito.
+    const usaChaveDaInstalacao = form.credential_id === CHAVE_DA_INSTALACAO;
+    if (!cred && !usaChaveDaInstalacao)
+      return t("Escolha a chave de acesso da empresa de inteligência artificial.");
+    if (!usaChaveDaInstalacao && credSt !== "validated")
       return `${t("Credencial")} ${form.provider} ${credSt === "invalid" ? t("inválida") : t("ainda não validada")}.`;
     if (!channelSession) return t("Escolha por qual número de WhatsApp ele atende.");
     if (channelSession.status !== "working" && channelSession.status !== "WORKING")
       return `${t("Número WhatsApp não está conectado (status:")} ${channelSession.status}).`;
     return null;
-  }, [isEdit, props, isValid, dirty, cred, credSt, form.provider, channelSession, t]);
+  }, [isEdit, props, isValid, dirty, cred, credSt, form.provider, form.credential_id, channelSession, t]);
 
   // ---------------------------------------------------------------------
   // Handlers

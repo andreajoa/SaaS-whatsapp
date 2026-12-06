@@ -5,6 +5,7 @@
  */
 import { orgTemAutomatico } from "@/lib/ai/agents/org-tem-automatico";
 import { estadoDoAgente } from "@/lib/ai/agents/no-ar";
+import { chaveDePlataforma } from "@/lib/ai/runtime/agent";
 import { listSelectableChannels } from "@/lib/channels/selectable";
 import type { McpToolDefinition } from "../types";
 
@@ -54,9 +55,23 @@ export const crmGetSetupStatus: McpToolDefinition<typeof statusShape> = {
       archived_at: string | null;
     }>;
 
+    // A chave da INSTALAÇÃO (ex.: Gemini do plano gratuito) atende a org sem
+    // linha em ai_provider_credentials — sem isto, toda conta do plano gratuito
+    // via "falta cadastrar a chave" com o atendente já respondendo.
+    const { data: orgRow } = await ctx.supabase
+      .from("organizations")
+      .select("settings")
+      .eq("id", org)
+      .maybeSingle();
+    const provedorDaOrg = String(
+      ((orgRow?.settings as { llm?: { provider?: unknown } } | null)?.llm?.provider as string | undefined) ??
+        "",
+    );
+    const temChaveDaInstalacao = provedorDaOrg !== "" && chaveDePlataforma(provedorDaOrg) !== null;
+
     const pendencias: string[] = [];
     if (canais.length === 0) pendencias.push("Conectar um número de WhatsApp em Conexões (QR).");
-    if (!chaves.some((c) => c.validada))
+    if (!temChaveDaInstalacao && !chaves.some((c) => c.validada))
       pendencias.push("Cadastrar a chave de IA da empresa em Agentes de IA › Provedores.");
     if (!lista.some((a) => estadoDoAgente(a) === "no_ar"))
       pendencias.push("Publicar ao menos um atendente (crm_upsert_agent).");
@@ -64,6 +79,7 @@ export const crmGetSetupStatus: McpToolDefinition<typeof statusShape> = {
     return {
       whatsapp: canais.map((c) => ({ id: c.id, status: c.status, numero: c.phone_number })),
       chaves_de_ia: chaves,
+      chave_da_instalacao: temChaveDaInstalacao ? provedorDaOrg : null,
       atendentes: lista.map((a) => ({
         id: a.id,
         nome: a.name,

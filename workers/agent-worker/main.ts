@@ -39,10 +39,21 @@ import * as Sentry from "@sentry/nextjs";
 import { resolveSentryDsn, isCommunityDsn, DEFAULT_SENTRY_DSN } from "@/lib/sentry/dsn";
 import { sentryScrubHooks } from "@/lib/sentry/scrub";
 
+/**
+ * EMBUTIDO = o worker roda DENTRO do processo do Next (rota
+ * `app/api/v1/cron/agent-worker`), acordado a cada minuto por um relógio
+ * externo. A rota liga esta marca ANTES do `import()` deste módulo: assim o
+ * Next não ganha um segundo `Sentry.init` (o dele vem de instrumentation.ts)
+ * e o `main()` do fim do arquivo não sobe um segundo worker com healthz e
+ * handlers de sinal no processo do site.
+ */
+const EMBUTIDO =
+  (globalThis as { __atenzaWorkerEmbutido?: boolean }).__atenzaWorkerEmbutido === true;
+
 const sentryDsn = resolveSentryDsn(process.env.SENTRY_DSN);
 const sentryCommunity = isCommunityDsn(sentryDsn);
 
-Sentry.init({
+if (!EMBUTIDO) Sentry.init({
   dsn: sentryDsn,
 
   // No Sentry da comunidade, só erro (issue #100). Ver isCommunityDsn().
@@ -56,7 +67,9 @@ Sentry.init({
 // Transparência de telemetria (mesma mensagem de sentry.server.config.ts,
 // adaptada para o processo worker): uma linha no boot dizendo o que está
 // ativo e como desligar.
-if (!sentryDsn) {
+if (EMBUTIDO) {
+  // Telemetria do processo do site já foi anunciada por sentry.server.config.ts.
+} else if (!sentryDsn) {
   console.info("[telemetria] worker: Desligada (SENTRY_DSN=off) — nenhum erro é enviado.");
 } else if (sentryDsn === DEFAULT_SENTRY_DSN) {
   console.info(
@@ -229,11 +242,22 @@ export function createHealthzServer(
   return http.createServer((req, res) => void handle(req, res));
 }
 
+export interface OpcoesDoWorker {
+  /**
+   * Worker embutido no processo do Next: sem servidor /healthz próprio (a rota
+   * que o acorda responde o estado), sem handlers de SIGTERM/SIGINT (o Next é
+   * o dono do processo) e sem `process.exit` — parar é abortar este sinal.
+   */
+  embutido?: { sinal: AbortSignal };
+}
+
 export async function startWorker(
   env: Env,
   handlers: Map<JobKind, JobHandler>,
   log: Logger = createLogger(),
+  opcoes: OpcoesDoWorker = {},
 ): Promise<void> {
+  const embutido = opcoes.embutido;
   const pool = createPool(env.SUPABASE_DB_URL, (err) =>
     log.error("pool: conexão caiu — recria no próximo uso", { error: errMsg(err) }),
   );
@@ -256,12 +280,14 @@ export async function startWorker(
     log.warn("órfãos soltos no boot", bootReap);
   }
 
-  const server = createHealthzServer(pool, log, env.METRICS_WINDOW_MS);
-  await new Promise<void>((resolve, reject) => {
-    server.once("error", reject);
-    server.listen(env.HEALTH_PORT, "0.0.0.0", resolve);
-  });
-  const address = server.address();
+  const server = embutido ? null : createHealthzServer(pool, log, env.METRICS_WINDOW_MS);
+  if (server) {
+    await new Promise<void>((resolve, reject) => {
+      server.once("error", reject);
+      server.listen(env.HEALTH_PORT, "0.0.0.0", resolve);
+    });
+  }
+  const address = server?.address();
   const port = typeof address === "object" && address !== null ? address.port : env.HEALTH_PORT;
 
   let shuttingDown = false;
@@ -528,8 +554,8 @@ export async function startWorker(
     });
     clearInterval(reaperTimer);
     clearInterval(holdsTimer);
-    server.close();
-    server.closeIdleConnections();
+    server?.close();
+    server?.closeIdleConnections();
     loopsAbort.abort();
     await Promise.all([
       drainLoop,
@@ -555,14 +581,23 @@ export async function startWorker(
         grace_ms: env.SHUTDOWN_GRACE_MS,
         in_flight: inFlight.size,
       });
-      process.exit(1);
+      if (!embutido) process.exit(1);
+      // Embutido: o processo é do site — não se mata o Next por causa do
+      // worker. Os jobs em voo voltam à fila pelo reaper (lease expirado).
+      resolveStopped();
+      return;
     }
     await pool.end();
     log.info("worker encerrado limpo", {});
     resolveStopped();
   };
-  process.once("SIGTERM", (signal) => void shutdown(signal));
-  process.once("SIGINT", (signal) => void shutdown(signal));
+  if (embutido) {
+    if (embutido.sinal.aborted) void shutdown("SIGTERM");
+    else embutido.sinal.addEventListener("abort", () => void shutdown("SIGTERM"), { once: true });
+  } else {
+    process.once("SIGTERM", (signal) => void shutdown(signal));
+    process.once("SIGINT", (signal) => void shutdown(signal));
+  }
 
   // A linha que a Fase 0 exige ver: worker conectado ao Supabase, schema ok, pronto.
   // Os dois intervalos vão junto porque governam a conta de egress do banco (issue
@@ -570,7 +605,8 @@ export async function startWorker(
   // o código-fonte — foi o que o autor da issue teve de fazer para achar o knob.
   log.info("agent-engine pronto", {
     worker_id: workerId,
-    healthz_port: port,
+    healthz_port: server ? port : null,
+    embutido: Boolean(embutido),
     max_concurrency: env.QUEUE_MAX_CONCURRENCY,
     poll_ocioso_ms: env.QUEUE_POLL_INTERVAL_MS,
     claim_retry_ms: env.QUEUE_CLAIM_RETRY_INTERVAL_MS,
@@ -593,9 +629,8 @@ export async function startWorker(
   await stopped;
 }
 
-export async function main(): Promise<void> {
-  const env = loadEnv();
-  const log = createLogger();
+/** Os handlers de cada tipo de job — a MESMA fiação no container e embutido. */
+export function montarHandlers(env: Env, log: Logger): Map<JobKind, JobHandler> {
   const handlers = new Map<JobKind, JobHandler>();
   const turnDeps: FollowupTurnDeps = {
     crmCfg: crmEdgeConfigFromEnv({
@@ -634,11 +669,27 @@ export async function main(): Promise<void> {
   // worker que não conhecesse o kind faria os jobs morrerem em 'dead' sem que
   // ninguém entendesse por quê.
   handlers.set("operator_turn", createOperatorTurnHandler(turnDeps));
-  await startWorker(env, handlers, log);
+  return handlers;
 }
 
-// tsx roda este arquivo como entrypoint direto.
-main().catch((err: unknown) => {
+export async function main(): Promise<void> {
+  const env = loadEnv();
+  const log = createLogger();
+  await startWorker(env, montarHandlers(env, log), log);
+}
+
+/**
+ * Sobe o worker dentro do processo do Next. Resolve quando o worker para
+ * (sinal abortado ou falha no boot — que REJEITA, para quem chamou saber).
+ */
+export async function iniciarWorkerEmbutido(sinal: AbortSignal): Promise<void> {
+  const env = loadEnv();
+  const log = createLogger();
+  await startWorker(env, montarHandlers(env, log), log, { embutido: { sinal } });
+}
+
+// tsx roda este arquivo como entrypoint direto (embutido no Next, não).
+if (!EMBUTIDO) main().catch((err: unknown) => {
   process.stderr.write(`boot falhou: ${errMsg(err)}\n`);
   Sentry.captureException(err);
   // `captureException` só enfileira — sem o flush, o `process.exit` teria boa

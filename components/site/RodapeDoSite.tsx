@@ -25,15 +25,15 @@ const MARCA_RECLAME_AQUI = ["Reclame", "AQUI"] as const;
 /** Links discretos para os outros produtos do mesmo dono (NovaMail e NexaCloud). */
 const PARCEIROS = {
   pt: [
-    { prefixo: "Parceiros:", href: "https://app.novamail.nexaclouds.online/pt/", rotulo: "E-mail marketing NovaMail" },
+    { prefixo: "Parceiros:", href: "https://novaemail.online/pt/", rotulo: "E-mail marketing NovaMail" },
     { prefixo: "", href: "https://nexaclouds.online/", rotulo: "Hospedagem de sites NexaCloud" },
   ],
   es: [
-    { prefixo: "Socios:", href: "https://app.novamail.nexaclouds.online/", rotulo: "Email marketing NovaMail" },
+    { prefixo: "Socios:", href: "https://novaemail.online/", rotulo: "Email marketing NovaMail" },
     { prefixo: "", href: "https://nexaclouds.online/", rotulo: "Hosting web NexaCloud" },
   ],
   en: [
-    { prefixo: "Partners:", href: "https://app.novamail.nexaclouds.online/", rotulo: "NovaMail email marketing" },
+    { prefixo: "Partners:", href: "https://novaemail.online/", rotulo: "NovaMail email marketing" },
     { prefixo: "", href: "https://nexaclouds.online/", rotulo: "NexaCloud web hosting" },
   ],
 } as const;

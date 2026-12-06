@@ -12,6 +12,7 @@
  */
 
 import { createAnthropic } from "@ai-sdk/anthropic";
+import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createOpenAI } from "@ai-sdk/openai";
 import type { LanguageModel } from "ai";
 
@@ -37,7 +38,8 @@ export function isAiGatewayConfigured(): boolean {
   return (
     Boolean(env.AI_GATEWAY_API_KEY) ||
     Boolean(env.OPENROUTER_API_KEY) ||
-    Boolean(env.ANTHROPIC_API_KEY)
+    Boolean(env.ANTHROPIC_API_KEY) ||
+    Boolean(env.GOOGLE_GENERATIVE_AI_API_KEY)
   );
 }
 
@@ -62,12 +64,27 @@ export function isAiGatewayConfigured(): boolean {
  *      dela. Os ids da OpenRouter já são `provider/modelo`, então o mesmo id
  *      canônico serve sem tradução.
  *   3. Provider direto     -> Anthropic ou OpenAI, conforme o prefixo do id
+ *   4. Gemini da instalação -> a chave de plataforma do Google, quando nenhum
+ *      dos anteriores atende o id pedido. O id canônico (`anthropic/…`) não
+ *      vale no Google, então o modelo é o `AI_DEFAULT_MODEL` gemini da
+ *      instalação (ou `gemini-3.5-flash`, o default do catálogo). Sem isto,
+ *      uma instalação só com Gemini — o plano gratuito — deixava sentimento e
+ *      rascunhos falhando em toda mensagem.
  *
  * Devolve null quando nada está configurado, para o chamador PULAR com motivo
  * claro em vez de estourar com erro de rede lá dentro.
  */
 export function resolveLanguageModel(model: ModelId): LanguageModel | null {
   const id = String(model);
+
+  // A instalação escolheu o Google (AI_PROVIDER=google, plano grátis): ele vem
+  // ANTES de qualquer gateway. Uma chave de gateway esquecida no ambiente não
+  // pode desviar o tráfego para um serviço que a instalação não usa.
+  if (instalacaoUsaGoogle()) {
+    return createGoogleGenerativeAI({ apiKey: env.GOOGLE_GENERATIVE_AI_API_KEY })(
+      modeloGeminiDaInstalacao(id),
+    );
+  }
 
   if (gatewayConfig()) return id as LanguageModel;
 
@@ -88,7 +105,28 @@ export function resolveLanguageModel(model: ModelId): LanguageModel | null {
     return createOpenAI({ apiKey: env.OPENAI_API_KEY })(id.slice("openai/".length));
   }
 
+  if (env.GOOGLE_GENERATIVE_AI_API_KEY) {
+    return createGoogleGenerativeAI({ apiKey: env.GOOGLE_GENERATIVE_AI_API_KEY })(
+      modeloGeminiDaInstalacao(id),
+    );
+  }
+
   return null;
+}
+
+function instalacaoUsaGoogle(): boolean {
+  return (
+    (env.AI_PROVIDER ?? "").trim().toLowerCase() === "google" &&
+    Boolean(env.GOOGLE_GENERATIVE_AI_API_KEY)
+  );
+}
+
+/** Id gemini para o pedido: o próprio, se já é gemini; senão o da instalação. */
+export function modeloGeminiDaInstalacao(id: string): string {
+  const semPrefixo = id.startsWith("google/") ? id.slice("google/".length) : id;
+  if (semPrefixo.startsWith("gemini-")) return semPrefixo;
+  const daInstalacao = (env.AI_DEFAULT_MODEL ?? "").trim();
+  return daInstalacao.startsWith("gemini-") ? daInstalacao : "gemini-3.5-flash";
 }
 
 export function isEmbeddingProviderConfigured(): boolean {

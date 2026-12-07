@@ -1,6 +1,7 @@
 import { DIAS_DE_TRIAL, ORDEM_DOS_PLANOS, PLANOS } from "@/lib/billing/planos";
 import {
   mercadoDoPais,
+  MOEDAS_SEM_CENTAVOS,
   precoNoMercado,
   type IdiomaDoSite,
   type Mercado,
@@ -81,23 +82,28 @@ export function schemaDoSoftware(
     },
     publisher: { "@id": `${url}#organization` },
     areaServed: AREA_ATENDIDA,
-    offers: ORDEM_DOS_PLANOS.map((id) => ({
-      "@type": "Offer",
-      name: isEn ? `${PLANOS[id].nome} Plan` : `Plano ${PLANOS[id].nome}`,
-      price: (precoNoMercado(id, mercado) / 100).toFixed(2),
-      priceCurrency: mercado.moeda,
-      url: precosUrl,
-      availability: "https://schema.org/InStock",
-      priceSpecification: {
-        "@type": "UnitPriceSpecification",
-        price: (precoNoMercado(id, mercado) / 100).toFixed(2),
+    offers: ORDEM_DOS_PLANOS.map((id) => {
+      const semCentavos = MOEDAS_SEM_CENTAVOS.has(mercado.moeda);
+      const bruto = precoNoMercado(id, mercado);
+      const preco = semCentavos ? bruto.toFixed(0) : (bruto / 100).toFixed(2);
+      return {
+        "@type": "Offer",
+        name: isEn ? `${PLANOS[id].nome} Plan` : `Plano ${PLANOS[id].nome}`,
+        price: preco,
         priceCurrency: mercado.moeda,
-        unitCode: "MON",
-        referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitCode: "MON" },
-      },
-      description: isEn
-        ? `${DIAS_DE_TRIAL}-day free trial, cancel anytime in one click.`
-        : `${DIAS_DE_TRIAL} dias sem cobrança no início.`,
-    })),
+        url: precosUrl,
+        availability: "https://schema.org/InStock",
+        priceSpecification: {
+          "@type": "UnitPriceSpecification",
+          price: preco,
+          priceCurrency: mercado.moeda,
+          unitCode: "MON",
+          referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitCode: "MON" },
+        },
+        description: isEn
+          ? `${DIAS_DE_TRIAL}-day free trial, cancel anytime in one click.`
+          : `${DIAS_DE_TRIAL} dias sem cobrança no início.`,
+      };
+    }),
   };
 }

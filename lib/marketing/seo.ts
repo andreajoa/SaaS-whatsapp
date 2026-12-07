@@ -40,6 +40,10 @@ export const LINKS_SEO = [
     href: "/guias/como-escolher-atendimento-whatsapp",
     label: "Como escolher um sistema de atendimento",
   },
+  {
+    href: "/comparativos/alternativa-manychat-whatsapp-ia",
+    label: "Comparativos de plataformas",
+  },
   { href: "/demonstracao", label: "Demonstração em vídeo" },
 ];
 
@@ -235,9 +239,7 @@ export function identidadePublica(nome: string, base: string, logoUrl: string | 
         },
       ],
       // sameAs liga a marca aos perfis oficiais no Knowledge Graph e nas respostas de IA.
-      ...(oficial
-        ? { sameAs: [INSTAGRAM_ATENZA, FACEBOOK_ATENZA, RECLAME_AQUI_ATENZA] }
-        : {}),
+      ...(oficial ? { sameAs: [INSTAGRAM_ATENZA, FACEBOOK_ATENZA, RECLAME_AQUI_ATENZA] } : {}),
     },
     {
       "@type": "WebSite",
@@ -250,6 +252,12 @@ export function identidadePublica(nome: string, base: string, logoUrl: string | 
   ];
 }
 
+export type OpcoesSchemaDaPagina = {
+  readonly idioma?: string;
+  readonly temKeyFacts?: boolean;
+  readonly incluirSoftwareRef?: boolean;
+};
+
 export function schemaDaPagina(
   nome: string,
   base: string,
@@ -257,9 +265,13 @@ export function schemaDaPagina(
   titulo: string,
   descricao: string,
   logoUrl: string | null,
+  opcoes?: OpcoesSchemaDaPagina,
 ) {
   const url = new URL(caminho, base).toString();
   const inicio = new URL("/", base).toString();
+  const seletoresSpeakable = opcoes?.temKeyFacts
+    ? ["h1", ".answer", ".key-facts"]
+    : ["h1", ".answer"];
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -270,9 +282,14 @@ export function schemaDaPagina(
         url,
         name: titulo,
         description: descricao,
-        inLanguage: "pt-BR",
+        inLanguage: opcoes?.idioma ?? "pt-BR",
         isPartOf: { "@id": `${inicio}#website` },
         breadcrumb: { "@id": `${url}#breadcrumb` },
+        ...(opcoes?.incluirSoftwareRef ? { about: { "@id": `${inicio}#software` } } : {}),
+        speakable: {
+          "@type": "SpeakableSpecification",
+          cssSelector: seletoresSpeakable,
+        },
       },
       {
         "@type": "BreadcrumbList",

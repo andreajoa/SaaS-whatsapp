@@ -1,4 +1,18 @@
+import { PAGES_COMPARATIVOS } from "./conteudo-comparativos";
 import { PAGES_RECURSOS, PAGES_SEGMENTOS } from "./conteudo-recursos";
+
+export type FatoChave = {
+  readonly rotulo: string;
+  readonly valor: string;
+};
+
+export type TabelaComparativa = {
+  readonly titulo?: string;
+  readonly legenda?: string;
+  readonly colunas: readonly string[];
+  readonly linhas: readonly (readonly string[])[];
+};
+
 /** Conteúdo editorial público; marca e condições comerciais resolvidas na página. */
 export type PaginaSeo = {
   readonly slug: string;
@@ -7,6 +21,9 @@ export type PaginaSeo = {
   readonly eyebrow: string;
   readonly headline: string;
   readonly intro: string;
+  readonly resumoCitavel?: string;
+  readonly fatosChave?: readonly FatoChave[];
+  readonly tabelaComparativa?: TabelaComparativa;
   readonly image: { readonly src: string; readonly alt: string };
   readonly sections: readonly {
     readonly title: string;
@@ -15,7 +32,7 @@ export type PaginaSeo = {
   }[];
   readonly faq: readonly { readonly question: string; readonly answer: string }[];
   readonly relatedSlugs: readonly string[];
-  readonly kind: "solution" | "guide" | "regional" | "feature" | "segment";
+  readonly kind: "solution" | "guide" | "regional" | "feature" | "segment" | "comparison";
 };
 
 const PAGES_BASE: readonly PaginaSeo[] = [
@@ -440,14 +457,18 @@ const PAGES_BASE: readonly PaginaSeo[] = [
       "chatbot-para-whatsapp",
       "agentes-ia-whatsapp",
       "crm-whatsapp",
+      "comparativos/alternativa-manychat-whatsapp-ia",
+      "comparativos/alternativa-kommo-crm-whatsapp-ia",
+      "comparativos/alternativa-zenvia-blip-api-oficial-whatsapp",
     ],
     kind: "guide",
   },
 ];
 
-/** Toda página editorial pública: soluções, guia, região, recursos e segmentos. */
+/** Toda página editorial pública: soluções, guia, região, recursos, segmentos e comparativos. */
 export const PAGES_SEO: readonly PaginaSeo[] = [
   ...PAGES_BASE,
   ...PAGES_RECURSOS,
   ...PAGES_SEGMENTOS,
+  ...PAGES_COMPARATIVOS,
 ];

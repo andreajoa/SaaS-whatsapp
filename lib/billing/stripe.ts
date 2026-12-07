@@ -227,6 +227,7 @@ export function criarCheckoutSession(params: {
       mode: "subscription",
       ui_mode: "embedded",
       locale: params.locale,
+      branding_settings: { display_name: "Atenza" },
       line_items: [{ price: params.priceId, quantity: 1 }],
       redirect_on_completion: "if_required",
       return_url: params.returnUrl,

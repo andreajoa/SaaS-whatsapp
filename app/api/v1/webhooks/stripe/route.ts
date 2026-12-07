@@ -177,6 +177,12 @@ async function avisar(
   objeto: Record<string, unknown>,
   resultado: Aplicado,
 ): Promise<void> {
+  // A conta Stripe é compartilhada com outros projetos (apostilas, loja…) e
+  // este endpoint recebe TODO checkout dela. Sem organização da Atenza, o
+  // pagamento não é nosso: não avisa, não cria lead, não toca no funil.
+  // (07/12/2026: comprador de apostila recebeu "assinatura ativa" da Atenza.)
+  if (!resultado.organizationId) return;
+
   const email = emailDoEvento(objeto);
   if (!email) return;
 

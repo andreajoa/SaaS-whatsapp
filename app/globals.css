@@ -1296,3 +1296,51 @@
     rgba(255, 255, 255, 0.015) 54px 108px
   );
 }
+
+/* ── Home de voz (layout do Contractor AI Receptionist) ─────────────────────
+   Utilitários do palco 3D e dos cartões, copiados do Contractor para que a home
+   do Atenza tenha o mesmo movimento. Respeitam `prefers-reduced-motion`. */
+.scene-3d {
+  perspective: 1200px;
+}
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+.font-mono-nums {
+  font-variant-numeric: tabular-nums;
+}
+@keyframes float3d {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 28px);
+  }
+  50% {
+    transform: translate3d(0, -6px, 42px);
+  }
+}
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+.animate-float-3d {
+  animation: float3d 5.5s ease-in-out infinite;
+}
+.animate-pulse-ring {
+  animation: pulseRing 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-3d,
+  .animate-pulse-ring {
+    animation: none;
+  }
+}

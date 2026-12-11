@@ -232,7 +232,14 @@ describe("o conteúdo das vinte", () => {
     //
     // A leitura é do ARQUIVO da página, e não de uma lista de âncoras mantida
     // à mão: uma lista à mão é só o mesmo erro escrito num segundo lugar.
-    const paginaHome = readFileSync(resolve(process.cwd(), "app/page.tsx"), "utf8");
+    // Desde 11/12/2026 a home só escolhe idioma e mercado; as seções (e os
+    // seus `id`) moram em `HomeVoz`, que ela renderiza.
+    const paginaHome = [
+      "app/page.tsx",
+      "components/site/voz/HomeVoz.tsx",
+    ]
+      .map((arq) => readFileSync(resolve(process.cwd(), arq), "utf8"))
+      .join("\n");
 
     for (const m of [...MENSAGENS, ...TRANSACIONAIS]) {
       for (const idioma of IDIOMAS_DO_SITE) {

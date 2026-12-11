@@ -178,7 +178,6 @@ const KNOWN_DEBT: { reason: string; files: string[] }[] = [
       "app/app/ai/agents/[id]/_components/TestPanel.tsx",
       "app/app/settings/api-tokens/_components/ApiTokensClient.tsx",
       "lib/audit/actions.ts",
-      "lib/mercado/paises.ts",
       "components/inbox/media/media-utils.ts",
       "lib/agent-engine/channel-adapter.ts",
       "lib/agent-engine/cron/scheduler.ts",

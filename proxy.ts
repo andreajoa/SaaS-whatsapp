@@ -3,13 +3,14 @@ import { cookieSecure } from "@/lib/supabase/cookie-secure";
 import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/lib/env";
 import { isPublicPath } from "@/lib/auth/public-paths";
-import { ehBotDeBusca } from "@/lib/mercado/visitante";
+import { rotaForaDaArea } from "@/lib/mercado/rotas-fora-da-area";
 import {
   verifyImpersonateCookieEdge,
   IMPERSONATE_COOKIE_NAME_EDGE,
 } from "@/lib/impersonate/cookie-edge";
 
 const COOKIE_NAME = "sb-deskcomm-auth";
+
 
 export async function proxy(request: NextRequest) {
   const forwardedHeaders = new Headers(request.headers);
@@ -32,20 +33,11 @@ export async function proxy(request: NextRequest) {
   const host = request.headers.get("host") ?? "";
   const isAdminSurface = host.startsWith("admin.") || pathname.startsWith("/admin");
 
-  // Preserve the language selected on an English acquisition page across signup/login.
-  if (request.method === "GET" && /^\/en-(gb|us)(?:\/|$)/.test(pathname)) {
-    const locale = pathname.startsWith("/en-gb") ? "en-gb" : "en-us";
-    response.cookies.set("atenza_market", locale, {
-      path: "/", maxAge: 60 * 60 * 24 * 30, sameSite: "lax", httpOnly: true,
-      secure: request.nextUrl.protocol === "https:",
-    });
-  }
-  if (pathname === "/precos" && request.method === "GET" && !ehBotDeBusca(request.headers.get("user-agent"))) {
-    const locale = request.cookies.get("atenza_market")?.value;
-    const country = request.headers.get("x-vercel-ip-country") ?? request.headers.get("cf-ipcountry");
-    const market = locale === "en-gb" || locale === "en-us" ? locale
-      : country === "GB" ? "en-gb" : country === "US" ? "en-us" : null;
-    if (market) return NextResponse.redirect(new URL(`/${market}/pricing`, request.url), 307);
+  // Atenza atende só Brasil e América Latina (decisão de 11/12/2026). As
+  // antigas páginas de EUA, Reino Unido, Europa e inglês genérico levam ao
+  // aviso de fora da área; EUA e Reino Unido ficam com o Contractor.
+  if (request.method === "GET" && rotaForaDaArea(pathname)) {
+    return NextResponse.redirect(new URL("/fora-da-area", request.url), 307);
   }
   if (isPublicPath(pathname)) {
     return response;

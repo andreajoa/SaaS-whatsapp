@@ -5,7 +5,7 @@
 export const PUBLIC_PATHS: RegExp[] = [
   /^\/$/,
   // Vitrines internacionais: públicas por nome exato, jamais por prefixo.
-  /^\/(fr|de|es|mx|en-us|en-gb)$/,
+  /^\/(fr|de|es|mx|en-us|en-gb|fora-da-area)$/,
   /^\/en-(?:gb|us)\/pricing$/,
   // Vídeo comercial francês, arquivo público exato; demais vídeos seguem protegidos.
   /^\/videos\/atenza-fr(?:-v2)?\.mp4$/,

@@ -59,6 +59,8 @@ const FORA_DO_SITEMAP: Readonly<Record<string, string>> = {
     "rota paramétrica — quem entra no sitemap são os slugs concretos de DOCUMENTOS_LEGAIS",
   "team/accept-invite/[token]": "convite pessoal com token; indexá-lo o entregaria a estranhos",
   "vitrine-agenda": "demonstração interna de agenda, sem texto que responda a uma busca",
+  "fora-da-area":
+    "aviso para quem chega de país que o Atenza não atende; `noindex`, não responde a uma busca",
 };
 
 /**
@@ -71,6 +73,13 @@ const FAMILIAS_FORA: ReadonlyArray<{ prefixo: string; porque: string }> = [
     prefixo: "onboarding",
     porque: "fluxo de quem já criou conta; `robots.ts` barra a área logada",
   },
+  // Mercados que o Atenza deixou de atender em 11/12/2026 (EUA, Reino Unido,
+  // Europa, inglês genérico): o proxy leva estas rotas a `/fora-da-area` e o
+  // sitemap as filtra por `rotaForaDaArea`.
+  ...["en-us", "en-gb", "en", "us", "de", "fr"].map((prefixo) => ({
+    prefixo,
+    porque: "mercado que o Atenza deixou de atender; o proxy manda para /fora-da-area",
+  })),
 ];
 
 /** Segmentos de rota que o App Router não publica (grupos, privados, API). */

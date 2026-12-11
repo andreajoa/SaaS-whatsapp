@@ -6,6 +6,7 @@ import { DOCUMENTOS_LEGAIS } from "@/lib/legal/documentos";
 import { PAGES_SEO } from "@/lib/marketing/conteudo-seo";
 import { ARTIGOS } from "@/lib/marketing/artigos";
 import { caminhoDaPagina, PAGINAS_DE_PAIS } from "@/lib/marketing/paises-seo";
+import { rotaForaDaArea } from "@/lib/mercado/rotas-fora-da-area";
 import { IDIOMAS_PUBLICOS } from "@/lib/marketing/seo";
 
 // Runtime dinâmico obrigatório: sem `force-dynamic`, a imagem Docker buildada
@@ -47,8 +48,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const url = (caminho: string) => new URL(caminho, env.NEXT_PUBLIC_APP_URL).toString();
 
-  return [
-    ...["/fr", "/mx", "/en-us", "/en-gb"].map((path) => ({ url: url(path), priority: 0.8 })),
+  const entradas: MetadataRoute.Sitemap = [
+    ...["/mx"].map((path) => ({ url: url(path), priority: 0.8 })),
     ...["/", "/en", "/es"].map((path) => ({
       url: url(path),
       alternates: {
@@ -88,9 +89,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     { url: url("/demonstracao"), lastModified: "2026-10-10" },
     { url: url("/precos"), lastModified: "2026-10-11", priority: 0.9 },
-    // English acquisition pricing pages must be discoverable in both markets.
-    { url: url("/en-gb/pricing"), priority: 0.9 },
-    { url: url("/en-us/pricing"), priority: 0.9 },
     // Quem procura "como falar com o suporte" antes de assinar procura esta.
     { url: url("/contato"), changeFrequency: "yearly", priority: 0.5 },
     { url: url("/legal"), changeFrequency: "yearly", priority: 0.4 },
@@ -102,4 +100,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.3,
     })),
   ];
+
+  // Mercados que o Atenza deixou de atender saem do sitemap e dos hreflang.
+  const atendida = (endereco: string) => !rotaForaDaArea(new URL(endereco).pathname);
+  return entradas.filter((e) => atendida(e.url)).map((e) => {
+    const idiomas = e.alternates?.languages;
+    if (!idiomas) return e;
+    const restantes = Object.fromEntries(
+      Object.entries(idiomas).filter(([, endereco]) => typeof endereco === "string" && atendida(endereco)),
+    );
+    return { ...e, alternates: { ...e.alternates, languages: restantes } };
+  });
 }

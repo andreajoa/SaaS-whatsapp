@@ -1,0 +1,113 @@
+/* Linha de vendas da Atenza: botões fixos + faixa no rodapé (paleta Deep Forest). */
+.flutuante {
+  position: fixed;
+  right: 18px;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.botaoLigar,
+.botaoWhatsApp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: #ffffff;
+  box-shadow: 0 10px 26px rgba(13, 38, 31, 0.28);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.botaoLigar {
+  width: 50px;
+  height: 50px;
+  background: #1f6b52;
+}
+.botaoWhatsApp {
+  width: 60px;
+  height: 60px;
+  background: #25d366;
+}
+.botaoLigar:hover,
+.botaoWhatsApp:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(13, 38, 31, 0.34);
+}
+.botaoLigar:focus-visible,
+.botaoWhatsApp:focus-visible {
+  outline: 3px solid #f2cb57;
+  outline-offset: 3px;
+}
+
+.faixa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin: 0 0 30px;
+  padding: 20px 22px;
+  border: 1px solid rgba(196, 224, 206, 0.24);
+  border-radius: 16px;
+  background: rgba(100, 216, 147, 0.08);
+}
+.faixa > div:first-child {
+  display: grid;
+  gap: 4px;
+}
+.faixa strong {
+  font-size: 1.1rem;
+}
+.faixa span {
+  color: rgba(243, 249, 245, 0.78);
+  font-size: 0.95rem;
+}
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.acaoLigar,
+.acaoWhatsApp {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.acaoLigar {
+  background: #f3f9f5;
+  color: #0d261f;
+}
+.acaoWhatsApp {
+  background: #25d366;
+  color: #0d261f;
+}
+.acaoLigar:focus-visible,
+.acaoWhatsApp:focus-visible {
+  outline: 3px solid #f2cb57;
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .flutuante {
+    right: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+  .acoes,
+  .acoes a {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .botaoLigar,
+  .botaoWhatsApp {
+    transition: none;
+  }
+}

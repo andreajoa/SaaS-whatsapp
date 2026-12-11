@@ -235,6 +235,7 @@ export function identidadePublica(nome: string, base: string, logoUrl: string | 
           "@type": "ContactPoint",
           contactType: "customer support",
           url: new URL("/contato", base).toString(),
+          ...(oficial ? { telephone: "+1-315-597-0553" } : {}),
           availableLanguage: ["Portuguese", "English", "Spanish", "French", "German"],
         },
       ],

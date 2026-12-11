@@ -81,7 +81,8 @@ export async function PATCH(req: NextRequest): Promise<Response> {
   try {
     const atuais = await lerSettings(org.orgId);
     const novo = { ativo: parsed.data.ativo, numero: numero ?? "" };
-    const { error } = await createAdminClient()
+    const admin = createAdminClient();
+    const { error } = await admin
       .from("organizations")
       .update({ settings: { ...atuais, resumo_whatsapp: novo } })
       .eq("id", org.orgId);

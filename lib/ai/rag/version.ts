@@ -24,6 +24,11 @@ export interface CreateVersionParams {
   /** Histórico: o agente a partir do qual a fonte nasceu (pode ser null). */
   agentId: string | null;
   sourceType: string;
+  /**
+   * Com que modelo os trechos desta versão vão ser calculados — o da chave que
+   * o indexador resolveu. Sem ele, vale o modelo histórico (OpenAI).
+   */
+  embeddingModel?: string;
 }
 
 export interface CreateVersionResult {
@@ -70,7 +75,7 @@ export async function createKnowledgeVersion(
       is_active: false,
       // Proveniência: sem ela, "indexado com um modelo e consultado com outro"
       // é a falha que responde com trecho errado e nota alta.
-      embedding_model: MODELO_DE_EMBEDDING,
+      embedding_model: params.embeddingModel ?? MODELO_DE_EMBEDDING,
       embedding_dims: DIMENSOES_DO_EMBEDDING,
     })
     .select("id, version_number")

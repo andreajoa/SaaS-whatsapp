@@ -126,6 +126,7 @@ describe("embedText", () => {
       apiKey: "sk-x",
       baseUrl: null,
       viaGateway: false,
+      modelo: "openai/text-embedding-3-small",
       origem: "credencial_da_organizacao" as const,
       rotulo: "x",
       avisos: [],

@@ -18,7 +18,7 @@
 import type pg from 'pg';
 
 import { embedText } from '@/lib/ai/embed';
-import { MODELO_DE_EMBEDDING } from '@/lib/ai/embeddings/chave';
+import { MODELO_DE_EMBEDDING, limiarParaOModelo } from '@/lib/ai/embeddings/chave';
 import type { Citation } from '@/lib/ai/citations/types';
 import type { Logger } from '../obs/logger';
 
@@ -73,7 +73,7 @@ export async function searchKnowledge(
   }
 
   try {
-    const { embedding } = await embed(args.query, {
+    const { embedding, model } = await embed(args.query, {
       organizationId: args.organizationId,
       ponto: 'embedding_consultar',
     });
@@ -92,7 +92,7 @@ export async function searchKnowledge(
       ? await pool.query<KnowledgeHit>(
           `select chunk_id, knowledge_source_id, source_name, content, similarity, metadata
            from fn_buscar_trechos_das_fontes($1, $2::uuid[], $3::vector, $4, $5, $6)`,
-          [args.organizationId, fontes, vec, args.topK, PISO_SIMILARIDADE, MODELO_DE_EMBEDDING],
+          [args.organizationId, fontes, vec, args.topK, PISO_SIMILARIDADE, model ?? MODELO_DE_EMBEDDING],
         )
       : await pool.query<KnowledgeHit>(
           `select chunk_id, knowledge_source_id, content, similarity, metadata
@@ -100,7 +100,8 @@ export async function searchKnowledge(
           [args.organizationId, args.kbVersionId, vec, args.topK, PISO_SIMILARIDADE],
         );
 
-    const results = rows.filter((r) => r.similarity >= args.threshold);
+    const limiar = limiarParaOModelo(args.threshold, model ?? MODELO_DE_EMBEDDING);
+    const results = rows.filter((r) => r.similarity >= limiar);
     // Sem depender da ordem das linhas. O `filter` descarta o NaN que o pgvector
     // devolve para chunk de embedding zerado — ele contaminaria o `Math.max` e
     // anularia o top_score de linhas BOAS na mesma busca. Sobra o array vazio,
@@ -129,7 +130,7 @@ export async function searchKnowledge(
           args.kbVersionId ?? null,
           results.length,
           topScore,
-          args.threshold,
+          limiar,
           fontes,
           args.agentId ?? null,
         ],

@@ -35,6 +35,8 @@ export type ComoSePreenche =
    * pessoa que cola a política de troca não quer saber a diferença.
    */
   | "arquivo_ou_texto"
+  /** A pessoa cola o endereço do site; o sistema lê as páginas sozinho. */
+  | "endereco"
   /** Uma rotina do sistema alimenta sozinha; não há o que colar. */
   | "automatico";
 
@@ -54,6 +56,13 @@ export interface TipoDeFonte {
 }
 
 export const TIPOS_DE_FONTE = [
+  {
+    id: "site",
+    rotulo: "Site da empresa",
+    oQueE:
+      "Cole o endereço do seu site. A IA lê as páginas sozinha — serviços, preços, horários, endereço — e passa a responder com o que está lá.",
+    comoSePreenche: "endereco",
+  },
   {
     id: "faq",
     rotulo: "Perguntas e respostas",
@@ -115,6 +124,10 @@ export function canonizarTipoDeFonte(bruto: string): TipoDeFonteId | null {
   switch (t) {
     case "faq":
       return "faq";
+    case "site":
+    case "website":
+    case "url":
+      return "site";
     case "documento":
     case "policy":
       return "documento";
@@ -145,6 +158,11 @@ export function aceitaTextoColado(id: string): boolean {
 /** O conteúdo colado é uma lista de pergunta/resposta (e não texto corrido)? */
 export function ePerguntaEResposta(id: string): boolean {
   return TIPO_DE_FONTE_POR_ID.get(id)?.comoSePreenche === "texto_colado";
+}
+
+/** O tipo é preenchido com o endereço de um site? */
+export function ePorEndereco(id: string): boolean {
+  return TIPO_DE_FONTE_POR_ID.get(id)?.comoSePreenche === "endereco";
 }
 
 /** O tipo aceita arquivo enviado pela pessoa? */

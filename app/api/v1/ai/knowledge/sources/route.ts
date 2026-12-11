@@ -26,9 +26,11 @@ import {
   aceitaTextoColado,
   canonizarTipoDeFonte,
   ePerguntaEResposta,
+  ePorEndereco,
   rotuloDoTipo,
 } from "@/lib/ai/rag/tipos-de-fonte";
 import { BUCKET_DE_CONHECIMENTO } from "@/lib/ai/rag/ingest/documento";
+import { normalizarEndereco } from "@/lib/ai/rag/ingest/site";
 import { traduzir } from "@/lib/i18n/dicionario";
 
 export const dynamic = "force-dynamic";
@@ -59,6 +61,8 @@ const createSourceSchema = z.object({
   name: z.string().trim().min(2).max(120),
   items: z.array(faqItemSchema).optional(),
   markdown_blob: z.string().optional(),
+  /** Só para o tipo "site": o endereço que a pessoa colou. */
+  url: z.string().trim().max(500).optional(),
   source_metadata: z.record(z.string(), z.unknown()).optional().default({}),
 });
 
@@ -135,7 +139,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   if (tipo === null) {
     return fail(
       "validation_failed",
-      `Tipo de material desconhecido: "${input.source_type}". Use faq, documento, conversas ou catalogo.`,
+      `Tipo de material desconhecido: "${input.source_type}". Use site, faq, documento, conversas ou catalogo.`,
       422,
       { requestId },
     );
@@ -154,6 +158,23 @@ export async function POST(req: NextRequest): Promise<Response> {
       422,
       { requestId },
     );
+  }
+
+  // Site: o conteúdo é o próprio site — aqui só se confere o endereço. A leitura
+  // das páginas acontece no indexador, que é também quem relê a cada
+  // "atualizar" (o site muda; o material acompanha).
+  let enderecoDoSite: string | null = null;
+  if (ePorEndereco(tipo)) {
+    const u = input.url ? normalizarEndereco(input.url) : null;
+    if (!u) {
+      return fail(
+        "validation_failed",
+        t("Esse endereço não parece um site. Exemplo: www.suaempresa.com.br"),
+        422,
+        { requestId },
+      );
+    }
+    enderecoDoSite = u.toString();
   }
 
   const supabase = await createClient();
@@ -202,6 +223,8 @@ export async function POST(req: NextRequest): Promise<Response> {
         requestId,
       });
     }
+  } else if (enderecoDoSite) {
+    // nada a colar: o endereço já foi conferido acima
   } else if (tipo === "documento" && !input.markdown_blob?.trim()) {
     return fail(
       "invalid_request",
@@ -236,6 +259,12 @@ export async function POST(req: NextRequest): Promise<Response> {
       return fail("internal_error", t("Erro ao guardar o conteúdo do material."), 500, { requestId });
     }
     metadata = { ...metadata, blob_path: blobPath, ext: "md", origem: "texto_colado" };
+  }
+  if (enderecoDoSite) {
+    // `sempre_consultar`: o site é a verdade do negócio — todo assistente da
+    // organização consulta, sem precisar marcar em cada um e publicar de novo
+    // (ver `agent-config.ts`). É o que faz "colei o endereço e já funciona".
+    metadata = { ...metadata, url: enderecoDoSite, sempre_consultar: true };
   }
 
   const { data: ks, error: ksErr } = await admin

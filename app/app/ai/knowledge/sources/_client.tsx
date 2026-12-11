@@ -3,7 +3,7 @@
 import { useT } from "@/hooks/i18n/useT";
 import { useCallback, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { Globe, Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useRealtimeChannel } from "@/hooks/realtime/useRealtimeChannel";
@@ -99,9 +99,13 @@ export function AcervoClient({ initialSources, initialChave, agentes }: Props) {
           <p className="text-sm font-medium">{t("O agente ainda não conhece o seu negócio")}</p>
           <p className="mx-auto mt-1 max-w-prose text-sm text-text-muted">
             {t(
-              "Comece pelo que ele mais vai precisar: as perguntas que se repetem, e a política que você mais explica. Ele passa a consultar isso antes de responder, em vez de improvisar.",
+              "O jeito mais rápido: cole o endereço do seu site. A IA lê as páginas sozinha e passa a responder com o que está lá — serviços, preços, horários e endereço.",
             )}
           </p>
+          <Button className="mt-4" onClick={() => setNovoAberto(true)} data-testid="acervo-colar-site">
+            <Globe className="mr-2 h-4 w-4" aria-hidden />
+            {t("Colar o endereço do meu site")}
+          </Button>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">

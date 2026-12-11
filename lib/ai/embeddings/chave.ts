@@ -60,9 +60,37 @@ export type PontoDeEmbedding = "embedding_indexar" | "embedding_consultar";
 export const MODELO_DE_EMBEDDING = "openai/text-embedding-3-small";
 export const DIMENSOES_DO_EMBEDDING = 1536;
 
+/**
+ * O modelo que a PRÓPRIA instalação oferece quando ninguém cadastrou chave.
+ *
+ * O dono do negócio não deveria precisar saber o que é "chave de embedding"
+ * para a IA ler o site dele. Com `GOOGLE_GENERATIVE_AI_API_KEY` na instalação
+ * (a mesma que já move o atendente), o acervo é preparado com o Gemini, pedido
+ * em 1536 dimensões para caber na coluna `vector(1536)` sem migration.
+ *
+ * Indexar com um modelo e consultar com outro não dá erro — só para de achar.
+ * Por isso cada versão grava o seu `embedding_model` e a busca filtra pelo
+ * modelo com que a PERGUNTA foi calculada (ver `EmbedResult.model`).
+ */
+export const MODELO_DE_EMBEDDING_GEMINI = "google/gemini-embedding-001";
+
+/**
+ * O limiar calibrado (0.40) foi medido no `text-embedding-3-small`. O Gemini
+ * espalha as similaridades numa faixa mais alta e mais estreita — medido em
+ * 11/12/2026 com um FAQ em português: paráfrases relevantes 0.74–0.78, assunto
+ * nenhum ("capital da França", "conta uma piada") 0.59. O corte fica no vão.
+ */
+export function limiarParaOModelo(limiar: number, modelo: string): number {
+  if (modelo !== MODELO_DE_EMBEDDING_GEMINI) return limiar;
+  // 0.40 (o padrão) vira 0.68; quem subiu o rigor do agente sobe junto, na
+  // metade da inclinação, sem passar de 0.95.
+  return Math.min(0.95, Math.max(0.6, 0.68 + (limiar - 0.4) * 0.5));
+}
+
 export type OrigemDaChave =
   | "binding_do_ponto"
   | "credencial_da_organizacao"
+  | "gemini_da_instalacao"
   | "gateway_da_instalacao"
   | "openrouter_da_instalacao"
   | "chave_da_instalacao";
@@ -70,6 +98,7 @@ export type OrigemDaChave =
 export const EXPLICACAO_DA_ORIGEM: Record<OrigemDaChave, string> = {
   binding_do_ponto: "Escolhida por você no painel de Provedores.",
   credencial_da_organizacao: "Usando a chave OpenAI cadastrada em Credenciais.",
+  gemini_da_instalacao: "Usando a IA do Atenza. Você não precisa cadastrar chave nenhuma.",
   gateway_da_instalacao: "Usando o gateway de IA configurado nesta instalação.",
   openrouter_da_instalacao: "Usando a chave da OpenRouter configurada nesta instalação.",
   chave_da_instalacao: "Usando a chave que veio na instalação.",
@@ -85,6 +114,8 @@ export interface ChaveDeEmbedding {
   baseUrl: string | null;
   /** Quando true, a chamada vai pelo gateway (o SDK lê a chave do process.env). */
   viaGateway: boolean;
+  /** Com que modelo esta chave calcula o vetor — vai gravado na versão. */
+  modelo: string;
   origem: OrigemDaChave;
   /** Rótulo da credencial, quando houver — a tela mostra qual chave está valendo. */
   rotulo: string | null;
@@ -122,6 +153,7 @@ export async function resolverChaveDeEmbedding(
         apiKey: credencial.apiKey,
         baseUrl: binding.base_url,
         viaGateway: false,
+        modelo: MODELO_DE_EMBEDDING,
         origem: "binding_do_ponto",
         rotulo: credencial.rotulo,
         avisos,
@@ -146,6 +178,7 @@ export async function resolverChaveDeEmbedding(
       apiKey: daOrg.apiKey,
       baseUrl: null,
       viaGateway: false,
+      modelo: MODELO_DE_EMBEDDING,
       origem: "credencial_da_organizacao",
       rotulo: daOrg.rotulo,
       avisos,
@@ -153,11 +186,24 @@ export async function resolverChaveDeEmbedding(
   }
 
   // 3 · O gateway da instalação. A chave não sai daqui: o SDK a lê do process.env.
+  if (env.GOOGLE_GENERATIVE_AI_API_KEY) {
+    return {
+      apiKey: env.GOOGLE_GENERATIVE_AI_API_KEY,
+      baseUrl: null,
+      viaGateway: false,
+      modelo: MODELO_DE_EMBEDDING_GEMINI,
+      origem: "gemini_da_instalacao",
+      rotulo: null,
+      avisos,
+    };
+  }
+
   if (env.AI_GATEWAY_API_KEY) {
     return {
       apiKey: null,
       baseUrl: env.AI_GATEWAY_BASE_URL || null,
       viaGateway: true,
+      modelo: MODELO_DE_EMBEDDING,
       origem: "gateway_da_instalacao",
       rotulo: null,
       avisos,
@@ -174,6 +220,7 @@ export async function resolverChaveDeEmbedding(
       apiKey: env.OPENROUTER_API_KEY,
       baseUrl: env.OPENROUTER_BASE_URL || OPENROUTER_BASE_URL_PADRAO,
       viaGateway: false,
+      modelo: MODELO_DE_EMBEDDING,
       origem: "openrouter_da_instalacao",
       rotulo: null,
       avisos,
@@ -186,6 +233,7 @@ export async function resolverChaveDeEmbedding(
       apiKey: env.OPENAI_API_KEY,
       baseUrl: null,
       viaGateway: false,
+      modelo: MODELO_DE_EMBEDDING,
       origem: "chave_da_instalacao",
       rotulo: null,
       avisos,

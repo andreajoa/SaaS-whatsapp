@@ -146,7 +146,17 @@ const SELECT_AGENT_CONFIG_COLUMNS = `a.operation_mode,a.paused_at,a.operation_re
             v.operator_model,
             v.operator_tool_ids,
             v.pipeline_ids,
-            v.knowledge_source_ids,
+            -- Materiais marcados na versão + os que a organização marcou como
+            -- "sempre consultar" (o site da empresa): colar o endereço já basta,
+            -- sem editar e publicar de novo cada assistente.
+            v.knowledge_source_ids || coalesce((
+              select array_agg(s.id order by s.created_at)
+                from ai_knowledge_sources s
+               where s.organization_id = a.organization_id
+                 and s.is_active
+                 and (s.source_metadata->>'sempre_consultar') = 'true'
+                 and not (s.id = any(v.knowledge_source_ids))
+            ), '{}'::uuid[]) as knowledge_source_ids,
             v.trigger_config,
             v.created_by as version_created_by,
             a.created_by as agent_created_by`;

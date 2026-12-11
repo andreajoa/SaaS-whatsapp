@@ -85,7 +85,7 @@ function chave(): string {
 
 async function chamar<T>(
   caminho: string,
-  opts: { method: "GET" | "POST"; corpo?: Record<string, unknown>; idempotencyKey?: string },
+  opts: { method: "GET" | "POST" | "DELETE"; corpo?: Record<string, unknown>; idempotencyKey?: string },
 ): Promise<T> {
   const headers: Record<string, string> = {
     Authorization: `Bearer ${chave()}`,
@@ -283,6 +283,61 @@ export function criarPortalSession(params: {
 export function lerAssinatura(subscriptionId: string): Promise<StripeSubscription> {
   return chamar<StripeSubscription>(`/subscriptions/${encodeURIComponent(subscriptionId)}`, {
     method: "GET",
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Complementos da assinatura (ligações com IA)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Preço ativo pelo `lookup_key` — os complementos não precisam de variável de ambiente. */
+export async function precoPorChave(lookupKey: string): Promise<string | null> {
+  const r = await chamar<{ data?: Array<{ id: string }> }>(
+    `/prices?active=true&limit=1&lookup_keys[]=${encodeURIComponent(lookupKey)}`,
+    { method: "GET" },
+  );
+  return r.data?.[0]?.id ?? null;
+}
+
+/** Acrescenta um preço à assinatura que já existe. Devolve o id do item. */
+export async function adicionarItemNaAssinatura(params: {
+  subscriptionId: string;
+  priceId: string;
+  /** Preço medido (minutos) não leva quantidade. */
+  medido: boolean;
+  idempotencyKey: string;
+}): Promise<string> {
+  const r = await chamar<{ id: string }>("/subscription_items", {
+    method: "POST",
+    corpo: {
+      subscription: params.subscriptionId,
+      price: params.priceId,
+      ...(params.medido ? {} : { quantity: 1 }),
+      proration_behavior: "create_prorations",
+    },
+    idempotencyKey: params.idempotencyKey,
+  });
+  return r.id;
+}
+
+export async function removerItemDaAssinatura(itemId: string): Promise<void> {
+  await chamar(`/subscription_items/${encodeURIComponent(itemId)}`, { method: "DELETE" });
+}
+
+/** Lança o uso no medidor. `identificador` evita contar a mesma ligação duas vezes. */
+export async function lancarUsoNoMedidor(params: {
+  evento: string;
+  customerId: string;
+  valor: number;
+  identificador: string;
+}): Promise<void> {
+  await chamar("/billing/meter_events", {
+    method: "POST",
+    corpo: {
+      event_name: params.evento,
+      identifier: params.identificador,
+      payload: { stripe_customer_id: params.customerId, value: String(params.valor) },
+    },
   });
 }
 

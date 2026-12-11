@@ -66,7 +66,10 @@ export async function sincronizarAssinatura(
   organizationId: string,
   sub: StripeSubscription,
 ): Promise<Sincronizado> {
-  const priceId = sub.items?.data?.[0]?.price?.id ?? null;
+  // Com complementos (ligações com IA) a assinatura tem mais de um item, e o
+  // primeiro pode não ser o plano: vale o item cujo preço É um plano.
+  const precos = (sub.items?.data ?? []).map((i) => i.price?.id).filter((id): id is string => Boolean(id));
+  const priceId = precos.find((id) => planoDoPreco(id)) ?? precos[0] ?? null;
   const plano = await resolverPlano(admin, organizationId, priceId);
   const status = (sub.status ?? "incomplete") as StatusAssinatura;
 

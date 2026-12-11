@@ -7,6 +7,8 @@
 
 /** Template aprovado na conta WhatsApp da linha oficial (pt_BR e es). */
 export const TEMPLATE_DO_RESUMO = "resumo_atendimento_ia";
+/** O mesmo resumo para uma LIGAÇÃO atendida pela IA; o botão abre o contato. */
+export const TEMPLATE_DA_LIGACAO = "resumo_ligacao_ia";
 /** Conta Zernio da linha oficial (+1 315 597-0553), dona do template acima. */
 const LINHA_PADRAO = "6b1c5754c99704d2808c15c1";
 
@@ -29,7 +31,9 @@ export interface EnvioDoResumo {
   idioma: "pt-BR" | "es" | "en";
   resumo: ResumoParaEnvio;
   telefoneDoCliente: string;
+  /** Conversa (WhatsApp) ou contato (ligação) que o botão do template abre. */
   conversationId: string;
+  tipo?: "conversa" | "ligacao";
 }
 
 export function linhaDoAtenza(): { apiKey: string; accountId: string; base: string } | null {
@@ -56,7 +60,7 @@ export async function enviarResumoNoWhatsApp(
     body: JSON.stringify({
       accountId: linha.accountId,
       participantId: e.numeroDoDono.replace(/\D/g, ""),
-      templateName: TEMPLATE_DO_RESUMO,
+      templateName: e.tipo === "ligacao" ? TEMPLATE_DA_LIGACAO : TEMPLATE_DO_RESUMO,
       templateLanguage: e.idioma === "es" ? "es" : "pt_BR",
       templateParams: [
         linhaDeTemplate(nome, 80),

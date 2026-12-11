@@ -38,6 +38,7 @@ export const CRONS = `
 */5 * * * *|60|api/v1/cron/agenda-google-push
 */5 * * * *|45|api/v1/cron/agenda-reminder
 */5 * * * *|90|api/v1/cron/resumo-do-atendimento
+*/15 * * * *|90|api/v1/cron/ligacoes-ia
 */15 * * * *|60|api/v1/cron/risk-watcher
 */30 * * * *|60|api/v1/cron/contact-phones
 17 * * * *|60|api/v1/cron/contact-proposals-watcher

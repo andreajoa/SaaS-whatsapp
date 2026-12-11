@@ -8,6 +8,8 @@ import { emailDeSuporte } from "@/lib/branding/saida";
 import { instagramOficial, LINKS_SEO, reclameAquiOficial } from "@/lib/marketing/seo";
 import { textoDoSite } from "@/lib/mercado/textos";
 import type { IdiomaDoSite } from "@/lib/mercado/paises";
+import { contatoOficial } from "@/lib/marketing/contato";
+import { ContatoFlutuante, ContatoNoRodape } from "./ContatoDireto";
 import styles from "./rodape.module.css";
 
 /** Nome de marca de terceiro (logotipo em texto), não prosa: não se traduz. */
@@ -38,7 +40,16 @@ const PARCEIROS = {
   ],
 } as const;
 
-export function RodapeDoSite({ nome, idioma = "pt-BR" }: { nome: string; idioma?: IdiomaDoSite }) {
+export function RodapeDoSite({
+  nome,
+  idioma = "pt-BR",
+  botoesFlutuantes = true,
+}: {
+  nome: string;
+  idioma?: IdiomaDoSite;
+  /** Páginas com barra fixa própria no celular desligam os botões flutuantes. */
+  botoesFlutuantes?: boolean;
+}) {
   const t = (texto: string) => textoDoSite(texto, idioma);
   if (!instalacaoCobra()) {
     // Self-host sem vitrine: sem planos nem cadastro público para anunciar.
@@ -54,6 +65,7 @@ export function RodapeDoSite({ nome, idioma = "pt-BR" }: { nome: string; idioma?
     );
   }
   const suporte = emailDeSuporte();
+  const contato = contatoOficial(env.NEXT_PUBLIC_APP_URL, idioma);
   const instagram = instagramOficial(env.NEXT_PUBLIC_APP_URL);
   // O Reclame Aqui só existe no Brasil: o selo aparece só no site em português.
   // Para quem está no México ou na Espanha ele não diz nada — ou soa estranho.
@@ -111,6 +123,12 @@ export function RodapeDoSite({ nome, idioma = "pt-BR" }: { nome: string; idioma?
           rotulo: t("Como conseguir a chave de IA"),
         },
         { href: "/contato", rotulo: t("Fale com a gente") },
+        ...(contato
+          ? [
+              { href: contato.ligar, rotulo: contato.exibicao, externo: true },
+              { href: contato.whatsapp, rotulo: "WhatsApp", externo: true },
+            ]
+          : []),
         ...(suporte ? [{ href: `mailto:${suporte}`, rotulo: suporte, externo: true }] : []),
         ...(instagram ? [{ href: instagram, rotulo: "Instagram @atenzaon", externo: true }] : []),
       ],
@@ -133,6 +151,7 @@ export function RodapeDoSite({ nome, idioma = "pt-BR" }: { nome: string; idioma?
   return (
     <footer className={styles.rodape} lang={idioma}>
       <div className={styles.interno}>
+        {contato && <ContatoNoRodape contato={contato} idioma={idioma} />}
         <ul className={styles.selos} aria-label={t("Segurança e garantias")}>
           {selos.map(({ icone: Icone, titulo, texto }) => (
             <li key={titulo}>
@@ -209,6 +228,7 @@ export function RodapeDoSite({ nome, idioma = "pt-BR" }: { nome: string; idioma?
           ))}
         </p>
       </div>
+      {contato && botoesFlutuantes && <ContatoFlutuante contato={contato} idioma={idioma} />}
     </footer>
   );
 }

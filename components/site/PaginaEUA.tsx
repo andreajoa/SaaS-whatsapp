@@ -488,7 +488,7 @@ export async function PaginaEUA() {
           Start free trial
         </Link>
       </div>
-      <RodapeDoSite nome={nome} idioma="en" />
+      <RodapeDoSite nome={nome} idioma="en" botoesFlutuantes={false} />
     </div>
   );
 }

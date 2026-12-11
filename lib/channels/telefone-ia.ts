@@ -8,7 +8,7 @@
  * usa na ligação e o cancelamento.
  *
  * Autenticação: `Bearer INTERNAL_CRON_SECRET` (o mesmo segredo que o motor usa
- * para nos devolver cada ligação em `/api/v1/internal/ligacao-ia`).
+ * para nos devolver cada ligação em `/api/v1/webhooks/ligacao-ia`).
  * Sem `VOZ_IA_URL` a instalação não oferece ligações — a tela some, nada quebra.
  */
 import { env } from "@/lib/env";

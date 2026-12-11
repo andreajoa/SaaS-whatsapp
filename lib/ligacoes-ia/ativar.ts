@@ -102,7 +102,7 @@ export async function verificarPedidos(
         const itens = await cobrar(admin, orgId, estado);
         const conhecimento = await conhecimentoDaEmpresa(admin, orgId);
         if (conhecimento.length > 0) await ensinar(orgId, conhecimento).catch(() => undefined);
-        await gravarEstadoDaLinha(admin, orgId, {
+        await gravarEstadoDaLinha(orgId, {
           ...estado,
           status: "ativa",
           numero: r.numero ?? estado.numero,
@@ -112,7 +112,7 @@ export async function verificarPedidos(
         });
         out.ativadas++;
       } else if (r.status === "failure") {
-        await gravarEstadoDaLinha(admin, orgId, {
+        await gravarEstadoDaLinha(orgId, {
           ...estado,
           status: "recusada",
           motivo: r.requisitos || "A operadora não aprovou os documentos.",

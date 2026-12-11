@@ -17,6 +17,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useT } from "@/hooks/i18n/useT";
+import { copyToClipboard } from "@/lib/clipboard";
 
 interface Codigo {
   quando: string;
@@ -368,12 +369,8 @@ function EmAnalise({ linha, aoCancelar }: { linha: NonNullable<Estado["linha"]>;
 function LinhaAtiva({ linha, aoCancelar }: { linha: NonNullable<Estado["linha"]>; aoCancelar: () => Promise<void> }) {
   const t = useT();
   async function copiar(texto: string): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(texto);
-      toast.success(t("Copiado."));
-    } catch {
-      toast.error(t("Não consegui copiar. Selecione e copie à mão."));
-    }
+    if (await copyToClipboard(texto)) toast.success(t("Copiado."));
+    else toast.error(t("Não consegui copiar. Selecione e copie à mão."));
   }
   return (
     <div className="flex flex-col gap-6">
@@ -395,7 +392,7 @@ function LinhaAtiva({ linha, aoCancelar }: { linha: NonNullable<Estado["linha"]>
             <div key={c.ligar} className="flex flex-wrap items-center justify-between gap-3 p-3 text-sm">
               <span className="min-w-[12rem] flex-1">{t(c.quando)}</span>
               <span className="flex items-center gap-2">
-                <code className="rounded bg-muted px-2 py-1">{c.ligar}</code>
+                <code className="rounded-md bg-muted px-2 py-1">{c.ligar}</code>
                 <Button size="sm" variant="outline" onClick={() => void copiar(c.ligar)}>
                   {t("Copiar")}
                 </Button>

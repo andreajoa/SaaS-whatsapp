@@ -1,5 +1,5 @@
 /**
- * POST /api/v1/internal/ligacao-ia — o motor de voz avisa que uma ligação
+ * POST /api/v1/webhooks/ligacao-ia — o motor de voz avisa que uma ligação
  * atendida pela IA terminou. Ver `lib/ligacoes-ia/registrar.ts`.
  *
  * Autenticação: `Bearer INTERNAL_CRON_SECRET` (ou `INTERNAL_SECRET`), o mesmo

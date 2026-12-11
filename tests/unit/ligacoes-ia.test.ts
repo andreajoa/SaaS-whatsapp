@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+const bancoDaVez = vi.hoisted(() => ({ atual: null as unknown }));
+vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => bancoDaVez.atual }));
+
 import { verificarPedidos } from "@/lib/ligacoes-ia/ativar";
 import {
   codigosDeDesvio,
@@ -96,7 +99,9 @@ function bancoFalso(tabelas: Record<string, unknown>) {
     );
     return chain;
   };
-  return { admin: { from } as never, escritas };
+  const admin = { from } as never;
+  bancoDaVez.atual = admin;
+  return { admin, escritas };
 }
 
 describe("ligação terminada", () => {

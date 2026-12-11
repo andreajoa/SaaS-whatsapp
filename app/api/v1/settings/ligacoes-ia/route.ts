@@ -128,7 +128,7 @@ export async function POST(req: NextRequest): Promise<Response> {
 
   const agora = new Date().toISOString();
   const admin = createAdminClient();
-  await gravarEstadoDaLinha(admin, org.orgId, {
+  await gravarEstadoDaLinha(org.orgId, {
     status: "em_analise",
     tipo: entrada.get("tipo") === "pessoa" ? "pessoa" : "empresa",
     ddd: r.numero.replace(/^\+55/, "").slice(0, 2),
@@ -174,7 +174,7 @@ export async function DELETE(_req: NextRequest): Promise<Response> {
     await removerItemDaAssinatura(item).catch(() => undefined);
   }
   const admin = createAdminClient();
-  await gravarEstadoDaLinha(admin, org.orgId, { ...estado, status: "cancelada", itensDaAssinatura: [] });
+  await gravarEstadoDaLinha(org.orgId, { ...estado, status: "cancelada", itensDaAssinatura: [] });
   void audit({
     action: "settings.ligacoes_ia_changed",
     actorUserId: user.id,

@@ -13,7 +13,7 @@
  * Custo: do cliente, cobrado na assinatura dele — o número por mês e os
  * minutos falados. O preço aparece ANTES de qualquer documento.
  */
-import type { SupabaseClient } from "@supabase/supabase-js";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export type StatusDaLinha = "em_analise" | "ativa" | "recusada" | "cancelada";
 
@@ -50,11 +50,8 @@ export function lerEstadoDaLinha(settings: unknown): EstadoDaLinha | null {
   };
 }
 
-export async function gravarEstadoDaLinha(
-  admin: SupabaseClient,
-  organizationId: string,
-  estado: EstadoDaLinha | null,
-): Promise<void> {
+export async function gravarEstadoDaLinha(organizationId: string, estado: EstadoDaLinha | null): Promise<void> {
+  const admin = createAdminClient();
   const { data, error } = await admin.from("organizations").select("settings").eq("id", organizationId).maybeSingle();
   if (error) throw new Error(error.message);
   const atuais = ((data?.settings as Record<string, unknown> | null) ?? {}) as Record<string, unknown>;

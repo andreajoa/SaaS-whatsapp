@@ -34,7 +34,7 @@
  * fonte confiável — e nunca de conteúdo de usuário (CLAUDE.md §multi-tenancy).
  */
 
-import { embedText, SemChaveDeEmbeddingError } from "@/lib/ai/embed";
+import { embedTexts, SemChaveDeEmbeddingError } from "@/lib/ai/embed";
 import {
   resolverChaveDeEmbedding,
   type ChaveDeEmbedding,
@@ -43,6 +43,7 @@ import { acquireDebounce } from "@/lib/ai/rag/debounce";
 import { chunkText, computeContentHash } from "@/lib/ai/rag/chunker";
 import { canonizarTipoDeFonte } from "@/lib/ai/rag/tipos-de-fonte";
 import { extrairTextoDoArquivo, ErroDeExtracao } from "@/lib/ai/rag/ingest/documento";
+import { ErroDoSite, lerSite, pedacosDoSite } from "@/lib/ai/rag/ingest/site";
 import { estimateTokens } from "@/lib/ai/runtime/history";
 import { formatProductForRag, type NuvemshopProduct } from "@/lib/ai/rag/format-product";
 import {
@@ -227,6 +228,32 @@ async function pedacosDeDocumento(fonte: FonteRow): Promise<Pedaco[]> {
   }));
 }
 
+/**
+ * Site: lido de novo a CADA indexação — reindexar é o jeito de a IA aprender o
+ * que mudou no site (preço novo, horário de feriado). O que foi lido fica
+ * anotado na fonte, para a tela mostrar quais páginas a IA leu.
+ */
+async function pedacosDeSite(fonte: FonteRow): Promise<Pedaco[]> {
+  const meta = (fonte.source_metadata ?? {}) as { url?: string };
+  if (!meta.url) throw new ErroDoSite("a fonte não tem o endereço do site");
+  const { inicio, paginas } = await lerSite(meta.url);
+  const admin = createAdminClient();
+  await admin
+    .from("ai_knowledge_sources")
+    .update({
+      source_metadata: {
+        ...(fonte.source_metadata ?? {}),
+        url: meta.url,
+        url_final: inicio,
+        paginas_lidas: paginas.map((p) => ({ url: p.url, titulo: p.titulo })),
+        lido_em: new Date().toISOString(),
+      },
+    })
+    .eq("id", fonte.id)
+    .eq("organization_id", fonte.organization_id);
+  return pedacosDoSite(paginas);
+}
+
 /** Catálogo: os produtos já sincronizados desta organização. */
 async function pedacosDeCatalogo(fonte: FonteRow, productId?: string): Promise<Pedaco[]> {
   const produtos = productId
@@ -333,6 +360,9 @@ async function indexarFonte(
       case "documento":
         pedacos = await pedacosDeDocumento(fonte);
         break;
+      case "site":
+        pedacos = await pedacosDeSite(fonte);
+        break;
       case "catalogo":
         pedacos = await pedacosDeCatalogo(fonte, extra.productId);
         break;
@@ -342,7 +372,7 @@ async function indexarFonte(
         return { tipo: "pulado", motivo: "conversas_tem_pipeline_proprio" };
     }
   } catch (err) {
-    if (err instanceof ErroDeExtracao) {
+    if (err instanceof ErroDeExtracao || err instanceof ErroDoSite) {
       return { tipo: "erro", detalhe: err.message };
     }
     return { tipo: "erro", detalhe: err instanceof Error ? err.message : String(err) };
@@ -357,6 +387,7 @@ async function indexarFonte(
     knowledgeSourceId: fonte.id,
     agentId: fonte.agent_id,
     sourceType: tipo,
+    embeddingModel: chave.modelo,
   });
 
   console.warn(
@@ -366,22 +397,24 @@ async function indexarFonte(
   const admin = createAdminClient();
   let gravados = 0;
 
+  // Em lote: um site vira ~150 trechos, e um a um a cota por minuto do
+  // provedor acabava no meio. `embedTexts` espera e tenta de novo quando pedem.
+  let vetores: number[][];
+  try {
+    const r = await embedTexts(
+      pedacos.map((p) => p.content),
+      { organizationId: fonte.organization_id, chave },
+    );
+    vetores = r.embeddings;
+  } catch (err) {
+    const detalhe = err instanceof Error ? err.message : String(err);
+    await markVersionFailed(versionId, fonte.organization_id, `embed: ${detalhe}`);
+    return { tipo: "erro", detalhe: `embedding falhou: ${detalhe}` };
+  }
+
   for (let i = 0; i < pedacos.length; i++) {
     const p = pedacos[i]!;
-    let embedding: number[];
-    try {
-      // `chave` já resolvida: sem isto, um documento de 200 trechos decifraria a
-      // credencial 200 vezes.
-      const r = await embedText(p.content, {
-        organizationId: fonte.organization_id,
-        chave,
-      });
-      embedding = r.embedding;
-    } catch (err) {
-      const detalhe = err instanceof Error ? err.message : String(err);
-      await markVersionFailed(versionId, fonte.organization_id, `embed@${i}: ${detalhe}`);
-      return { tipo: "erro", detalhe: `embedding falhou no trecho ${i}: ${detalhe}` };
-    }
+    const embedding = vetores[i]!;
 
     const { error: upErr } = await admin.from("ai_chunks").upsert(
       {

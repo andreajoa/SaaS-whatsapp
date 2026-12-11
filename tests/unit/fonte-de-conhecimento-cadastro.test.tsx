@@ -112,6 +112,8 @@ describe("NovoMaterialDialog — o tipo escolhido é o tipo enviado", () => {
       <NovoMaterialDialog aberto onFechar={() => {}} onCriado={() => {}} podeIndexar />,
     );
 
+    // O diálogo abre no "Site da empresa" (o caminho mais fácil); FAQ é escolha.
+    fireEvent.click(screen.getByTestId("material-tipo-faq"));
     fireEvent.change(screen.getByTestId("material-nome"), { target: { value: "FAQ da loja" } });
     fireEvent.change(screen.getByTestId("material-conteudo"), { target: { value: CONTEUDO } });
     fireEvent.click(screen.getByTestId("material-criar"));
@@ -119,6 +121,25 @@ describe("NovoMaterialDialog — o tipo escolhido é o tipo enviado", () => {
     await waitFor(() => expect(spy).toHaveBeenCalledTimes(1));
     expect(spy.mock.calls[0]?.[0]).toBe("/api/v1/ai/knowledge/sources");
     expect(corpoEnviado(spy)).toMatchObject({ source_type: "faq", name: "FAQ da loja" });
+  });
+
+  it("abre no site: colar o endereço basta, e o nome sai do domínio", async () => {
+    const spy = dublarFetch();
+    render(
+      <NovoMaterialDialog aberto onFechar={() => {}} onCriado={() => {}} podeIndexar />,
+    );
+    expect(screen.queryByTestId("material-conteudo")).toBeNull();
+    fireEvent.change(screen.getByTestId("material-endereco"), {
+      target: { value: "www.clinicasorriso.com.br" },
+    });
+    fireEvent.click(screen.getByTestId("material-criar"));
+
+    await waitFor(() => expect(spy).toHaveBeenCalledTimes(1));
+    expect(corpoEnviado(spy)).toMatchObject({
+      source_type: "site",
+      name: "clinicasorriso.com.br",
+      url: "www.clinicasorriso.com.br",
+    });
   });
 
   it('tipo "documento" chega na API como "documento" — nunca reescrito para faq', async () => {
@@ -188,6 +209,7 @@ describe("NovoMaterialDialog — o tipo escolhido é o tipo enviado", () => {
     render(
       <NovoMaterialDialog aberto onFechar={() => {}} onCriado={() => {}} podeIndexar />,
     );
+    fireEvent.click(screen.getByTestId("material-tipo-faq"));
     fireEvent.change(screen.getByTestId("material-nome"), { target: { value: "FAQ da loja" } });
     fireEvent.change(screen.getByTestId("material-conteudo"), { target: { value: CONTEUDO } });
     fireEvent.click(screen.getByTestId("material-criar"));

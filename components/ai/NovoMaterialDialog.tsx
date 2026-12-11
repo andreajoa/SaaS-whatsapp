@@ -42,6 +42,7 @@ import {
   TIPO_DE_FONTE_POR_ID,
   aceitaArquivo,
   ePerguntaEResposta,
+  ePorEndereco,
   ePreenchidoPorRotina,
   type TipoDeFonteId,
 } from "@/lib/ai/rag/tipos-de-fonte";
@@ -69,11 +70,31 @@ interface Props {
   onCriado: () => void;
   /** Quando falso, o diálogo avisa que o material vai ficar esperando. */
   podeIndexar: boolean;
+  /** Com que tipo o diálogo abre. Padrão: o site, que é o jeito mais fácil. */
+  tipoInicial?: TipoDeFonteId;
 }
 
-export function NovoMaterialDialog({ aberto, onFechar, onCriado, podeIndexar }: Props) {
+/** "https://www.clinicasorriso.com.br/x" → "clinicasorriso.com.br". */
+function nomeDoEndereco(endereco: string): string {
+  const t = endereco.trim();
+  try {
+    const u = new URL(/^[a-z]+:\/\//i.test(t) ? t : `https://${t}`);
+    return u.hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
+export function NovoMaterialDialog({
+  aberto,
+  onFechar,
+  onCriado,
+  podeIndexar,
+  tipoInicial = "site",
+}: Props) {
   const t = useT();
-  const [tipo, setTipo] = useState<TipoDeFonteId>("faq");
+  const [tipo, setTipo] = useState<TipoDeFonteId>(tipoInicial);
+  const [endereco, setEndereco] = useState("");
   const [nome, setNome] = useState("");
   const [conteudo, setConteudo] = useState("");
   const [arquivo, setArquivo] = useState<File | null>(null);
@@ -82,15 +103,46 @@ export function NovoMaterialDialog({ aberto, onFechar, onCriado, podeIndexar }: 
 
   const meta = TIPO_DE_FONTE_POR_ID.get(tipo);
   const porRotina = ePreenchidoPorRotina(tipo);
+  const porEndereco = ePorEndereco(tipo);
 
   function limpar(): void {
     setNome("");
+    setEndereco("");
     setConteudo("");
     setArquivo(null);
     if (inputArquivo.current) inputArquivo.current.value = "";
   }
 
   async function criar(): Promise<void> {
+    if (porEndereco) {
+      const nomeDoSite = nome.trim() || nomeDoEndereco(endereco);
+      if (!nomeDoEndereco(endereco)) {
+        toast.error(t("Cole o endereço do seu site. Exemplo: www.suaempresa.com.br"));
+        return;
+      }
+      setEnviando(true);
+      try {
+        await apiClient.post("/api/v1/ai/knowledge/sources", {
+          source_type: "site",
+          name: nomeDoSite,
+          url: endereco.trim(),
+        });
+        toast.success(
+          podeIndexar
+            ? t("Pronto! A IA está lendo o seu site. Em 1 a 3 minutos ela já responde com o que está lá.")
+            : t("Material cadastrado. Ele fica esperando a chave da OpenAI para ser preparado."),
+        );
+        limpar();
+        onCriado();
+        onFechar();
+      } catch (err) {
+        showApiError(err);
+      } finally {
+        setEnviando(false);
+      }
+      return;
+    }
+
     const nomeLimpo = nome.trim();
     if (nomeLimpo.length < 2) {
       toast.error(t("Dê um nome ao material — é assim que você o encontra depois."));
@@ -187,12 +239,44 @@ export function NovoMaterialDialog({ aberto, onFechar, onCriado, podeIndexar }: 
             ) : null}
           </div>
 
+          {porEndereco ? (
+            <div className="space-y-2 rounded-lg border border-accent/40 bg-accent/5 p-3">
+              <Label htmlFor="material-endereco">{t("Endereço do seu site")}</Label>
+              <Input
+                id="material-endereco"
+                data-testid="material-endereco"
+                inputMode="url"
+                autoComplete="url"
+                placeholder="www.suaempresa.com.br"
+                value={endereco}
+                onChange={(e) => setEndereco(e.target.value)}
+                disabled={enviando}
+              />
+              <ol className="list-decimal space-y-1 pl-5 text-xs text-text-muted">
+                <li>{t("Copie o endereço do seu site no navegador e cole aqui.")}</li>
+                <li>{t("Clique em \"Ler o meu site\". A IA visita até 30 páginas: início, serviços, preços, contato.")}</li>
+                <li>{t("Em 1 a 3 minutos ela já responde no seu WhatsApp com o que está no site.")}</li>
+              </ol>
+              <p className="text-xs text-text-muted">
+                {t("Mudou algo no site? Clique em \"Ler o site de novo\" no cartão do site.")}
+              </p>
+            </div>
+          ) : null}
+
           <div className="space-y-2">
-            <Label htmlFor="material-nome">{t("Nome do material")}</Label>
+            <Label htmlFor="material-nome">
+              {porEndereco ? t("Nome (opcional)") : t("Nome do material")}
+            </Label>
             <Input
               id="material-nome"
               data-testid="material-nome"
-              placeholder={tipo === "faq" ? t("Perguntas frequentes da loja") : t("Política de troca")}
+              placeholder={
+                porEndereco
+                  ? nomeDoEndereco(endereco) || t("Site da empresa")
+                  : tipo === "faq"
+                    ? t("Perguntas frequentes da loja")
+                    : t("Política de troca")
+              }
               value={nome}
               onChange={(e) => setNome(e.target.value)}
               disabled={enviando || porRotina}
@@ -219,7 +303,7 @@ export function NovoMaterialDialog({ aberto, onFechar, onCriado, podeIndexar }: 
             </div>
           ) : null}
 
-          {!porRotina && !arquivo ? (
+          {!porRotina && !porEndereco && !arquivo ? (
             <div className="space-y-2">
               <Label htmlFor="material-conteudo">
                 {aceitaArquivo(tipo) ? t("…ou cole o texto aqui") : t("Conteúdo")}
@@ -256,7 +340,11 @@ export function NovoMaterialDialog({ aberto, onFechar, onCriado, podeIndexar }: 
             {t("Cancelar")}
           </Button>
           <Button onClick={criar} disabled={enviando || porRotina} data-testid="material-criar">
-            {enviando ? t("Guardando…") : t("Adicionar ao acervo")}
+            {enviando
+              ? t("Guardando…")
+              : porEndereco
+                ? t("Ler o meu site")
+                : t("Adicionar ao acervo")}
           </Button>
         </DialogFooter>
       </DialogContent>

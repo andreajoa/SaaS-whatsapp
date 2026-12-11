@@ -22,6 +22,7 @@ import {
   FileText,
   HelpCircle,
   MessageSquare,
+  Globe,
   Package,
   RefreshCw,
   Trash2,
@@ -40,6 +41,7 @@ import {
 import type { SourceRow } from "@/hooks/ai/useKnowledgeSources";
 
 const ICONE_POR_TIPO: Record<string, typeof HelpCircle> = {
+  site: Globe,
   faq: HelpCircle,
   documento: FileText,
   conversas: MessageSquare,
@@ -96,6 +98,13 @@ export function KnowledgeSourceCard({
   const mostraErro =
     (derived === "failed" || derived === "sem_credencial") && source.last_index_error;
   const temTrechos = (source.chunks_count ?? 0) > 0;
+  const metaDaFonte = (source.source_metadata ?? {}) as {
+    url?: string;
+    paginas_lidas?: Array<{ url: string; titulo?: string }>;
+    sempre_consultar?: boolean;
+  };
+  const eSite = tipo === "site";
+  const paginasLidas = metaDaFonte.paginas_lidas ?? [];
 
   return (
     <Card className="flex h-full flex-col" data-testid={`material-${source.id}`}>
@@ -113,6 +122,34 @@ export function KnowledgeSourceCard({
       </CardHeader>
 
       <CardContent className="flex-1 space-y-2 text-sm">
+        {eSite && metaDaFonte.url ? (
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-text-muted">{t("Endereço")}</span>
+            <a
+              href={metaDaFonte.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="truncate text-right underline"
+              data-testid={`material-endereco-${source.id}`}
+            >
+              {metaDaFonte.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+            </a>
+          </div>
+        ) : null}
+        {eSite && paginasLidas.length > 0 ? (
+          <details className="text-xs">
+            <summary className="cursor-pointer text-text-muted">
+              {paginasLidas.length} {paginasLidas.length === 1 ? t("página lida") : t("páginas lidas")}
+            </summary>
+            <ul className="mt-1 max-h-40 space-y-0.5 overflow-y-auto">
+              {paginasLidas.map((p) => (
+                <li key={p.url} className="truncate text-text-muted">
+                  {p.titulo || p.url}
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
         <div className="flex items-baseline justify-between">
           <span className="text-text-muted">{t("Preparado")}</span>
           <span>{formatRelative(source.last_indexed_at, tagDoIdioma, t)}</span>
@@ -127,7 +164,9 @@ export function KnowledgeSourceCard({
         <div className="flex items-baseline justify-between gap-2">
           <span className="text-text-muted">{t("Consultado por")}</span>
           <span className="text-right">
-            {usadoPor.length === 0 ? (
+            {metaDaFonte.sempre_consultar ? (
+              <span data-testid={`material-todos-${source.id}`}>{t("todos os assistentes")}</span>
+            ) : usadoPor.length === 0 ? (
               <span className="text-warning-fg" data-testid={`material-orfao-${source.id}`}>
                 {t("nenhum assistente ainda")}
               </span>
@@ -157,7 +196,7 @@ export function KnowledgeSourceCard({
             className={`mr-2 h-3.5 w-3.5 ${isReindexing ? "animate-spin" : ""}`}
             aria-hidden
           />
-          {isReindexing ? t("Preparando…") : t("Preparar de novo")}
+          {isReindexing ? t("Preparando…") : eSite ? t("Ler o site de novo") : t("Preparar de novo")}
         </Button>
 
         {temTrechos ? (

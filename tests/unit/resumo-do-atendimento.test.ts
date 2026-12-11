@@ -155,7 +155,7 @@ describe("rodada", () => {
   it("resume, grava a nota e manda ao dono", async () => {
     const { admin, inseridas } = bancoFalso({ orgs: [org], convs: [conv], msgs: msgsComIA, contato: { phone: "+5511988887777", name: "João Silva" } });
     const gerar = vi.fn(async () => ({ ...RESUMO, nome: "Não informou" }));
-    const enviar = vi.fn(async () => ({ ok: true as const }));
+    const enviar = vi.fn(async (_e: unknown) => ({ ok: true as const }));
     const r = await rodarResumos(admin, agora, { gerar, enviar });
     expect(r).toMatchObject({ organizacoes: 1, candidatas: 1, resumidas: 1, enviadas: 1, falhas: [] });
     expect(inseridas).toHaveLength(1);

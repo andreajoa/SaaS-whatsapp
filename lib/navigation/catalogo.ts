@@ -427,6 +427,15 @@ export const NAV_CATALOG = [
     healthDot: true,
   },
   {
+    // Opcional: a IA atende o telefone da empresa (número em nome do cliente).
+    href: "/app/settings/ligacoes-ia",
+    label: "Ligações com IA",
+    description: "A IA atende o telefone da sua empresa e manda o resumo de cada ligação. Opcional, com preço antes de começar.",
+    icon: "Phone",
+    group: "canais",
+    minRole: "admin",
+  },
+  {
     // Não tinha link nenhum no app inteiro: só se chegava digitando a URL.
     href: "/app/integrations/nuvemshop",
     label: "Nuvemshop",

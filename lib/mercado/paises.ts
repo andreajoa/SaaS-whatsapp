@@ -131,12 +131,12 @@ export interface Mercado {
  */
 export const MERCADOS: readonly Mercado[] = [
   {
-    // 07/10/2026: R$ 97 / 197 / 397. A IA, a Meta e a Zernio passaram a ser
-    // pagas pelo CLIENTE (chave própria), então o Atenza não embute custo
-    // variável e pode ficar abaixo de quem embute (BotConversa R$ 189 sem IA de
-    // verdade; Wati/Respond.io US$ 79+). Estes valores TÊM de bater com os
-    // `price_` do Stripe em STRIPE_PRICE_* — até esta data a tela dizia
-    // 197/497/997 e o Stripe cobrava 97/297/697.
+    // 07/10/2026: R$ 97 / 197 / 397. Estes valores TÊM de bater com os
+    // `price_` do Stripe em STRIPE_PRICE_*.
+    // 11/12/2026: o Atenza passa a atender SÓ Brasil (em reais) e América
+    // Latina (em dólar). Europa, Estados Unidos, Reino Unido e Ásia saíram;
+    // quem é dos EUA, Reino Unido, Canadá, Austrália e Nova Zelândia é público
+    // do Contractor AI Receptionist, outro produto.
     pais: "BR",
     nome: "Brasil",
     moeda: "BRL",
@@ -144,147 +144,65 @@ export const MERCADOS: readonly Mercado[] = [
     locale: "pt-BR",
     precos: { essencial: 9700, pro: 19700, ilimitado: 39700 },
   },
+  // América Latina: tudo em DÓLAR, US$ 39 / 99 / 199, os preços USD ativos na
+  // Stripe. Uma só régua para os cinco países, que é o que a decisão de
+  // 11/12/2026 pediu, e uma moeda que o comprador de software já reconhece.
   {
-    pais: "PT",
-    nome: "Portugal",
-    moeda: "EUR",
-    idioma: "pt-BR",
-    locale: "pt-PT",
-    precos: { essencial: 4900, pro: 12900, ilimitado: 24900 },
-  },
-  {
-    // Segunda praça a abrir, e não a Índia: a tarifa da Meta aqui é 2× menor
-    // que a brasileira (US$ 0,0305) e o concorrente cobra US$ 84.
     pais: "MX",
     nome: "México",
-    moeda: "MXN",
+    moeda: "USD",
     idioma: "es",
     locale: "es-MX",
-    precos: { essencial: 49900, pro: 129900, ilimitado: 249900 },
+    precos: { essencial: 3900, pro: 9900, ilimitado: 19900 },
   },
   {
-    // A melhor razão preço/tarifa da América Latina: a Meta cobra US$ 0,0125
-    // por conversa de marketing, um QUINTO do Brasil.
     pais: "CO",
     nome: "Colômbia",
-    moeda: "COP",
+    moeda: "USD",
     idioma: "es",
     locale: "es-CO",
-    precos: { essencial: 9900000, pro: 24900000, ilimitado: 49900000 },
+    precos: { essencial: 3900, pro: 9900, ilimitado: 19900 },
   },
   {
-    // Zero-decimal no Stripe: estes são pesos inteiros, não centavos.
     pais: "CL",
     nome: "Chile",
-    moeda: "CLP",
+    moeda: "USD",
     idioma: "es",
     locale: "es-CL",
-    precos: { essencial: 24900, pro: 64900, ilimitado: 129900 },
+    precos: { essencial: 3900, pro: 9900, ilimitado: 19900 },
   },
   {
     pais: "PE",
     nome: "Peru",
-    moeda: "PEN",
+    moeda: "USD",
     idioma: "es",
     locale: "es-PE",
-    precos: { essencial: 9900, pro: 24900, ilimitado: 49900 },
+    precos: { essencial: 3900, pro: 9900, ilimitado: 19900 },
   },
   {
-    // Em DÓLAR, e é a única linha da América Latina que não usa a moeda do
-    // país. Uma tabela de preços em pesos argentinos envelhece dentro do mês —
-    // e um reajuste mensal de tabela é pior sinal ao comprador do que um preço
-    // em dólar, que ele já está habituado a ver em software.
     pais: "AR",
     nome: "Argentina",
     moeda: "USD",
     idioma: "es",
     locale: "es-AR",
-    precos: { essencial: 1900, pro: 4900, ilimitado: 9900 },
-  },
-  {
-    pais: "ES",
-    nome: "Espanha",
-    moeda: "EUR",
-    idioma: "es",
-    locale: "es-ES",
-    precos: { essencial: 4900, pro: 12900, ilimitado: 24900 },
-  },
-  {
-    pais: "IT",
-    nome: "Itália",
-    moeda: "EUR",
-    idioma: "en",
-    locale: "it-IT",
-    precos: { essencial: 4900, pro: 12900, ilimitado: 24900 },
-  },
-  {
-    // Em inglês de propósito — ver o cabeçalho. O gargalo aqui não é preço, é
-    // meio de pagamento: cartão internacional é minoria, e UPI não sai de uma
-    // conta brasileira.
-    pais: "IN",
-    nome: "Índia",
-    moeda: "INR",
-    idioma: "en",
-    locale: "en-IN",
-    precos: { essencial: 149900, pro: 399900, ilimitado: 799900 },
-  },
-  {
-    pais: "ID",
-    nome: "Indonésia",
-    moeda: "IDR",
-    idioma: "en",
-    locale: "en-ID",
-    precos: { essencial: 39900000, pro: 99900000, ilimitado: 199900000 },
-  },
-  {
-    pais: "MY",
-    nome: "Malásia",
-    moeda: "MYR",
-    idioma: "en",
-    locale: "en-MY",
-    precos: { essencial: 19900, pro: 49900, ilimitado: 99900 },
-  },
-  {
-    pais: "US",
-    nome: "Estados Unidos",
-    moeda: "USD",
-    idioma: "en",
-    locale: "en-US",
     precos: { essencial: 3900, pro: 9900, ilimitado: 19900 },
   },
-  {
-    pais: "GB",
-    nome: "Reino Unido",
-    moeda: "GBP",
-    idioma: "en",
-    locale: "en-GB",
-    precos: { essencial: 2900, pro: 7900, ilimitado: 15900 },
-  },
-  {
-    pais: "FR",
-    nome: "França",
-    moeda: "EUR",
-    idioma: "en",
-    locale: "fr-FR",
-    precos: { essencial: 4900, pro: 12900, ilimitado: 24900 },
-  },
-  {
-    pais: "DE",
-    nome: "Alemanha",
-    moeda: "EUR",
-    idioma: "en",
-    locale: "de-DE",
-    precos: { essencial: 4900, pro: 12900, ilimitado: 24900 },
-  },
-  {
-    pais: "ZA",
-    nome: "África do Sul",
-    moeda: "ZAR",
-    idioma: "en",
-    locale: "en-ZA",
-    precos: { essencial: 69900, pro: 179900, ilimitado: 349900 },
-  },
 ];
+
+/** Os países que o Atenza atende: Brasil e os cinco da América Latina. */
+export const PAISES_ATENDIDOS: ReadonlySet<string> = new Set(MERCADOS.map((m) => m.pais));
+
+/**
+ * O visitante vem de um país que o Atenza NÃO atende?
+ *
+ * Só responde `true` quando o país é conhecido: sem cabeçalho de geolocalização
+ * (rodando local, proxy sem o cabeçalho) ninguém é barrado.
+ */
+export function paisForaDaArea(pais: string | null | undefined): boolean {
+  const chave = (pais ?? "").trim().toUpperCase();
+  if (chave.length !== 2 || chave === "XX" || chave === "T1") return false;
+  return !PAISES_ATENDIDOS.has(chave);
+}
 
 /**
  * O que serve quem não está na tabela: dólar e inglês.
@@ -379,8 +297,12 @@ export function moedasCobraveis(): ReadonlySet<Moeda> {
   }
   const ehCatalogoAtenzaLive =
     (process.env.STRIPE_PRICE_ESSENCIAL ?? "").trim() === "price_1UHqM8G3HxcyUpFWDj4Wv7pW" ||
-    (process.env.STRIPE_PRICE_PRO ?? "").trim() === "price_1UHqM9G3HxcyUpFWgj7aIi7x" ||
-    (process.env.STRIPE_PRICE_ILIMITADO ?? "").trim() === "price_1UHqMBG3HxcyUpFWH3Aa7k1a";
+    ["price_1UHqM9G3HxcyUpFWgj7aIi7x", "price_1UNws5G3HxcyUpFWGps8QLST"].includes(
+      (process.env.STRIPE_PRICE_PRO ?? "").trim(),
+    ) ||
+    ["price_1UHqMBG3HxcyUpFWH3Aa7k1a", "price_1UNwvvG3HxcyUpFWfZi5t9Dv"].includes(
+      (process.env.STRIPE_PRICE_ILIMITADO ?? "").trim(),
+    );
 
   for (const moeda of TODAS_MOEDAS) {
     if (moeda === "BRL") continue;

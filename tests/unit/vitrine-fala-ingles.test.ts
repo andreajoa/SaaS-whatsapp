@@ -5,7 +5,7 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { INGLES_DA_VITRINE } from "@/lib/mercado/textos";
-import { MERCADOS } from "@/lib/mercado/paises";
+import { MERCADO_INTERNACIONAL, MERCADOS } from "@/lib/mercado/paises";
 
 /**
  * A VITRINE FALA INGLÊS INTEIRO, OU NÃO FALA.
@@ -144,7 +144,13 @@ describe("o inglês é servido a quem a tabela de mercados promete", () => {
     // Se um dia a tabela parar de servir inglês, este arquivo inteiro vira
     // manutenção paga por ninguém — e é aqui que isso aparece, em vez de o
     // dicionário seguir sendo mantido por hábito.
-    const emIngles = MERCADOS.filter((m) => m.idioma === "en").map((m) => m.pais);
+    // Desde 11/12/2026 nenhum PAÍS da tabela é servido em inglês (o Atenza
+    // atende só Brasil e América Latina). O inglês continua servido a quem vem
+    // de fora da área, pelo mercado internacional, que é quem lê o aviso de
+    // que o Atenza não atende o país dele.
+    const emIngles = [...MERCADOS, MERCADO_INTERNACIONAL]
+      .filter((m) => m.idioma === "en")
+      .map((m) => m.pais || "internacional");
     expect(
       emIngles.length,
       "nenhum mercado usa inglês — INGLES_DA_VITRINE virou órfão",

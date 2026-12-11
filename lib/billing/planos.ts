@@ -173,8 +173,37 @@ export interface PrecoResolvido {
  */
 export const PRECOS_LIVE_ATENZA_BRL: Readonly<Record<PlanoId, string>> = {
   essencial: "price_1UHqM8G3HxcyUpFWDj4Wv7pW",
-  pro: "price_1UHqM9G3HxcyUpFWgj7aIi7x",
-  ilimitado: "price_1UHqMBG3HxcyUpFWH3Aa7k1a",
+  // 11/12/2026: Pro e Ilimitado mudaram de `price_`. Os antigos
+  // (price_1UHqM9…, price_1UHqMB…) estão DESATIVADOS na Stripe e não abrem
+  // checkout; os ativos, lidos na conta live, são R$ 197 e R$ 397 por mês.
+  pro: "price_1UNws5G3HxcyUpFWGps8QLST",
+  ilimitado: "price_1UNwvvG3HxcyUpFWfZi5t9Dv",
+};
+
+/**
+ * `price_` BRL live que foram desativados na Stripe, com o ativo que os
+ * substitui. Um ambiente que ainda aponte `STRIPE_PRICE_PRO`/`_ILIMITADO` para
+ * o antigo continua reconhecido como catálogo oficial e passa a cobrar pelo
+ * ativo, em vez de abrir um checkout que a Stripe recusa.
+ */
+export const PRECOS_LIVE_ATENZA_BRL_DESATIVADOS: Readonly<Record<string, string>> = {
+  price_1UHqM9G3HxcyUpFWgj7aIi7x: "price_1UNws5G3HxcyUpFWGps8QLST",
+  price_1UHqMBG3HxcyUpFWH3Aa7k1a: "price_1UNwvvG3HxcyUpFWfZi5t9Dv",
+};
+
+/** O `price_` BRL configurado no ambiente, já trocado pelo ativo se apontar para um desativado. */
+function precoBrlDoAmbiente(plano: PlanoId): string {
+  const bruto = (process.env[`STRIPE_PRICE_${plano.toUpperCase()}`] ?? "").trim();
+  return PRECOS_LIVE_ATENZA_BRL_DESATIVADOS[bruto] ?? bruto;
+}
+
+/**
+ * Preço do minuto extra (cobrança por uso), no medidor de minutos de voz da
+ * conta. R$ 0,60 e US$ 0,12 por minuto além do que o plano inclui.
+ */
+export const PRECOS_LIVE_ATENZA_MINUTO_EXTRA: Readonly<Partial<Record<Moeda, string>>> = {
+  BRL: "price_1UlLXLG3HxcyUpFWSdC5dtEB",
+  USD: "price_1UlLXPG3HxcyUpFWnJkY5WSo",
 };
 
 export const PRECOS_LIVE_ATENZA_POR_MOEDA: Readonly<
@@ -251,13 +280,8 @@ function lerMapaDePrecosJson(): Record<string, Partial<Record<PlanoId, string>>>
 }
 
 export function usaCatalogoLiveAtenza(plano?: PlanoId): boolean {
-  if (plano) {
-    const sufixo = plano.toUpperCase();
-    return (process.env[`STRIPE_PRICE_${sufixo}`] ?? "").trim() === PRECOS_LIVE_ATENZA_BRL[plano];
-  }
-  return ORDEM_DOS_PLANOS.some(
-    (p) => (process.env[`STRIPE_PRICE_${p.toUpperCase()}`] ?? "").trim() === PRECOS_LIVE_ATENZA_BRL[p],
-  );
+  if (plano) return precoBrlDoAmbiente(plano) === PRECOS_LIVE_ATENZA_BRL[plano];
+  return ORDEM_DOS_PLANOS.some((p) => precoBrlDoAmbiente(p) === PRECOS_LIVE_ATENZA_BRL[p]);
 }
 
 /**
@@ -288,7 +312,7 @@ export function precoResolvidoDoPlano(plano: PlanoId, moeda: Moeda = "BRL"): Pre
       }
     }
   }
-  const padrao = (process.env[`STRIPE_PRICE_${sufixoPlano}`] ?? "").trim();
+  const padrao = precoBrlDoAmbiente(plano);
   if (padrao.length > 0) {
     return { priceId: padrao, moedaCobrada: "BRL" };
   }
@@ -325,6 +349,7 @@ export function planoDoPreco(priceId: string): PlanoId | null {
     const sufixoPlano = id.toUpperCase();
     if ((process.env[`STRIPE_PRICE_${sufixoPlano}`] ?? "").trim() === alvo) return id;
     if (PRECOS_LIVE_ATENZA_BRL[id] === alvo) return id;
+    if (PRECOS_LIVE_ATENZA_BRL_DESATIVADOS[alvo] === PRECOS_LIVE_ATENZA_BRL[id]) return id;
     for (const moeda of TODAS_MOEDAS) {
       if (moeda === "BRL") continue;
       if ((process.env[`STRIPE_PRICE_${sufixoPlano}_${moeda}`] ?? "").trim() === alvo) return id;

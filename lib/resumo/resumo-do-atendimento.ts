@@ -29,6 +29,8 @@ import { logger } from "@/lib/logger";
 export const AUTOR_DA_NOTA = "Resumo da IA";
 /** Template aprovado na conta WhatsApp do Atenza (pt_BR e es). */
 export const TEMPLATE_DO_RESUMO = "resumo_atendimento_ia";
+/** Conta Zernio da linha oficial (+1 315 597-0553), dona do template acima. */
+const LINHA_PADRAO = "6b1c5754c99704d2808c15c1";
 
 /** Parada há pelo menos isto = a pessoa terminou de falar. */
 export const PARADA_MINIMA_MS = 15 * 60_000;
@@ -149,7 +151,9 @@ export interface EnvioDoResumo {
 
 export function linhaDoAtenza(): { apiKey: string; accountId: string; base: string } | null {
   const apiKey = process.env.ZERNIO_API_KEY?.trim();
-  const accountId = process.env.ATENZA_LINHA_ZERNIO_ACCOUNT_ID?.trim();
+  // A linha oficial da instalação (onde o template foi aprovado). Id de conta
+  // não é segredo; a variável só existe para outra instalação usar a própria.
+  const accountId = process.env.ATENZA_LINHA_ZERNIO_ACCOUNT_ID?.trim() || LINHA_PADRAO;
   if (!apiKey || !accountId) return null;
   const base = (process.env.ZERNIO_API_BASE_URL?.trim() || "https://zernio.com/api").replace(/\/$/, "");
   return { apiKey, accountId, base };

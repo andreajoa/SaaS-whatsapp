@@ -67,7 +67,6 @@ describe("envio pelo número do Atenza", () => {
   });
   it("sem a linha configurada, não tenta enviar", async () => {
     vi.stubEnv("ZERNIO_API_KEY", "");
-    vi.stubEnv("ATENZA_LINHA_ZERNIO_ACCOUNT_ID", "");
     const f = vi.fn();
     const r = await enviarResumoNoWhatsApp(
       { numeroDoDono: "+5511999998888", idioma: "pt-BR", resumo: RESUMO, telefoneDoCliente: "+55", conversationId: "c1" },

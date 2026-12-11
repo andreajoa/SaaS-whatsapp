@@ -10,8 +10,8 @@
  *   1. pede à IA um resumo curto e estruturado (quem, o que queria, próximo passo);
  *   2. grava o resumo como NOTA INTERNA da conversa (aparece no painel, nunca
  *      vai ao cliente);
- *   3. manda o resumo para o WhatsApp pessoal do dono, saindo do número do
- *      Atenza, por um template de utilidade aprovado pela Meta — o único jeito
+ *   3. manda o resumo para o WhatsApp pessoal do dono, saindo da linha oficial
+ *      da instalação (`lib/channels/resumo-do-dono.ts`), por um template de utilidade aprovado pela Meta — o único jeito
  *      de chegar mesmo quando o dono não escreveu para o Atenza nas últimas 24 h.
  *
  * A nota é também a trava de "já resumido": existe nota da IA depois da última
@@ -23,14 +23,11 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
 import { resolveLanguageModel } from "@/lib/ai/gateway";
+import { enviarResumoNoWhatsApp } from "@/lib/channels/resumo-do-dono";
 import { logger } from "@/lib/logger";
 
 /** Quem assina a nota interna. O painel mostra este nome como autor. */
 export const AUTOR_DA_NOTA = "Resumo da IA";
-/** Template aprovado na conta WhatsApp do Atenza (pt_BR e es). */
-export const TEMPLATE_DO_RESUMO = "resumo_atendimento_ia";
-/** Conta Zernio da linha oficial (+1 315 597-0553), dona do template acima. */
-const LINHA_PADRAO = "6b1c5754c99704d2808c15c1";
 
 /** Parada há pelo menos isto = a pessoa terminou de falar. */
 export const PARADA_MINIMA_MS = 15 * 60_000;
@@ -97,12 +94,6 @@ export function transcricao(mensagens: Mensagem[]): string {
     .join("\n");
 }
 
-/** Texto de uma linha para variável de template (a Meta recusa quebra de linha e tab). */
-export function linhaDeTemplate(t: string, max = 200): string {
-  const limpo = t.replace(/[\r\n\t]+/g, " ").replace(/ {4,}/g, "   ").trim();
-  return (limpo.length > max ? `${limpo.slice(0, max - 1)}…` : limpo) || "-";
-}
-
 export function notaDoResumo(r: Resumo, telefone: string, idioma: "pt-BR" | "es" | "en"): string {
   const R = {
     "pt-BR": ["Resumo do atendimento", "Cliente", "Telefone", "O que queria", "Dados", "Próximo passo", "URGENTE"],
@@ -135,61 +126,6 @@ export async function gerarResumo(texto: string, idioma: "pt-BR" | "es" | "en"):
     prompt: `Conversa:\n${texto}`,
   });
   return object;
-}
-
-// ---------------------------------------------------------------------------
-// Envio pelo número do Atenza (Zernio)
-// ---------------------------------------------------------------------------
-
-export interface EnvioDoResumo {
-  numeroDoDono: string;
-  idioma: "pt-BR" | "es" | "en";
-  resumo: Resumo;
-  telefoneDoCliente: string;
-  conversationId: string;
-}
-
-export function linhaDoAtenza(): { apiKey: string; accountId: string; base: string } | null {
-  const apiKey = process.env.ZERNIO_API_KEY?.trim();
-  // A linha oficial da instalação (onde o template foi aprovado). Id de conta
-  // não é segredo; a variável só existe para outra instalação usar a própria.
-  const accountId = process.env.ATENZA_LINHA_ZERNIO_ACCOUNT_ID?.trim() || LINHA_PADRAO;
-  if (!apiKey || !accountId) return null;
-  const base = (process.env.ZERNIO_API_BASE_URL?.trim() || "https://zernio.com/api").replace(/\/$/, "");
-  return { apiKey, accountId, base };
-}
-
-export async function enviarResumoNoWhatsApp(
-  e: EnvioDoResumo,
-  deps: { fetch?: typeof fetch } = {},
-): Promise<{ ok: true } | { ok: false; motivo: string }> {
-  const linha = linhaDoAtenza();
-  if (!linha) return { ok: false, motivo: "linha_do_atenza_nao_configurada" };
-  const f = deps.fetch ?? fetch;
-  const nome = e.resumo.urgente ? `URGENTE · ${e.resumo.nome}` : e.resumo.nome;
-  const res = await f(`${linha.base}/v1/inbox/conversations`, {
-    method: "POST",
-    headers: { authorization: `Bearer ${linha.apiKey}`, "content-type": "application/json" },
-    body: JSON.stringify({
-      accountId: linha.accountId,
-      participantId: e.numeroDoDono.replace(/\D/g, ""),
-      templateName: TEMPLATE_DO_RESUMO,
-      templateLanguage: e.idioma === "es" ? "es" : "pt_BR",
-      templateParams: [
-        linhaDeTemplate(nome, 80),
-        linhaDeTemplate(e.telefoneDoCliente, 30),
-        linhaDeTemplate(e.resumo.o_que_queria),
-        linhaDeTemplate(e.resumo.proximo_passo),
-        e.conversationId,
-      ],
-    }),
-    signal: AbortSignal.timeout(20_000),
-  });
-  if (!res.ok) {
-    const corpo = (await res.text().catch(() => "")).slice(0, 300);
-    return { ok: false, motivo: `zernio_${res.status}: ${corpo}` };
-  }
-  return { ok: true };
 }
 
 // ---------------------------------------------------------------------------

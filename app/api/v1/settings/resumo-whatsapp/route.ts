@@ -17,11 +17,8 @@ import { ok, fail } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
 import { requireRole } from "@/lib/auth/require-role";
 import { traduzir } from "@/lib/i18n/dicionario";
-import {
-  enviarResumoNoWhatsApp,
-  linhaDoAtenza,
-  normalizarNumeroDoDono,
-} from "@/lib/resumo/resumo-do-atendimento";
+import { enviarResumoNoWhatsApp, linhaDoAtenza } from "@/lib/channels/resumo-do-dono";
+import { normalizarNumeroDoDono } from "@/lib/resumo/resumo-do-atendimento";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -129,14 +126,12 @@ export async function POST(_req: NextRequest): Promise<Response> {
       ? {
           nome: "María (ejemplo)",
           o_que_queria: "presupuesto de limpieza de sofá para el sábado",
-          dados_importantes: [],
           proximo_passo: "llamar para confirmar el horario",
           urgente: false,
         }
       : {
           nome: "Maria (exemplo)",
           o_que_queria: "orçamento de limpeza de sofá para sábado",
-          dados_importantes: [],
           proximo_passo: "ligar para confirmar o horário",
           urgente: false,
         },

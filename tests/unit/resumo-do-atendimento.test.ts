@@ -1,10 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { enviarResumoNoWhatsApp, linhaDeTemplate } from "@/lib/channels/resumo-do-dono";
 import {
   AUTOR_DA_NOTA,
-  enviarResumoNoWhatsApp,
   lerConfigDoResumo,
-  linhaDeTemplate,
   normalizarNumeroDoDono,
   notaDoResumo,
   rodarResumos,

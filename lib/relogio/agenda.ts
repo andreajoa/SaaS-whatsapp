@@ -81,6 +81,7 @@ export const AGENDA: readonly TarefaAgendada[] = [
   { rota: "agenda-google-sync", cadencia: "*/15 * * * *", timeoutS: 90 },
   { rota: "agenda-google-push", cadencia: "*/5 * * * *", timeoutS: 60 },
   { rota: "agenda-reminder", cadencia: "*/5 * * * *", timeoutS: 45 },
+  { rota: "resumo-do-atendimento", cadencia: "*/5 * * * *", timeoutS: 90 },
   { rota: "risk-watcher", cadencia: "*/15 * * * *", timeoutS: 60 },
   { rota: "contact-phones", cadencia: "*/30 * * * *", timeoutS: 60 },
   { rota: "contact-proposals-watcher", cadencia: "17 * * * *", timeoutS: 60 },

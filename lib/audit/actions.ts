@@ -231,6 +231,7 @@ export const AUDIT_ACTIONS = [
   "routing.config_changed",
   /** Liga/desliga o modo teste "conversar comigo mesmo" (lib/waha/conversa-consigo-mesmo.ts). */
   "settings.teste_consigo_mesmo_changed",
+  "settings.resumo_whatsapp_changed",
   // Mudar a régua do abandono (spec 16 §5.2) muda como TODO período passa a ser
   // lido — é mutação relevante, não preferência de exibição.
   "metrics.atrito_regua_changed",

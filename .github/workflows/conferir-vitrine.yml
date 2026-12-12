@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: a4838a41a098427b3837330a686ce62ed00504e4
-      - name: Medir tempo de resposta na nuvem
+      - name: Revalidar conectividade da Atenza
         run: |
           set +e
           for host in atenza.online www.atenza.online; do

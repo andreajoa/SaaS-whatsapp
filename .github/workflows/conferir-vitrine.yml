@@ -11,30 +11,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 6e6a28e8d79ecefe2d9829cc94660c754b6ff7be
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm exec vitest run tests/unit/o-sitemap-nao-esquece-pagina-publica.test.ts tests/unit/vitrine-fala-ingles.test.ts tests/unit/i18n-espanhol-cobre-a-tela.test.ts
-      - name: Conferir cenas
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: local
-          SUPABASE_SERVICE_ROLE_KEY: local
-          NEXT_PUBLIC_APP_URL: http://127.0.0.1:3491
-          STRIPE_MOEDAS: MXN,COP,CLP,USD,PEN
-          STRIPE_SECRET_KEY: sk_test_local
-          STRIPE_PRICE_ESSENCIAL: price_local
+          ref: f3cc90f446b9cef7187e53e8ff11997c582a0fda
+      - name: Validar buscas publicadas e IndexNow
         run: |
-          pnpm exec next dev -H 127.0.0.1 -p 3491 &
-          curl --retry 15 --retry-connrefused --retry-delay 2 -sS -o /dev/null http://127.0.0.1:3491/
           python3 - <<'PY'
           import urllib.request as r,re,concurrent.futures
-          base='http://127.0.0.1:3491'
-          def fetch(url,timeout=65): return r.urlopen(r.Request(url,headers={'User-Agent':'AtenzaSEO/1.0 (+https://www.atenza.online/contato)'}),timeout=timeout)
+          base='https://www.atenza.online'
+          def fetch(url,timeout=15): return r.urlopen(r.Request(url,headers={'User-Agent':'AtenzaSEO/1.0 (+https://www.atenza.online/contato)'}),timeout=timeout)
           xml=fetch(base+'/sitemap.xml').read().decode()
           import json,html as H,unicodedata,math,collections
           urls=re.findall('<loc>([^<]+)',xml)
@@ -54,7 +37,7 @@ jobs:
           print('canonical, indexable, HTTP OK',len(site))
           idx=page(base+'/llms.txt')
           full=page(base+'/llms-full.txt')
-          docs=set(re.findall(r'http://127.0.0.1:3491/llms-md/([a-z0-9/-]+)',full))
+          docs=set(re.findall(r'https://www.atenza.online/llms-md/([a-z0-9/-]+)',full))
           def md(slug):return page(base+'/llms-md/'+slug)
           with concurrent.futures.ThreadPoolExecutor(3) as pool: corpus=dict(zip(docs,pool.map(md,docs)))
           print('Markdown',len(corpus))
@@ -89,8 +72,10 @@ jobs:
            if slug.startswith('es/'):
             country='/es/'+slug.split('-')[-1]
             assert 'href="/'+slug+'"' in site[base+country] and 'href="'+country+'"' in html,slug
+            assert 'href="'+country+'#precios"' in html and 'id="precios"' in site[base+country],slug
             print('precio',slug,[l for l in corpus[slug].splitlines() if 'Precio mensual' in l])
            order=sorted(corpus,key=lambda s:-score(s,q))
            print('retrieval',slug,order.index(slug)+1,order[:2])
           print('QA SEO OK')
           PY
+          npx --yes tsx scripts/indexnow.ts

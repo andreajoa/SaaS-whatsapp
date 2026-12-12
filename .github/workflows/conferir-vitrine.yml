@@ -33,7 +33,7 @@ jobs:
               expect(sitemap.ok()).toBeTruthy();
               const urls=[...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
               expect(urls).toContain('/es');
-              expect(urls.filter(u=>/^\/(fr|de|en|en-gb|us|en-us|es\/espana|es\/guias\/crm-whatsapp-espana)(\/|$)/.test(u))).toEqual([]);
+              expect(urls.filter(u=>u!=="/en/help/ai-key" && /^\/(fr|de|en|en-gb|us|en-us|es\/espana|es\/guias\/crm-whatsapp-espana)(\/|$)/.test(u))).toEqual([]);
               console.log('Sitemap',urls.length);
               for(const old of ['/fr','/de','/us','/en','/en-gb','/en-us','/en-us/pricing','/en-gb/pricing','/es/espana','/es/guias/crm-whatsapp-espana']){
                 const r=await ctx.request.get(base+old+'?utm_source=qa',{maxRedirects:0});

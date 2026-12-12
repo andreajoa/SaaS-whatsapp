@@ -55,11 +55,6 @@ export const INGLES_DA_VITRINE: Readonly<Record<string, string>> = {
   "Vários atendentes no mesmo número, a API oficial do WhatsApp e os seus dados protegidos pela LGPD. Atenza: WhatsApp que atende e vende 24h. Teste sete dias sem cobrança.":
     "Several agents on one number, the official WhatsApp API and your data protected under Brazil's LGPD. Atenza: WhatsApp that serves and sells 24/7. Try seven days free of charge.",
   "Veja em menos de 1 minuto": "See it in under a minute",
-  "O que é a": "What is",
-  "é uma plataforma brasileira de atendimento e vendas pelo WhatsApp que reúne, num único sistema, vários atendentes no mesmo número, agentes de inteligência artificial treinados com as informações do seu negócio, CRM com funil de vendas, follow-up automático, campanhas e agenda integrada ao Google.":
-    "is a Brazilian WhatsApp customer service and sales platform that brings together, in one system, several agents on the same number, AI agents trained on your business information, a CRM with a sales pipeline, automatic follow-up, campaigns and scheduling integrated with Google.",
-  "A conexão é pela API oficial do WhatsApp, da Meta, com integrações para Shopify, WooCommerce e Nuvemshop, além de API e webhooks para qualquer sistema. Atende empresas de todo o Brasil — lojas, clínicas, escolas, imobiliárias, escritórios e prestadores de serviço —, com planos mensais ou anuais e 7 dias sem cobrança para testar.":
-    "It connects through Meta's official WhatsApp API, integrates with Shopify, WooCommerce and Nuvemshop, and offers an API and webhooks for any system. It serves businesses all over Brazil — stores, clinics, schools, real estate agencies, offices and service providers — with monthly or annual plans and 7 days free of charge to try.",
   "Empresa cadastrada no Reclame Aqui": "Company registered on Reclame Aqui",
   "Veja a nossa página e a nossa reputação.": "See our page and our reputation.",
   "Empresa cadastrada no Reclame Aqui — abrir página":
@@ -187,8 +182,6 @@ export const INGLES_DA_VITRINE: Readonly<Record<string, string>> = {
   // ── Perguntas ──────────────────────────────────────────────────────────
   "O que costumam perguntar antes de assinar": "What people ask before subscribing",
   "Preciso trocar de número?": "Do I have to change my number?",
-  "Não. Você conecta o número que a empresa já usa lendo um QR code, e as conversas seguem de onde pararam.":
-    "No. You connect the number your company already uses by scanning a QR code, and conversations carry on from where they stopped.",
   "A IA responde sozinha o tempo todo?": "Does the AI answer on its own all the time?",
   "Só até onde você deixar. Ela responde o que está na base de conhecimento e entrega a conversa a uma pessoa do time quando o assunto sai dali.":
     "Only as far as you allow. It answers what is in the knowledge base and hands the conversation to a teammate when the subject goes beyond it.",
@@ -355,10 +348,6 @@ export const INGLES_DA_VITRINE: Readonly<Record<string, string>> = {
   "Navegação principal": "Main navigation",
   Integrações: "Integrations",
   "Abrir navegação": "Open navigation",
-  "Seu atendimento cresce.": "Your support grows.",
-  "Seu cliente não espera.": "Your customer won't wait.",
-  "WhatsApp, agentes de IA e funil de vendas na mesma plataforma.":
-    "WhatsApp, AI agents and a sales pipeline in one platform.",
   "Ver em ação": "See it in action",
   "Conhecer os planos": "Explore pricing",
   "Prévia ilustrativa com dados fictícios": "Illustrative preview with fictional data",

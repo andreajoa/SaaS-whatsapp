@@ -1,3 +1,5 @@
+import { SimuladorMensal } from "@/components/site/SimuladorMensal";
+import { contatoOficial } from "@/lib/marketing/contato";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Check, Minus } from "lucide-react";
@@ -67,6 +69,7 @@ const COMPARACAO: { recurso: string; planos: Record<PlanoId, string | boolean> }
     recurso: "CRM, funil de vendas e histórico",
     planos: { essencial: true, pro: true, ilimitado: true },
   },
+  { recurso: "Agendamento com Google Agenda", planos: { essencial: true, pro: true, ilimitado: true } },
   { recurso: "Ferramentas da LGPD", planos: { essencial: true, pro: true, ilimitado: true } },
   {
     recurso: "Follow-up automático e campanhas",
@@ -154,10 +157,9 @@ export default async function PaginaDePrecos() {
       <main id="conteudo">
         <section className={styles.topo}>
           <p className={styles.sobretitulo}>Preços e planos</p>
-          <h1>Um plano para cada tamanho de operação.</h1>
+          <h1>Quantas pessoas atendem no seu WhatsApp?</h1>
           <p className={styles.intro}>
-            Vários atendentes no mesmo número, agente de IA com as informações do seu negócio e CRM
-            com histórico em todos os planos. Teste por {DIAS_DE_TRIAL} dias com cartão. Renovação automática se não cancelar. O uso de IA é pago à parte ao provedor escolhido.
+            Para um número e até três pessoas, comece pelo Essencial. Todos os planos incluem IA, agenda e histórico das conversas. Teste por {DIAS_DE_TRIAL} dias com cartão. Renovação automática se não cancelar. O uso de IA é pago à parte ao provedor escolhido.
           </p>
         </section>
 
@@ -185,6 +187,7 @@ export default async function PaginaDePrecos() {
                       <small>/mês</small>
                     </p>
                     <ul>
+                      <li><Check size={17} aria-hidden />Agendamento com Google Agenda</li>
                       {plano.destaques.map((d) => (
                         <li key={d}>
                           <Check size={17} aria-hidden />
@@ -193,11 +196,11 @@ export default async function PaginaDePrecos() {
                       ))}
                     </ul>
                     <Link
-                      href="/signup"
+                      href={`/signup?plano=${id}`}
                       data-medir={`plano-${id}`}
                       className={destaque ? homeStyles.buttonLight : homeStyles.buttonOutline}
                     >
-                      Começar agora
+                      Testar o {plano.nome}
                       <ArrowRight size={17} aria-hidden />
                     </Link>
                     <p className={homeStyles.planTerms}>{condicoes}</p>
@@ -207,6 +210,8 @@ export default async function PaginaDePrecos() {
             </div>
           </div>
         </section>
+
+        <SimuladorMensal mercado={visitante.mercado} planos={vendidos} dias={DIAS_DE_TRIAL} whatsapp={contatoOficial(env.NEXT_PUBLIC_APP_URL)?.whatsapp} />
 
         <section className={styles.bloco} aria-labelledby="comparar">
           <h2 id="comparar">Compare os planos</h2>

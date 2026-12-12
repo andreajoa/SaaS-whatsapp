@@ -1,0 +1,16 @@
+.wrap {display:grid;grid-template-columns: .95fr 1.05fr;gap:clamp(28px,6vw,82px);align-items:center;max-width:1180px;margin:0 auto;padding:clamp(46px,7vw,98px) 24px;color:#0e241d;text-align:left;scroll-margin-top:70px}
+.copy h2 {font-size:clamp(32px,4vw,54px);line-height:1.04;letter-spacing:-.035em;text-wrap:balance;margin:0 0 20px;font-weight:800}
+.copy p {font-size:17px;line-height:1.54;margin:14px 0;color:#394f46}
+.help {display:inline-block;margin-top:8px;font-weight:700;text-decoration:underline;text-underline-offset:4px;color:#14503b}
+.sheet {min-width:0;background:#fff;padding:clamp(18px,3vw,34px);border:2px solid #0e241d;border-radius:20px;box-shadow:6px 6px 0 #123f34}
+.sheet label {display:flex;flex-direction:column;justify-content:flex-end;gap:6px;font-size:14px;line-height:1.25;font-weight:700;min-width:0}
+.sheet input,.sheet select {box-sizing:border-box;width:100%;border:1px solid #82998f;border-radius:8px;padding:10px;background:#f6faf5;font-size:16px;min-height:46px;color:#0e241d;font-weight:500}
+.sheet :focus-visible {outline:3px solid #21815b;outline-offset:3px}
+.fields {display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.sheet small {display:block;font-size:14px;line-height:1.4;color:#486156;margin-top:12px}
+.result {border-top:1px dashed #82a090;margin:20px 0 16px;padding-top:16px;display:flex;gap:6px 16px;align-items:baseline;flex-wrap:wrap;justify-content:space-between;font-weight:700;font-size:17px;color:#135439}
+.result strong {font-size:clamp(24px,2.35vw,32px);line-height:1.15;overflow-wrap:anywhere}
+.cta {display:block;text-align:center;padding:14px 10px;background:#123f34;color:white;font-weight:700;font-size:17px;line-height:1.35;border-radius:10px}
+.cta:hover {background:#1f6b52}
+@media(max-width:850px){.wrap{grid-template-columns:minmax(0,1fr);max-width:610px;padding-inline:20px}}
+@media(max-width:520px){.fields{grid-template-columns:1fr}.fields label{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 40%}}

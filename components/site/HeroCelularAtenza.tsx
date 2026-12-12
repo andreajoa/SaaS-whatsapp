@@ -73,7 +73,7 @@ export function HeroCelularAtenza({ textos }: { readonly textos: TextosHeroCelul
         if (cancelado) return;
         if (passo >= slide.bolhas.length) {
           agendar(() => {
-            setSlideAtual((atual) => (atual + 1) % textos.slides.length);
+            setSlideAtual((atual) => Math.min(atual + 1, textos.slides.length - 1));
           }, 3400);
           return;
         }
@@ -97,21 +97,10 @@ export function HeroCelularAtenza({ textos }: { readonly textos: TextosHeroCelul
       agendar(proximo, 1100);
     };
 
-    if (typeof document === "undefined" || !document.hidden) {
-      iniciar();
-    }
-
-    const aoMudarVisibilidade = () => {
-      timers.forEach(clearTimeout);
-      timers.length = 0;
-      if (!document.hidden) iniciar();
-    };
-    document.addEventListener("visibilitychange", aoMudarVisibilidade);
-
+    iniciar();
     return () => {
       cancelado = true;
       timers.forEach(clearTimeout);
-      document.removeEventListener("visibilitychange", aoMudarVisibilidade);
     };
   }, [slide, textos.slides.length]);
 

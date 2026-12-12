@@ -1,3 +1,4 @@
+import { mercadoDoPais, moedasCobraveis, precoLegivelNoMercado } from "@/lib/mercado/paises";
 /**
  * GUIAS DE COMPRA POR PAÍS — o conteúdo que responde à busca de quem ainda
  * está escolhendo ("mejor CRM para WhatsApp en México", "best WhatsApp CRM").
@@ -22,6 +23,7 @@ export interface Artigo {
   readonly resumoCitavel?: string;
   readonly fatosChave?: readonly FatoChave[];
   readonly tabelaComparativa?: TabelaComparativa;
+  readonly modificadoEm?: string;
   readonly atualizado: string;
   readonly sections: readonly {
     readonly title: string;
@@ -41,132 +43,328 @@ const CRITERIOS_ES = [
   "Precio claro en su moneda, sin contrato de permanencia, y prueba antes de pagar.",
 ];
 
+function precioInicial(pais: string) {
+  const mercado = mercadoDoPais(pais);
+  return moedasCobraveis().has(mercado.moeda)
+    ? precoLegivelNoMercado("essencial", mercado)
+    : "Consulte la disponibilidad de cobro en esta moneda.";
+}
+
 export const ARTIGOS: readonly Artigo[] = [
   {
-    slug: "crm-whatsapp-mexico",
-    caminho: "/es/guias/crm-whatsapp-mexico",
-    idioma: "es",
-    hreflang: "es-MX",
-    pais: "MX",
-    title: "Cómo elegir un CRM para WhatsApp en México (guía 2026)",
-    description:
-      "Qué debe tener un CRM para vender por WhatsApp en México, cuánto cuesta y en qué fijarse: API oficial, IA, varios asesores, embudo y precio en pesos.",
-    h1: "Cómo elegir un CRM para WhatsApp en México",
-    intro:
-      "En México gran parte de las ventas de pymes se cierran por WhatsApp. Un CRM para WhatsApp ordena esas conversaciones, responde rápido y da seguimiento. Esta guía explica qué revisar antes de contratar uno y cuánto cuestan las opciones del mercado.",
-    atualizado: "12 de octubre de 2026",
-    sections: [
+    "slug": "crm-whatsapp-mexico",
+    "caminho": "/es/guias/crm-whatsapp-mexico",
+    "idioma": "es",
+    "hreflang": "es-MX",
+    "pais": "MX",
+    "title": "CRM para WhatsApp multiagente en México | Precios para pymes",
+    "description": "Compare el costo en pesos mexicanos de atender con un solo número, repartir cotizaciones y programar el seguimiento.",
+    "h1": "¿Cuánto cuesta un CRM para WhatsApp en México si somos tres vendedores?",
+    "intro": "Una tienda de muebles recibe pedidos de medidas, fotos y cotizaciones. Si cambia el turno, el siguiente vendedor necesita saber qué modelo eligió el cliente y cuándo espera una respuesta.",
+    "resumoCitavel": "Para tres vendedores que comparten un número, el plan inicial de {marca} incluye la bandeja de equipo y el CRM. Si necesita que el sistema retome cotizaciones automáticamente, compare también el plan Pro.",
+    "fatosChave": [
       {
-        title: "Lo que no puede faltar",
-        paragraphs: ["Antes de comparar precios, confirme que la herramienta cumple lo básico:"],
-        bullets: CRITERIOS_ES,
+        "rotulo": "Precio mensual inicial (MXN)",
+        "valor": precioInicial("MX")
       },
       {
-        title: "Cuánto cuesta en México",
-        paragraphs: [
-          "Los precios varían mucho según cómo cobra cada herramienta. Algunas cobran un plan fijo por empresa y otras cobran por usuario, y eso cambia el total cuando el equipo crece.",
-          "Como referencia pública: Leadsales publica planes desde MXN 2,363 al mes; Kommo cobra entre US$ 15 y US$ 45 por usuario al mes, con pago mínimo de 6 meses. {marca} cobra desde MXN 699 al mes por empresa, con 7 días sin cobro y sin plazo forzoso.",
-          "Además del plan, la API oficial de WhatsApp tiene costos de Meta por algunos mensajes (como las campañas), y la inteligencia artificial puede ir incluida o cobrarse aparte. Pregunte siempre por esos dos costos.",
-        ],
-      },
-      {
-        title: "Preguntas que conviene hacer antes de contratar",
-        paragraphs: ["Pídale al proveedor que responda por escrito:"],
-        bullets: [
-          "¿Uso la API oficial de WhatsApp o una conexión no oficial?",
-          "¿El precio es por empresa o por usuario?",
-          "¿La IA está incluida o la pago aparte? ¿Cuánto cuesta por conversación?",
-          "¿Hay plazo mínimo o puedo cancelar cuando quiera?",
-          "¿Emiten factura (CFDI)? Si es un proveedor extranjero, normalmente entrega un recibo internacional.",
-        ],
-      },
+        "rotulo": "Capacidad inicial",
+        "valor": "1 número y hasta 3 usuarios"
+      }
     ],
-    faq: [
+    "atualizado": "12 de diciembre de 2026",
+    "modificadoEm": "2026-12-12",
+    "sections": [
       {
-        question: "¿Necesito WhatsApp Business API o me sirve la app de WhatsApp Business?",
-        answer:
-          "La app sirve para un solo teléfono. Para varios asesores, automatización e IA en el mismo número, lo correcto es la API oficial, que es la que usan los CRM serios.",
+        "title": "Cómo probar el embudo con una cotización",
+        "paragraphs": [
+          "Abra una oportunidad para un comedor de seis sillas. Asigne un vendedor y registre la fecha de entrega solicitada. Al enviar el presupuesto, mueva la oportunidad a Cotización enviada. Pida a otro vendedor que encuentre la medida y la próxima tarea sin consultar al primero."
+        ]
       },
       {
-        question: "¿Puedo conservar mi número?",
-        answer:
-          "Sí. Al conectar el número a la API oficial sigue usando el mismo número con sus clientes.",
-      },
+        "title": "Qué sumar al precio mensual",
+        "paragraphs": [
+          "El consumo de IA se paga al proveedor elegido. Meta puede cobrar por determinados mensajes. Para estimar el total, sume esos importes al plan según el uso previsto."
+        ]
+      }
     ],
-    fontes: [
+    "faq": [
       {
-        rotulo: "Precios de Leadsales (eligetucrm.com)",
-        href: "https://www.eligetucrm.com/crm-para-pymes-mexico",
+        "question": "¿Pago tres suscripciones si somos tres personas?",
+        "answer": "Un solo plan inicial cubre a los tres usuarios en un número. Para comparar con una tarifa por usuario, multiplique esa tarifa por tres y agregue los cargos de uso de cada opción."
       },
-      { rotulo: "Precios de Kommo (kommo.com)", href: "https://www.kommo.com/blog/kommo-pricing/" },
+      {
+        "question": "¿Cuándo empieza el cobro?",
+        "answer": "La prueba de 7 días requiere tarjeta. Si mantiene la suscripción, el cobro empieza al terminar la prueba. Puede cancelar antes desde el panel."
+      }
     ],
-    cta: {
-      texto: "Pruebe {marca} 7 días sin cobro.",
-      href: "/es/mexico",
-      rotulo: "Ver {marca} para México",
-    },
+    "fontes": [
+      {
+        "rotulo": "Planes y límites de {marca}",
+        "href": "/es/mexico"
+      },
+      {
+        "rotulo": "Tarifas de WhatsApp Business Platform",
+        "href": "https://business.whatsapp.com/products/platform-pricing"
+      }
+    ],
+    "cta": {
+      "texto": "Revise los planes en MXN y elija según su equipo.",
+      "href": "/es/mexico",
+      "rotulo": "Consultar planes"
+    }
   },
   {
-    slug: "crm-whatsapp-colombia",
-    caminho: "/es/guias/crm-whatsapp-colombia",
-    idioma: "es",
-    hreflang: "es-CO",
-    pais: "CO",
-    title: "Cómo elegir un CRM para WhatsApp en Colombia (guía 2026)",
-    description:
-      "Qué debe tener un CRM para atender y vender por WhatsApp en Colombia, cuánto cuesta en pesos colombianos y qué preguntar antes de contratar.",
-    h1: "Cómo elegir un CRM para WhatsApp en Colombia",
-    intro:
-      "En Colombia el cliente espera una respuesta rápida y amable por WhatsApp, a cualquier hora. Un CRM para WhatsApp permite atender con varios asesores, responder con IA y no perder a quien se quedó pensando. Esta guía resume qué revisar y cuánto cuesta.",
-    atualizado: "12 de octubre de 2026",
-    sections: [
+    "slug": "crm-whatsapp-colombia",
+    "caminho": "/es/guias/crm-whatsapp-colombia",
+    "idioma": "es",
+    "hreflang": "es-CO",
+    "pais": "CO",
+    "title": "WhatsApp multiagente en Colombia | Precio y CRM para asesores",
+    "description": "Organice ventas y soporte en una línea de WhatsApp. Revise el costo en pesos colombianos y pruebe un cambio de turno sin perder el historial.",
+    "h1": "¿Cómo atender un mismo WhatsApp con varios asesores en Colombia?",
+    "intro": "Un cliente pregunta por el envío de un repuesto y luego pide cambiar la dirección. Si dos asesores contestan por separado, el pedido puede salir con datos distintos.",
+    "resumoCitavel": "Conecte la línea de la empresa a una bandeja compartida. Dé acceso individual a cada asesor, asigne la conversación y deje registrada la dirección confirmada antes de pasar el caso a despachos.",
+    "fatosChave": [
       {
-        title: "Lo que no puede faltar",
-        paragraphs: ["Confirme estos puntos antes de comparar precios:"],
-        bullets: CRITERIOS_ES,
+        "rotulo": "Precio mensual inicial (COP)",
+        "valor": precioInicial("CO")
       },
       {
-        title: "Cuánto cuesta en Colombia",
-        paragraphs: [
-          "Hay herramientas locales desde unos COP 350.000 al mes y plataformas regionales que trabajan solo con cotización (por ejemplo, Treble, desde alrededor de US$ 399 al mes según fuentes públicas). {marca} cobra desde COP 119.000 al mes por empresa, con 7 días sin cobro y sin cláusula de permanencia.",
-          "Pregunte también por los costos de Meta en la API oficial y por el costo de la IA: en algunas herramientas va incluido y en otras se paga aparte.",
-        ],
-      },
-      {
-        title: "Qué preguntar antes de contratar",
-        paragraphs: ["Pida las respuestas por escrito:"],
-        bullets: [
-          "¿Es la API oficial de WhatsApp?",
-          "¿El precio es por empresa o por usuario?",
-          "¿La IA está incluida? ¿Puedo usar mi propia clave?",
-          "¿Hay permanencia mínima?",
-          "¿Qué pasa con los datos de mis clientes si cancelo?",
-        ],
-      },
+        "rotulo": "Capacidad inicial",
+        "valor": "1 número y hasta 3 usuarios"
+      }
     ],
-    faq: [
+    "atualizado": "12 de diciembre de 2026",
+    "modificadoEm": "2026-12-12",
+    "sections": [
       {
-        question: "¿Sirve para domicilios y pedidos?",
-        answer:
-          "Sí. El agente responde precios, cobertura y tiempos de entrega con la información que usted le enseña, y pasa el pedido a un asesor cuando hace falta.",
+        "title": "Prueba de cambio de turno",
+        "paragraphs": [
+          "Pida a ventas que reciba una consulta de prueba. Transfiera la conversación a soporte con la referencia del pedido. Desde la segunda cuenta, verifique que se vean el responsable y el último acuerdo antes de contestar."
+        ]
       },
       {
-        question: "¿Cumple con la protección de datos?",
-        answer:
-          "Busque herramientas que permitan exportar y anonimizar los datos de un contacto y que bloqueen a quien pide no recibir más mensajes.",
-      },
+        "title": "Qué sumar al precio mensual",
+        "paragraphs": [
+          "El consumo de IA se paga al proveedor elegido. Meta puede cobrar por determinados mensajes. Para estimar el total, sume esos importes al plan según el uso previsto."
+        ]
+      }
     ],
-    fontes: [
+    "faq": [
       {
-        rotulo: "Precios de Treble y alternativas (mediasource.mx)",
-        href: "https://www.mediasource.mx/herramientas-ia/marketing/treble-ai",
+        "question": "¿Necesito una línea por asesor?",
+        "answer": "No. Hasta tres personas pueden trabajar con un número en el plan inicial. Si va a separar las líneas por sucursal, compare la cantidad de números incluida en cada plan."
       },
+      {
+        "question": "¿Cuándo empieza el cobro?",
+        "answer": "La prueba de 7 días requiere tarjeta. Si mantiene la suscripción, el cobro empieza al terminar la prueba. Puede cancelar antes desde el panel."
+      }
     ],
-    cta: {
-      texto: "Pruebe {marca} 7 días sin cobro.",
-      href: "/es/colombia",
-      rotulo: "Ver {marca} para Colombia",
-    },
+    "fontes": [
+      {
+        "rotulo": "Planes y límites de {marca}",
+        "href": "/es/colombia"
+      },
+      {
+        "rotulo": "Tarifas de WhatsApp Business Platform",
+        "href": "https://business.whatsapp.com/products/platform-pricing"
+      }
+    ],
+    "cta": {
+      "texto": "Revise los planes en COP y elija según su equipo.",
+      "href": "/es/colombia",
+      "rotulo": "Consultar planes"
+    }
+  },
+  {
+    "slug": "turnos-whatsapp-argentina",
+    "caminho": "/es/guias/turnos-whatsapp-argentina",
+    "idioma": "es",
+    "hreflang": "es-AR",
+    "pais": "AR",
+    "title": "Turnos por WhatsApp con IA para consultorios en Argentina",
+    "description": "Probá la reserva de turnos con Google Calendar, revisá qué pasa cuando se ocupa un horario y consultá el precio en dólares para Argentina.",
+    "h1": "¿Cómo dar turnos por WhatsApp fuera del horario del consultorio?",
+    "intro": "Una persona pide un turno para después de las 17 cuando la recepción ya cerró. Necesita saber qué días hay lugar sin esperar hasta la mañana siguiente.",
+    "resumoCitavel": "Configurá la duración de cada consulta, el calendario del profesional y la zona horaria del consultorio. La IA puede ofrecer horarios disponibles por WhatsApp y dejar las excepciones a recepción.",
+    "fatosChave": [
+      {
+        "rotulo": "Precio mensual inicial (USD)",
+        "valor": precioInicial("AR")
+      },
+      {
+        "rotulo": "Capacidad inicial",
+        "valor": "1 número y hasta 3 usuarios"
+      }
+    ],
+    "atualizado": "12 de diciembre de 2026",
+    "modificadoEm": "2026-12-12",
+    "sections": [
+      {
+        "title": "Probá una agenda con dos profesionales",
+        "paragraphs": [
+          "Bloqueá las 17 del martes en un calendario y dejá libre el otro. Pedí un turno con el primer profesional. Revisá que las alternativas respeten esa elección y que el turno confirmado figure una sola vez."
+        ]
+      },
+      {
+        "title": "Qué sumar al precio mensual",
+        "paragraphs": [
+          "El consumo de IA se paga al proveedor elegido. Meta puede cobrar por determinados mensajes. Para estimar el total, sume esos importes al plan según el uso previsto."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "question": "¿Puede responder preguntas clínicas?",
+        "answer": "Derivá las consultas clínicas a una persona. Para probar la reserva usá datos ficticios y limitá las respuestas de la IA a cuestiones administrativas."
+      },
+      {
+        "question": "¿Cuándo empieza el cobro?",
+        "answer": "La prueba de 7 días requiere tarjeta. Si mantiene la suscripción, el cobro empieza al terminar la prueba. Puede cancelar antes desde el panel."
+      }
+    ],
+    "fontes": [
+      {
+        "rotulo": "Planes y límites de {marca}",
+        "href": "/es/argentina"
+      },
+      {
+        "rotulo": "Tarifas de WhatsApp Business Platform",
+        "href": "https://business.whatsapp.com/products/platform-pricing"
+      }
+    ],
+    "cta": {
+      "texto": "Revise los planes en USD y elija según su equipo.",
+      "href": "/es/argentina",
+      "rotulo": "Consultar planes"
+    }
+  },
+  {
+    "slug": "agendamiento-whatsapp-chile",
+    "caminho": "/es/guias/agendamiento-whatsapp-chile",
+    "idioma": "es",
+    "hreflang": "es-CL",
+    "pais": "CL",
+    "title": "Agendamiento de horas por WhatsApp con IA en Chile",
+    "description": "Configure la agenda de un centro de estética en Chile, pruebe los cupos entre reservas y calcule el costo mensual en pesos chilenos.",
+    "h1": "¿Cómo agendar horas por WhatsApp según la duración del servicio?",
+    "intro": "Quedan treinta minutos entre dos reservas. Una clienta quiere una sesión de una hora. Un espacio libre en el calendario puede ser demasiado corto para atenderla.",
+    "resumoCitavel": "Registre la duración y los horarios de cada servicio. Conecte Google Calendar y pruebe que la IA ofrezca una hora que deje espacio para la sesión completa.",
+    "fatosChave": [
+      {
+        "rotulo": "Precio mensual inicial (CLP)",
+        "valor": precioInicial("CL")
+      },
+      {
+        "rotulo": "Capacidad inicial",
+        "valor": "1 número y hasta 3 usuarios"
+      }
+    ],
+    "atualizado": "12 de diciembre de 2026",
+    "modificadoEm": "2026-12-12",
+    "sections": [
+      {
+        "title": "Cómo comprobar la disponibilidad",
+        "paragraphs": [
+          "Cree dos servicios de 20 y 60 minutos. Deje media hora libre antes de la próxima reserva. Consulte por cada servicio en conversaciones distintas y revise que solo el primero quepa en ese intervalo."
+        ]
+      },
+      {
+        "title": "Qué sumar al precio mensual",
+        "paragraphs": [
+          "El consumo de IA se paga al proveedor elegido. Meta puede cobrar por determinados mensajes. Para estimar el total, sume esos importes al plan según el uso previsto."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "question": "¿Qué reviso si dos sedes tienen horarios distintos?",
+        "answer": "Compruebe qué profesional atiende en cada sede y qué calendario está conectado. Confirme la dirección con la clienta antes de cerrar la reserva."
+      },
+      {
+        "question": "¿Cuándo empieza el cobro?",
+        "answer": "La prueba de 7 días requiere tarjeta. Si mantiene la suscripción, el cobro empieza al terminar la prueba. Puede cancelar antes desde el panel."
+      }
+    ],
+    "fontes": [
+      {
+        "rotulo": "Planes y límites de {marca}",
+        "href": "/es/chile"
+      },
+      {
+        "rotulo": "Tarifas de WhatsApp Business Platform",
+        "href": "https://business.whatsapp.com/products/platform-pricing"
+      }
+    ],
+    "cta": {
+      "texto": "Revise los planes en CLP y elija según su equipo.",
+      "href": "/es/chile",
+      "rotulo": "Consultar planes"
+    }
+  },
+  {
+    "slug": "whatsapp-multiagente-peru",
+    "caminho": "/es/guias/whatsapp-multiagente-peru",
+    "idioma": "es",
+    "hreflang": "es-PE",
+    "pais": "PE",
+    "title": "WhatsApp multiagente para ventas en Perú | Precio en soles",
+    "description": "Compare el costo en soles de una bandeja multiagente con CRM. Siga un pedido desde la consulta por stock hasta la entrega.",
+    "h1": "¿Cómo organizar pedidos de WhatsApp con varios vendedores en Perú?",
+    "intro": "Una tienda recibe consultas por tallas mientras prepara los envíos. El equipo necesita diferenciar una pregunta por disponibilidad de una compra confirmada.",
+    "resumoCitavel": "Use una bandeja multiagente para repartir los chats y un embudo para separar consulta, cotización, pago verificado y despacho. Asigne un responsable a cada pedido.",
+    "fatosChave": [
+      {
+        "rotulo": "Precio mensual inicial (PEN)",
+        "valor": precioInicial("PE")
+      },
+      {
+        "rotulo": "Capacidad inicial",
+        "valor": "1 número y hasta 3 usuarios"
+      }
+    ],
+    "atualizado": "12 de diciembre de 2026",
+    "modificadoEm": "2026-12-12",
+    "sections": [
+      {
+        "title": "Del mensaje al despacho",
+        "paragraphs": [
+          "Simule un pedido de dos pares de zapatillas. Registre talla y distrito. Cambie una talla antes de confirmar. Compruebe que la persona encargada del despacho vea la última elección y que el equipo valide el pago por su canal habitual."
+        ]
+      },
+      {
+        "title": "Qué sumar al precio mensual",
+        "paragraphs": [
+          "El consumo de IA se paga al proveedor elegido. Meta puede cobrar por determinados mensajes. Para estimar el total, sume esos importes al plan según el uso previsto."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "question": "¿La IA puede prometer stock sin revisar el inventario?",
+        "answer": "Si el catálogo no refleja las existencias actuales, configure una derivación al vendedor para confirmar la disponibilidad antes de comprometer la entrega."
+      },
+      {
+        "question": "¿Cuándo empieza el cobro?",
+        "answer": "La prueba de 7 días requiere tarjeta. Si mantiene la suscripción, el cobro empieza al terminar la prueba. Puede cancelar antes desde el panel."
+      }
+    ],
+    "fontes": [
+      {
+        "rotulo": "Planes y límites de {marca}",
+        "href": "/es/peru"
+      },
+      {
+        "rotulo": "Tarifas de WhatsApp Business Platform",
+        "href": "https://business.whatsapp.com/products/platform-pricing"
+      }
+    ],
+    "cta": {
+      "texto": "Revise los planes en PEN y elija según su equipo.",
+      "href": "/es/peru",
+      "rotulo": "Consultar planes"
+    }
   },
   {
     slug: "crm-whatsapp-espana",

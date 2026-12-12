@@ -16,7 +16,7 @@ export const INTERFACE_SEO = {
     "Imagem ilustrativa do contexto de uso; não representa um cliente ou a equipe do produto.",
   cta: "Veja como isso funciona no seu atendimento.",
   trial:
-    "7 dias sem cobrança inicial. É necessário cartão. Consulte os planos e as condições de renovação.",
+    "Teste por 7 dias com cartão. A cobrança começa automaticamente ao fim do teste. Cancele antes pelo painel para evitar a cobrança.",
   contact: "Fale com a gente",
   privacy: "Privacidade",
   terms: "Termos de uso",

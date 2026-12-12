@@ -16,7 +16,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { documento } = await params;
   const doc = documentoPorSlug(documento);
-  return { title: doc ? doc.titulo.pt : "Documentos" };
+  return { alternates: doc ? { canonical: `/legal/${documento}` } : undefined, title: doc ? doc.titulo.pt : "Documentos" };
 }
 
 export default async function DocumentoLegalPage({

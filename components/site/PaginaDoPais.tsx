@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ARTIGOS } from "@/lib/marketing/artigos";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Check, Play, ShieldCheck, X } from "lucide-react";
@@ -111,6 +112,7 @@ export async function PaginaDoPais({ slug }: { readonly slug: string }) {
   const [marca, visitante] = await Promise.all([marcaDaSaida(null), visitanteAtual()]);
   const base = env.NEXT_PUBLIC_APP_URL;
   const caminho = caminhoDaPagina(pagina);
+  const guia = ARTIGOS.find((a) => a.idioma === "es" && a.pais === pagina.pais);
   // O site tem pt, es e en. A página alemã usa cabeçalho e rodapé em inglês —
   // o mais próximo do que o visitante alemão lê sem esforço.
   const de = pagina.idioma === "de";
@@ -221,6 +223,7 @@ export async function PaginaDoPais({ slug }: { readonly slug: string }) {
                 </Link>
               </div>
               <p className={styles.trial}>{ui.prueba}</p>
+              {guia && <p><Link className="underline" data-medir="pais-guia" href={guia.caminho}>{guia.h1}</Link></p>}
             </div>
             {molde.conversa ? (
               <figure className={pais.conversa} aria-label="Conversación de ejemplo">

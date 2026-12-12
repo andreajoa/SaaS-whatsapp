@@ -79,7 +79,7 @@ export async function PaginaDeArtigo({ caminho }: { readonly caminho: string }) 
         description: a.description,
         inLanguage: a.hreflang,
         url,
-        dateModified: "2026-12-06",
+        dateModified: a.modificadoEm ?? "2026-12-06",
         author: { "@id": `${inicio}#organization`, "@type": "Organization", name: marca.nome },
         publisher: { "@id": `${inicio}#organization`, "@type": "Organization", name: marca.nome },
         ...(cobrando ? { about: { "@id": `${inicio}#software` } } : {}),

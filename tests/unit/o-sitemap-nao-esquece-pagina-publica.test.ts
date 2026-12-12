@@ -43,6 +43,7 @@ const SITEMAP = fs.readFileSync(path.join(RAIZ, "app/sitemap.ts"), "utf8");
  * de "esquecemos".
  */
 const FORA_DO_SITEMAP: Readonly<Record<string, string>> = {
+  mx: "redireciona permanentemente para /es/mexico",
   us: "campanha americana redirecionada à home",
   de: "campanha alemã redirecionada à home",
   fr: "antiga página comercial redirecionada à home",

@@ -41,7 +41,7 @@ export const LINKS_SEO = [
 
 const HOME = {
   "pt-BR": {
-    title: "Atendimento WhatsApp com IA e CRM",
+    title: "Sistema de atendimento WhatsApp com IA e CRM para empresas",
     description:
       "Organize o atendimento no WhatsApp com múltiplos atendentes, agentes de IA e CRM. Conheça a demonstração, compare os planos e comece com 7 dias sem cobrança.",
   },
@@ -51,7 +51,7 @@ const HOME = {
       "Organize WhatsApp conversations with a shared inbox, AI agents and a sales pipeline. Explore the demo, compare plans and start with 7 days at no charge.",
   },
   es: {
-    title: "Atención por WhatsApp con IA y CRM",
+    title: "WhatsApp multiagente con IA y CRM para empresas",
     description:
       "Organiza las conversaciones de WhatsApp con varios agentes, inteligencia artificial y CRM. Conoce la demostración y los planes: 7 días sin cobro inicial.",
   },

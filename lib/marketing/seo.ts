@@ -10,25 +10,17 @@ export function idiomaDaUrlPublica(caminho: string): IdiomaDoSite {
 
 export const IDIOMAS_PUBLICOS = {
   "pt-BR": "/",
-  en: "/en",
-  "en-US": "/en-us",
-  "en-GB": "/en-gb",
   es: "/es",
   "es-MX": "/mx",
   "es-CO": "/es/colombia",
   "es-AR": "/es/argentina",
   "es-CL": "/es/chile",
   "es-PE": "/es/peru",
-  "es-ES": "/es/espana",
-  "fr-FR": "/fr",
-  "de-DE": "/de",
   "x-default": "/",
 };
 export const SELETOR_DE_IDIOMA = [
   { href: "/", lang: "pt-BR", label: "Português" },
-  { href: "/en", lang: "en", label: "English" },
   { href: "/es", lang: "es", label: "Español" },
-  { href: "/fr", lang: "fr", label: "Français" },
 ];
 export const LINKS_SEO = [
   { href: "/atendimento-whatsapp", label: "Atendimento WhatsApp" },
@@ -119,7 +111,7 @@ export function metadadosDaHome(nome: string, base: string, idioma: IdiomaDoSite
     nome,
     titulo: texto.title,
     descricao: texto.description,
-    caminho: IDIOMAS_PUBLICOS[idioma],
+    caminho: IDIOMAS_PUBLICOS[idioma === "en" ? "pt-BR" : idioma],
     base,
     idioma,
   });

@@ -112,6 +112,7 @@ jobs:
                 await p.screenshot({caret:'initial',path:'capturas/planos'+width+'.png'});
                 const sim=p.locator('#simular');
                 await sim.scrollIntoViewIfNeeded();
+                await expect(sim).toHaveAttribute('data-simulador-visivel','',{timeout:15000});
                 await expect(sim.locator('input')).toHaveCount(3);
                 await sim.locator('input').last().fill('0');
                 await expect(sim).toContainText('margem maior');

@@ -11,14 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 9c6a491adefd11dc927bd23e854af3d089a09395
+          ref: 612cfd067416d97c4fa24cce7d82586b6c6d7f13
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec vitest run tests/unit/o-sitemap-nao-esquece-pagina-publica.test.ts tests/unit/vitrine-fala-ingles.test.ts tests/unit/i18n-espanhol-cobre-a-tela.test.ts
+      - run: pnpm exec vitest run tests/unit/camada-rag-comercial.test.ts tests/unit/o-sitemap-nao-esquece-pagina-publica.test.ts tests/unit/vitrine-fala-ingles.test.ts tests/unit/i18n-espanhol-cobre-a-tela.test.ts
       - name: Conferir cenas
         env:
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
@@ -39,6 +39,31 @@ jobs:
               const ctx=await b.newContext({locale:"en-US",reducedMotion:'reduce',extraHTTPHeaders:{"cf-ipcountry":"US"}});
               const base='http://127.0.0.1:3491';
               const tab=await ctx.newPage();
+              for (const path of ['/llms.txt','/llms-full.txt','/robots.txt','/sitemap.xml','/mx', ...['mexico','colombia','argentina','chile','peru'].flatMap(code=>['/es/'+code,'/llms-md/es/'+code])]){
+                const r=await ctx.request.get(base+path,{maxRedirects:0,timeout:60000});
+                console.log('QA',path,r.status());
+                if(path==='/mx'){
+                  expect(r.status()).toBe(308);
+                  expect(r.headers().location).toContain('/es/mexico');
+                  continue;
+                }
+                expect(r.status()).toBe(200);
+                const raw=await r.text();
+                if(path.startsWith('/llms-md/')){
+                  expect(r.headers()['content-type']).toContain('text/markdown');
+                  expect(raw).toContain('Google Calendar');
+                  expect(raw).not.toContain('{marca}');
+                }
+                if(path.startsWith('/es/')){
+                  expect(raw).toContain('atenza.online'+path);
+                  expect(raw).toContain('SoftwareApplication');
+                }
+                if(path==='/robots.txt')expect(raw).toContain('OAI-SearchBot');
+                if(path==='/llms.txt'||path==='/llms-full.txt'){
+                  expect(raw).toContain('/llms-md/es/mexico');
+                  expect(raw).not.toMatch(/United States|Reino Unido|França|en-us|en-gb|espana/);
+                }
+              }
               for(const path of ['/','/es']){
                 await tab.goto(base+path,{waitUntil:'domcontentloaded'});
                 await expect(tab).toHaveURL(base+path);
@@ -97,7 +122,7 @@ jobs:
                 await expect(sim.locator('[data-medir=simular-whatsapp]')).toHaveAttribute('href',/wa.me/);
                 await sim.locator('select').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
                 await expect(sim).toHaveAttribute('data-simulador-visivel','');
-                if(width<=1260)await expect(p.locator('a[aria-label*="Falar com o Atenza no WhatsApp"]')).first().toBeHidden();
+                if(width<=1260)await expect(p.locator('a[aria-label*="Falar com o Atenza no WhatsApp"]').first()).toBeHidden();
                 await p.screenshot({path:'capturas/conta'+width+'.png'});
                 expect(await p.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
                 await p.locator('[data-medir=plano-essencial]').click();

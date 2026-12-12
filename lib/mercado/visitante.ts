@@ -143,7 +143,7 @@ export function ehBotDeBusca(userAgent: string | null | undefined): boolean {
 export async function visitanteAtual(): Promise<Visitante> {
   const h = await headers();
   const pais = primeiro(h, GEO.pais);
-  const mercado = mercadoDoPais(pais);
+  const mercado = mercadoDoPais(["BR", "MX", "CO", "AR", "CL", "PE"].includes(pais ?? "") ? pais : "BR");
   return {
     pais,
     regiao: primeiro(h, GEO.regiao),

@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: f0488ce03efdfe00c25c985970c06b197743b4e1
+          ref: 9c6a491adefd11dc927bd23e854af3d089a09395
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -95,6 +95,9 @@ jobs:
                 await expect(sim).toContainText('2 vendas extras');
                 await expect(sim).toContainText('117');
                 await expect(sim.locator('[data-medir=simular-whatsapp]')).toHaveAttribute('href',/wa.me/);
+                await sim.locator('select').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+                await expect(sim).toHaveAttribute('data-simulador-visivel','');
+                if(width<=1260)await expect(p.locator('a[aria-label*="Falar com o Atenza no WhatsApp"]')).first().toBeHidden();
                 await p.screenshot({path:'capturas/conta'+width+'.png'});
                 expect(await p.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
                 await p.locator('[data-medir=plano-essencial]').click();

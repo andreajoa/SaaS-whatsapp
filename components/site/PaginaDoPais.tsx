@@ -286,6 +286,12 @@ export async function PaginaDoPais({ slug }: { readonly slug: string }) {
             <h2 id="video-titulo">{ui.video}</h2>
             <VideoExplicativo
               arquivo={apresentacao}
+              proximoPasso={
+                <div className={homeStyles.videoNext}>
+                  <Link href="/signup?lang=es" data-medir="video-cadastro" className={styles.primary}>{ui.crear}</Link>
+                  <small>{ui.prueba}</small>
+                </div>
+              }
               className={homeStyles.explainerCard}
               textos={{
                 titulo: ui.video,

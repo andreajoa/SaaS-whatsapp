@@ -201,12 +201,22 @@ export function Medidor({
       if (cliques.length < 40) cliques.push("video-play");
     };
 
+    const concluidos = new WeakSet<EventTarget>();
+    const aoTerminar = (ev: Event) => {
+      const alvo = ev.target;
+      if (!(alvo instanceof HTMLVideoElement) || !alvo.hasAttribute("data-video") || concluidos.has(alvo)) return;
+      concluidos.add(alvo);
+      if (cliques.length < 40) cliques.push("video-fim");
+    };
+
+    document.addEventListener("ended", aoTerminar, true);
     document.addEventListener("click", aoClicar, true);
     document.addEventListener("play", aoTocar, true);
     document.addEventListener("visibilitychange", aoTrocarVisibilidade);
     window.addEventListener("pagehide", entregar);
 
     return () => {
+      document.removeEventListener("ended", aoTerminar, true);
       document.removeEventListener("click", aoClicar, true);
       document.removeEventListener("play", aoTocar, true);
       document.removeEventListener("visibilitychange", aoTrocarVisibilidade);

@@ -86,6 +86,7 @@ import { createClient, SESSION_COOKIE_NAME } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 
 const vitrineES = {
+  provedor: "El uso de IA se paga al proveedor.",
   descricao: "La IA informa precios, recibe pedidos y reserva citas. Tu equipo retoma cada conversación con todo el historial.",
   agenda: "Reservas con Google Calendar",
 };
@@ -286,6 +287,9 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
       "Vários atendentes no mesmo número, a API oficial do WhatsApp e os seus dados protegidos pela LGPD. Atenza: WhatsApp que atende e vende 24h. Teste sete dias sem cobrança.",
     ),
   };
+  if (br) {
+    video.paragrafo1 = video.paragrafo1.replace("Onze e quarenta e sete da noite.", "[Notificação às 23h47]");
+  }
   const transcricaoLocal = transcricaoDoVideo(apresentacao);
   if (transcricaoLocal) {
     video.descricao = t("Um passeio pelo atendimento, pela IA e pelo funil, em menos de 1 minuto.");
@@ -513,7 +517,16 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
                 t("Conheça antes de decidir."),
                 passosHome,
               ),
-              videoNode,
+              br ? videoNode : {
+                ...videoNode,
+                name: video.titulo,
+                description: video.descricao,
+                inLanguage: apresentacao.lang,
+                thumbnailUrl: new URL(apresentacao.poster, env.NEXT_PUBLIC_APP_URL).toString(),
+                contentUrl: new URL(apresentacao.mp4, env.NEXT_PUBLIC_APP_URL).toString(),
+                mainEntityOfPage: new URL(caminhoHome, env.NEXT_PUBLIC_APP_URL).toString(),
+                duration: undefined,
+              },
             ],
           }),
         }}
@@ -714,6 +727,15 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
               textos={video}
               className={styles.explainerCard}
               arquivo={apresentacao}
+              proximoPasso={vendidos.length > 0 && (
+                <div className={styles.videoNext}>
+                  <Link href={cadastro} data-medir="video-cadastro" className={styles.button}>
+                    {br ? `Testar por ${DIAS_DE_TRIAL} dias` : `Probar ${DIAS_DE_TRIAL} días`} →
+                  </Link>
+                  <a href="#simular" data-medir="video-simular">{br ? "Calcular meu custo" : "Calcular mi costo"}</a>
+                  <small>{condicoes} {br ? vitrineBR.provedor : vitrineES.provedor}</small>
+                </div>
+              )}
             >
               <Image src={apresentacao.poster} alt="" fill sizes="(max-width: 767px) 100vw, 52vw" />
               <span className={styles.playCircle}>

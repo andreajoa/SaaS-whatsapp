@@ -3171,3 +3171,11 @@
 .offer {margin-top: 22px; font-size: 15px; line-height:1.45; max-width: 49ch}
 .offer p {color:var(--home-muted); margin:6px 0 12px}
 .offer a {color:var(--home-forest); font-weight:700; text-decoration:underline; text-underline-offset:3px}
+
+.videoNext {display:flex;align-items:center;flex-wrap:wrap;gap:14px 22px;margin:20px 0 8px}
+.videoNext a[href="#simular"] {font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.videoNext small {flex-basis:100%;font-size:14px;line-height:1.45}
+@media (max-width: 520px) {
+  .videoNext {padding-right:48px}
+  .videoNext a {white-space:normal;text-align:center}
+}

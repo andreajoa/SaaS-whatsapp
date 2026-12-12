@@ -1,0 +1,63 @@
+name: Conferir vitrine 62
+on:
+  push:
+    branches: [qa/vitrine-62]
+permissions:
+  contents: read
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Conferir cenas
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: local
+          SUPABASE_SERVICE_ROLE_KEY: local
+          NEXT_PUBLIC_APP_URL: https://atenza.online
+          STRIPE_SECRET_KEY: sk_test_local
+          STRIPE_PRICE_ESSENCIAL: price_local
+        run: |
+          pnpm exec next dev -H 127.0.0.1 -p 3491 &
+          curl --retry 15 --retry-connrefused --retry-delay 2 -sS -o /dev/null http://127.0.0.1:3491/
+          mkdir capturas
+          node <<'JS'
+          const { chromium, expect } = require('@playwright/test');
+          (async()=>{
+            const b=await chromium.launch({channel:'chrome'});
+            try {
+              for (const [width,height,reducedMotion] of [[1440,900,'no-preference'],[390,844,'no-preference'],[320,620,'reduce']]){
+                const p=await b.newPage({viewport:{width,height},reducedMotion,locale:'pt-BR'});
+                await p.goto('http://127.0.0.1:3491/',{waitUntil:'domcontentloaded'});
+                await p.screenshot({path:'capturas/topo'+width+'.png'});
+                const scene=p.locator('section[aria-labelledby="conversa-titulo"]');
+                await expect(scene).toBeAttached();
+                await expect(p.locator('[data-medir="cta-hero"]')).toHaveAttribute('href','/signup');
+                await expect(p.locator('#video-explicativo')).toBeAttached();
+                for (const t of [0,.45,.97]){
+                  await scene.evaluate((s,t)=>scrollTo({top:scrollY+s.getBoundingClientRect().top+t*Math.max(0,s.offsetHeight-innerHeight),behavior:'instant'}),t);
+                  await p.waitForTimeout(400);
+                  await p.screenshot({path:'capturas/cena'+width+'-'+t+'.png'});
+                  const state=await scene.evaluate(s=>[document.documentElement.scrollWidth,s.offsetHeight,getComputedStyle(s.querySelector('div div:nth-child(2) > div:last-child')).opacity]);
+                  console.log(width,t,state);
+                  expect(state[0]).toBeLessThanOrEqual(width);
+                  if(t===.97 || reducedMotion==='reduce') expect(state[2]).toBe('1');
+                }
+                await p.close();
+              }
+            } finally {await b.close()}
+          })()
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas
+          path: capturas
+          retention-days: 3

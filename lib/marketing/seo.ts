@@ -11,7 +11,7 @@ export function idiomaDaUrlPublica(caminho: string): IdiomaDoSite {
 export const IDIOMAS_PUBLICOS = {
   "pt-BR": "/",
   es: "/es",
-  "es-MX": "/mx",
+  "es-MX": "/es/mexico",
   "es-CO": "/es/colombia",
   "es-AR": "/es/argentina",
   "es-CL": "/es/chile",

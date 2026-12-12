@@ -396,6 +396,18 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
 
   const faqHome = [
     {
+      question: br ? "Qual plano permite marcar horários pelo WhatsApp?" : "¿Qué plan permite reservar citas por WhatsApp?",
+      answer: br
+        ? "O Essencial inclui agendamento para um número de WhatsApp e até três pessoas. Conecte o Google Agenda, defina os horários disponíveis e teste uma reserva."
+        : "El plan Esencial incluye reservas para un número de WhatsApp y hasta tres personas. Conecta Google Calendar, define tu disponibilidad y prueba una reserva.",
+    },
+    {
+      question: br ? "Quanto vou pagar além da mensalidade?" : "¿Qué se paga además del plan mensual?",
+      answer: br
+        ? "O consumo de IA é pago ao provedor escolhido. A Meta pode cobrar por algumas mensagens, como campanhas. Use o simulador com seus valores para calcular o total."
+        : "Pagas el uso de IA al proveedor que elijas. Meta puede cobrar algunos mensajes, como los de campañas. Usa el simulador con tus valores para calcular el total.",
+    },
+    {
       question: t("Preciso trocar de número?"),
       answer: br
         ? "Você pode manter o número da empresa. Antes de conectar, confira os requisitos da API oficial do WhatsApp com a nossa equipe."

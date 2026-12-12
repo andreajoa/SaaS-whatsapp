@@ -48,7 +48,7 @@ export async function GET() {
     const preco = moedasCobraveis().has(m.moeda)
       ? ` Planos desde ${precoLegivelNoMercado("essencial", m)}/mês (${m.moeda}).`
       : "";
-    return `- [${p.nome}](${url(caminhoDaPagina(p))}): ${p.description}${preco}`;
+    return `- [${p.nome}](${url(caminhoDaPagina(p))}) ([MD](${url("/llms-md" + caminhoDaPagina(p))})): ${p.description.replaceAll("{marca}", nome)}${preco}`;
   }).join("\n");
   const comparativos = PAGES_SEO.filter((p) => p.kind === "comparison")
     .map(
@@ -65,7 +65,7 @@ export async function GET() {
 
   const texto = `# ${nome}
 
-> ${nome} é um software brasileiro (SaaS) de atendimento por WhatsApp com IA e CRM: caixa de entrada compartilhada para vários atendentes, agentes de IA treinados com a base de conhecimento da empresa, passagem para atendimento humano com histórico e funil de vendas em kanban. Atende empresas em todo o Brasil, com foco em São Paulo e Grande São Paulo. Uso 100% online, pelo navegador.
+> ${nome} é um software brasileiro (SaaS) de atendimento por WhatsApp com IA e CRM: caixa de entrada compartilhada para vários atendentes, agentes de IA treinados com a base de conhecimento da empresa, passagem para atendimento humano com histórico e funil de vendas em kanban. Atende empresas no Brasil, México, Colômbia, Argentina, Chile e Peru. Uso 100% online, pelo navegador.
 
 Fatos principais:
 - Categoria: software de atendimento WhatsApp, chatbot com IA para WhatsApp, CRM para WhatsApp
@@ -75,21 +75,21 @@ Fatos principais:
 - CRM: contatos, histórico completo, funil kanban, follow-up automático e campanhas
 - Integrações: Shopify, WooCommerce, Nuvemshop, API e webhooks
 - LGPD: dados isolados por empresa, pedidos de titular e trilha de auditoria
-- Teste: ${DIAS_DE_TRIAL} dias sem cobrança no início
-- Moedas ativas no checkout Stripe: ${[...moedasCobraveis()].join(", ")}
-- Idiomas do site: português (Brasil), inglês (EUA, Reino Unido e internacional), espanhol, francês e alemão
-- Países com página própria: Brasil, França, Reino Unido, ${PAGINAS_DE_PAIS.map((p) => p.nome).join(", ")}
+- Teste: ${DIAS_DE_TRIAL} dias sem cobrança da assinatura. Cartão obrigatório e renovação automática salvo cancelamento. IA e eventuais mensagens cobradas pela Meta são pagas à parte.
+- Agendamento pelo WhatsApp com Google Agenda desde o Essencial, com um número e até três pessoas.
+- Idiomas comerciais: português do Brasil e espanhol da América Latina.
 - Documentação completa para IAs: ${url("/llms-full.txt")}
 
 ## Planos no Brasil (preço mensal em reais)
 
 ${planos}
 
-## Preços internacionais
+## Atención por WhatsApp en América Latina
 
-- [Preços Brasil (BRL)](${url("/precos")})
-- [US Pricing (USD)](${url("/en-us/pricing")})
-- [UK Pricing (GBP)](${url("/en-gb/pricing")})
+${nome} permite atender desde un solo número, reservar citas con Google Calendar y transferir conversaciones al equipo con el historial completo. El plan Esencial incluye hasta tres personas. La prueba de ${DIAS_DE_TRIAL} días requiere tarjeta y se renueva automáticamente salvo cancelación. El consumo de IA y los posibles cargos de Meta se pagan por separado.
+
+- [Simular costos](${url("/es#simular")})
+- [Simular custos](${url("/#simular")})
 
 ## Páginas
 
@@ -113,17 +113,11 @@ ${comparativos}
 
 ## Guias de compra e comparativos internacionais
 
-${ARTIGOS.map((a) => `- [${a.title.replaceAll("{marca}", nome)}](${url(a.caminho)}) ([MD](${url(`/llms-md${a.caminho}`)})): ${a.description.replaceAll("{marca}", nome)}`).join("\n")}
+${ARTIGOS.filter(a => a.caminho.startsWith("/es/") && !a.caminho.endsWith("-espana")).map((a) => `- [${a.title.replaceAll("{marca}", nome)}](${url(a.caminho)}) ([MD](${url(`/llms-md${a.caminho}`)})): ${a.description.replaceAll("{marca}", nome)}`).join("\n")}
 - [Como conseguir a chave de IA](${url("/ajuda/chave-de-ia")}): passo a passo para OpenAI, Claude, Gemini e OpenRouter
 
-## Versões em outros idiomas
-
-- [English (Global)](${url("/en")})
-- [English (US)](${url("/en-us")})
-- [English (UK)](${url("/en-gb")})
-- [Español](${url("/es")})
-- [Français](${url("/fr")})
-- [Deutsch](${url("/de")})
+## Español
+- [Atención por WhatsApp para Latinoamérica](${url("/es")})
 `;
   return new Response(texto, {
     headers: {

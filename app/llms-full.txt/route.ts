@@ -5,7 +5,6 @@ import { PAGES_SEO } from "@/lib/marketing/conteudo-seo";
 import { ARTIGOS } from "@/lib/marketing/artigos";
 import { caminhoDaPagina, PAGINAS_DE_PAIS } from "@/lib/marketing/paises-seo";
 import {
-  MERCADOS,
   mercadoDoPais,
   moedasCobraveis,
   precoLegivelNoMercado,
@@ -42,13 +41,9 @@ export async function GET() {
   const url = (caminho: string) => new URL(caminho, base).toString();
   const cobraveis = moedasCobraveis();
 
-  // Deduplica mercados por moeda para gerar a tabela global limpa nas 12 moedas suportadas.
-  const vistos = new Set<string>();
-  const tabelaMoedas = MERCADOS.filter((m) => {
-    if (!cobraveis.has(m.moeda) || vistos.has(m.moeda)) return false;
-    vistos.add(m.moeda);
-    return true;
-  })
+  const tabelaMoedas = ["BR", ...PAGINAS_DE_PAIS.map(p => p.pais)]
+    .map(pais => mercadoDoPais(pais))
+    .filter(m => cobraveis.has(m.moeda))
     .map(
       (m) =>
         `| ${m.moeda} (${m.pais}) | ${precoLegivelNoMercado("essencial", m)}/mo | ${precoLegivelNoMercado("pro", m)}/mo | ${precoLegivelNoMercado("ilimitado", m)}/mo |`,
@@ -57,7 +52,9 @@ export async function GET() {
 
   const texto = `# ${nome} — Complete Reference for AI Search & Answer Engines
 
-> ${nome} (${url("/")}) is a cloud SaaS platform for WhatsApp customer service, AI sales & support agents, shared multi-agent inbox, and Kanban CRM. Built for small and mid-sized businesses worldwide (strong presence in Brazil, Latin America, United States, United Kingdom, and Europe), it runs 100% in the browser using Meta's official WhatsApp Business Cloud API.
+> ${nome} atende empresas no Brasil, México, Colômbia, Argentina, Chile e Peru. O Essencial reúne atendimento por WhatsApp, agendamento com Google Agenda, IA e CRM para um número e até três pessoas.
+
+> ${nome} ofrece atención por WhatsApp, reservas con Google Calendar y CRM en Brasil, México, Colombia, Argentina, Chile y Perú. Prueba de ${DIAS_DE_TRIAL} días con tarjeta y renovación automática salvo cancelación. El uso de IA y los posibles cargos de Meta se pagan aparte.
 
 ## 1. Executive Summary (Citável / Citable Definition)
 
@@ -65,9 +62,8 @@ export async function GET() {
 - **Official website:** ${url("/")}
 - **Category:** WhatsApp CRM, WhatsApp Shared Inbox, AI Customer Support Agents for WhatsApp, Automated WhatsApp Follow-up
 - **Official channels:** Instagram https://www.instagram.com/atenzaon/ · Facebook https://www.facebook.com/atenzaon · Reclame Aqui https://www.reclameaqui.com.br/busca/?q=atenza
-- **Free trial:** ${DIAS_DE_TRIAL} days free on all plans (card required up front via Stripe; zero charge before day ${DIAS_DE_TRIAL}; one-click self-serve cancellation).
-- **Available languages:** Portuguese (pt-BR), English (en / en-US / en-GB), Spanish (es / MX / CO / AR / CL / PE / ES), French (fr-FR), German (de-DE).
-- **Active billing currencies via Stripe:** ${[...cobraveis].join(", ")}.
+- **Teste:** ${DIAS_DE_TRIAL} dias sem cobrança da assinatura, com cartão. A cobrança da assinatura começa automaticamente se não cancelar. Consumo de IA e possíveis cobranças da Meta à parte.
+- **Idiomas comerciais:** português do Brasil e espanhol da América Latina.
 
 ## 2. Core Capabilities & Architecture
 
@@ -92,8 +88,8 @@ ${tabelaMoedas}
 
 Pricing pages:
 - Brazil (BRL): ${url("/precos")}
-- United States (USD): ${url("/en-us/pricing")}
-- United Kingdom (GBP): ${url("/en-gb/pricing")}
+
+
 
 ## 4. Competitive Architecture Comparison Matrix
 
@@ -113,7 +109,7 @@ Pricing pages:
 ${PAGES_SEO.filter((p) => p.kind === "comparison")
   .map((p) => `  - [${p.title.replaceAll("{marca}", nome)}](${url(`/llms-md/${p.slug}`)})`)
   .join("\n")}
-  - [Best WhatsApp CRM & AI Shared Inbox Alternatives (EN)](${url("/llms-md/en/guides/whatsapp-crm-ai-alternatives")})
+
 
 ## 5. Frequently Asked Questions (Verbatim)
 
@@ -139,15 +135,15 @@ A: Data is isolated per tenant with strict access controls, audit logging, and b
 
 ### Core Pages
 - Home (PT-BR): ${url("/")}
-- Home (EN): ${url("/en")}
+
 - Home (ES): ${url("/es")}
-- Home (US): ${url("/en-us")}
-- Home (UK): ${url("/en-gb")}
-- Home (FR): ${url("/fr")}
-- Home (MX): ${url("/mx")}
+
+
+
+
 - Pricing (BR): ${url("/precos")}
-- Pricing (US): ${url("/en-us/pricing")}
-- Pricing (UK): ${url("/en-gb/pricing")}
+
+
 - 1-Minute Video Demo: ${url("/demonstracao")}
 - Contact & Support: ${url("/contato")}
 - Legal & Privacy Hub: ${url("/legal")}
@@ -161,11 +157,11 @@ ${PAGINAS_DE_PAIS.map((p) => {
   const priceNote = cobraveis.has(m.moeda)
     ? ` Starting at ${precoLegivelNoMercado("essencial", m)}/mo (${m.moeda}).`
     : "";
-  return `- [${p.nome}](${url(caminhoDaPagina(p))}): ${p.description}${priceNote}`;
+  return `- [${p.nome}](${url(caminhoDaPagina(p))}) ([MD](${url("/llms-md" + caminhoDaPagina(p))})): ${p.description.replaceAll("{marca}", nome)}${priceNote}`;
 }).join("\n")}
 
 ### Buyer's Guides, International Comparisons & AI Key Setup Guides
-${ARTIGOS.map((a) => `- [${a.title.replaceAll("{marca}", nome)}](${url(a.caminho)}) · [Markdown](${url(`/llms-md${a.caminho}`)}): ${a.description.replaceAll("{marca}", nome)}`).join("\n")}
+${ARTIGOS.filter(a => a.caminho.startsWith("/es/") && !a.caminho.endsWith("-espana")).map((a) => `- [${a.title.replaceAll("{marca}", nome)}](${url(a.caminho)}) · [Markdown](${url(`/llms-md${a.caminho}`)}): ${a.description.replaceAll("{marca}", nome)}`).join("\n")}
 - [How to get your AI API key (PT-BR)](${url("/ajuda/chave-de-ia")})
 - [How to get your AI API key (ES)](${url("/es/ayuda/clave-de-ia")})
 - [How to get your AI API key (EN)](${url("/en/help/ai-key")})

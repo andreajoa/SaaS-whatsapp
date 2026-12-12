@@ -6,11 +6,11 @@ export const metadata: Metadata = {
   description:
     "Coordina consultas, cotizaciones y seguimiento comercial con un CRM WhatsApp, agentes IA y atención humana.",
   alternates: {
-    canonical: "/mx",
+    canonical: "/es/mexico",
     languages: {
       "pt-BR": "/",
       es: "/es",
-      "es-MX": "/mx",
+      "es-MX": "/es/mexico",
     },
   },
   openGraph: {
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     title: "CRM para WhatsApp Business en México",
     description:
       "Coordina consultas, cotizaciones y seguimiento comercial con un CRM WhatsApp, agentes IA y atención humana.",
-    url: "/mx",
+    url: "/es/mexico",
     locale: "es-MX",
     siteName: "Atenza",
   },

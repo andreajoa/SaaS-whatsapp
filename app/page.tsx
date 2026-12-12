@@ -84,7 +84,13 @@ import { createClient, SESSION_COOKIE_NAME } from "@/lib/supabase/server";
 // O mesmo interruptor da cobrança preserva o clone self-host sem vitrine de assinatura.
 export const dynamic = "force-dynamic";
 
+const vitrineES = {
+  descricao: "La IA informa precios, recibe pedidos y reserva citas. Tu equipo retoma cada conversación con todo el historial.",
+  agenda: "Reservas con Google Calendar",
+};
+
 const vitrineBR = {
+  agenda: "Agendamento com Google Agenda",
 
   expediente: "Fim do expediente?",
   titulo: "Atenda pelo WhatsApp 24h.",
@@ -514,7 +520,7 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
                 <br />
                 {br ? vitrineBR.titulo : "Atiende por WhatsApp las 24 h."}
               </h1>
-              <p>{br ? vitrineBR.descricao : "La IA informa precios, recibe pedidos y reserva citas. Tu equipo retoma cada conversación con todo el historial."}</p>
+              <p>{br ? vitrineBR.descricao : vitrineES.descricao}</p>
               <div className={styles.heroActions}>
                 <Link href={cadastro} data-medir="cta-hero" className={styles.button}>
                   {br ? `Testar por ${DIAS_DE_TRIAL} dias` : `${t("Começar com")} ${trial}`}
@@ -739,7 +745,7 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
                         <small>{t("/mês")}</small>
                       </p>
                       <ul>
-                        <li><Check size={17} aria-hidden />{br ? "Agendamento com Google Agenda" : "Reservas con Google Calendar"}</li>
+                        <li><Check size={17} aria-hidden />{br ? vitrineBR.agenda : vitrineES.agenda}</li>
                         {plano.destaques.map((d) => (
                           <li key={d}>
                             <Check size={17} aria-hidden />

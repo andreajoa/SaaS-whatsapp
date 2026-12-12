@@ -7,6 +7,41 @@ import { MOEDAS_SEM_CENTAVOS } from "@/lib/mercado/paises";
 import type { PlanoId } from "@/lib/billing/planos";
 import styles from "./SimuladorMensal.module.css";
 
+const mensagens = {
+  pt: {
+    essencial: "Essencial",
+    ia: "IA por mês",
+    meta: "Meta por mês",
+    margem: "Margem por venda",
+    titulo: "Quantas vendas pagariam a conta do mês?",
+    agenda: "O plano Essencial já inclui agendamento. Conecte o Google Agenda, defina os horários e teste uma reserva pelo WhatsApp.",
+    custos: "Você paga a IA ao provedor. A Meta pode cobrar por algumas mensagens. Use seus próprios custos e, na margem, o que sobra de cada venda depois dos gastos variáveis.",
+    ajuda: "Pedir ajuda com a conta pelo WhatsApp ↗",
+    plano: "Plano mensal",
+    exemplo: "Exemplo editável em ",
+    fixo: ". Só o preço do plano é fixo.",
+    mes: "/mês",
+    invalido: "Informe custos a partir de zero e margem maior que zero.",
+    termos: "Cartão obrigatório. A assinatura é cobrada automaticamente ao fim do teste se você não cancelar. IA e mensagens à parte.",
+  },
+  es: {
+    essencial: "Esencial",
+    ia: "IA al mes",
+    meta: "Meta al mes",
+    margem: "Ganancia por venta",
+    titulo: "¿Cuántas ventas cubrirían el costo mensual?",
+    agenda: "Incluye las citas de Google Calendar desde el plan Esencial. Conecta tu calendario y define tus horarios.",
+    custos: "La IA se paga al proveedor. Meta puede cobrar ciertos mensajes. Usa tus propios costos y lo que te queda de cada venta después de los gastos variables.",
+    ajuda: "Calcular mis costos por WhatsApp ↗",
+    plano: "Plan mensual",
+    exemplo: "Ejemplo editable en ",
+    fixo: ". Solo el precio del plan es fijo.",
+    mes: "/mes",
+    invalido: "Ingresa costos desde cero y una ganancia positiva.",
+    termos: "Requiere tarjeta. El plan se cobra automáticamente al terminar la prueba si no cancelas. IA y mensajes aparte.",
+  },
+} as const;
+
 type Props = {
   mercado: Mercado;
   planos: PlanoId[];
@@ -16,6 +51,7 @@ type Props = {
 };
 
 export function SimuladorMensal({ mercado, planos, es = false, whatsapp, dias }: Props) {
+  const texto = es ? mensagens.es : mensagens.pt;
   const [id, selecionar] = useState(planos[0]);
   const fator = MOEDAS_SEM_CENTAVOS.has(mercado.moeda) ? 1 : 100;
   const base = mercado.precos.essencial / fator;
@@ -23,7 +59,7 @@ export function SimuladorMensal({ mercado, planos, es = false, whatsapp, dias }:
   const [meta, mudarMeta] = useState("0");
   const [margem, mudarMargem] = useState(String(mercado.moeda === "BRL" ? 60 : Math.ceil(base / 2)));
   if (!id) return null;
-  const nomes = { essencial: es ? "Esencial" : "Essencial", pro: "Pro", ilimitado: "Ilimitado" };
+  const nomes = { essencial: texto.essencial, pro: "Pro", ilimitado: "Ilimitado" };
   const dinheiro = (n: number) => new Intl.NumberFormat(mercado.locale, {
     style: "currency", currency: mercado.moeda, minimumFractionDigits: 0,
     maximumFractionDigits: fator === 1 ? 0 : 2,
@@ -37,9 +73,9 @@ export function SimuladorMensal({ mercado, planos, es = false, whatsapp, dias }:
   const vendas = Math.ceil(total / ler(margem));
   const valido = Number.isFinite(vendas) && vendas > 0;
   const campos = [
-    [es ? "IA al mes" : "IA por mês", ia, mudarIA],
-    [es ? "Meta al mes" : "Meta por mês", meta, mudarMeta],
-    [es ? "Ganancia por venta" : "Margem por venda", margem, mudarMargem],
+    [texto.ia, ia, mudarIA],
+    [texto.meta, meta, mudarMeta],
+    [texto.margem, margem, mudarMargem],
   ] as const;
   const mensagem = es
     ? `Hola, estoy evaluando el plan ${nomes[id]}. ¿Me ayudan a estimar los gastos de IA y WhatsApp para mi negocio?`
@@ -47,15 +83,15 @@ export function SimuladorMensal({ mercado, planos, es = false, whatsapp, dias }:
   return (
     <section id="simular" className={styles.wrap} aria-labelledby="titulo-conta">
       <div className={styles.copy}>
-        <h2 id="titulo-conta">{es ? "¿Cuántas ventas cubrirían el costo mensual?" : "Quantas vendas pagariam a conta do mês?"}</h2>
-        <p>{es ? "Incluye las citas de Google Calendar desde el plan Esencial. Conecta tu calendario y define tus horarios." : "O plano Essencial já inclui agendamento. Conecte o Google Agenda, defina os horários e teste uma reserva pelo WhatsApp."}</p>
-        <p>{es ? "La IA se paga al proveedor. Meta puede cobrar ciertos mensajes. Usa tus propios costos y lo que te queda de cada venta después de los gastos variables." : "Você paga a IA ao provedor. A Meta pode cobrar por algumas mensagens. Use seus próprios custos e, na margem, o que sobra de cada venda depois dos gastos variáveis."}</p>
+        <h2 id="titulo-conta">{texto.titulo}</h2>
+        <p>{texto.agenda}</p>
+        <p>{texto.custos}</p>
         {whatsapp && <a className={styles.help} data-medir="simular-whatsapp" href={whatsapp.split("?")[0]+"?text="+encodeURIComponent(mensagem)}>
-          {es ? "Calcular mis costos por WhatsApp ↗" : "Pedir ajuda com a conta pelo WhatsApp ↗"}
+          {texto.ajuda}
         </a>}
       </div>
       <div className={styles.sheet}>
-        <label>{es ? "Plan mensual" : "Plano mensal"}
+        <label>{texto.plano}
           <select value={id} onChange={e => selecionar(planos.find(p => p === e.target.value))} data-medir="simular-plano">
             {planos.map(p => <option key={p} value={p}>{nomes[p]} · {dinheiro(mercado.precos[p])}</option>)}
           </select>
@@ -65,17 +101,17 @@ export function SimuladorMensal({ mercado, planos, es = false, whatsapp, dias }:
             <input inputMode="decimal" maxLength={12} value={valor} onChange={e => alterar(e.target.value)} />
           </label>)}
         </div>
-        <small>{es ? "Ejemplo editable en " : "Exemplo editável em "}{mercado.moeda}{es ? ". Solo el precio del plan es fijo." : ". Só o preço do plano é fixo."}</small>
+        <small>{texto.exemplo}{mercado.moeda}{texto.fixo}</small>
         <div aria-live="polite" className={styles.result}>
           {valido ? <>
-            <strong>{dinheiro(total)}{es ? "/mes" : "/mês"}</strong>
+            <strong>{dinheiro(total)}{texto.mes}</strong>
             <span>{vendas.toLocaleString(mercado.locale)} {es ? (vendas === 1 ? "venta adicional" : "ventas adicionales") : (vendas === 1 ? "venda extra" : "vendas extras")}</span>
-          </> : <span>{es ? "Ingresa costos desde cero y una ganancia positiva." : "Informe custos a partir de zero e margem maior que zero."}</span>}
+          </> : <span>{texto.invalido}</span>}
         </div>
         <Link data-medir={`simular-${id}`} className={styles.cta} href={`/signup?plano=${id}${es ? "&lang=es" : ""}`}>
           {es ? `Probar ${nomes[id]} por ${dias} días` : `Testar o ${nomes[id]} por ${dias} dias`} →
         </Link>
-        <small>{es ? "Requiere tarjeta. El plan se cobra automáticamente al terminar la prueba si no cancelas. IA y mensajes aparte." : "Cartão obrigatório. A assinatura é cobrada automaticamente ao fim do teste se você não cancelar. IA e mensagens à parte."}</small>
+        <small>{texto.termos}</small>
       </div>
     </section>
   );

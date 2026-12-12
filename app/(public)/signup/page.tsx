@@ -14,6 +14,21 @@ import { traduzir } from "@/lib/i18n/dicionario";
 import { idiomaPublicoDoAcesso } from "@/lib/mercado/idioma-publico-server";
 import { traduzirAcessoEmIngles } from "@/lib/mercado/idioma-publico-en";
 
+const mensagens = {
+  pt: {
+    interesse: "Plano de interesse",
+    mes: "/mês",
+    planos: "Ver planos",
+    ajuda: "Tirar dúvidas pelo WhatsApp",
+  },
+  es: {
+    interesse: "Plan de interés",
+    mes: "/mes",
+    planos: "Ver planes",
+    ajuda: "Consultar por WhatsApp",
+  },
+} as const;
+
 const avisoTesteBR = `Depois do cadastro, escolha o plano e informe o cartão para iniciar o teste de ${DIAS_DE_TRIAL} dias. A assinatura começa a ser cobrada automaticamente se você não cancelar antes. O consumo de IA é pago à parte.`;
 
 export async function generateMetadata() {
@@ -36,6 +51,7 @@ export default async function SignupPage({
 }) {
   const { invite, plano, lang } = await searchParams;
   const es = !invite && lang === "es";
+  const texto = es ? mensagens.es : mensagens.pt;
   const comercial = !invite && instalacaoCobra();
   const contato = comercial ? contatoOficial(env.NEXT_PUBLIC_APP_URL, es ? "es" : "pt-BR") : null;
   const escolha = comercial && plano && ehPlanoConhecido(plano) && precoDoPlano(plano) !== null
@@ -80,16 +96,16 @@ export default async function SignupPage({
       {comercial && !ingles && (idioma === "pt-BR" || es) && (
         <div className="space-y-2 text-sm text-muted-foreground">
           {escolha && <p className="font-semibold text-foreground" data-testid="plano-de-interesse">
-            {es ? "Plan de interés" : "Plano de interesse"} · {es && escolha.id === "essencial" ? "Esencial" : escolha.nome} · {preco}{es ? "/mes" : "/mês"}
+            {texto.interesse} · {es && escolha.id === "essencial" ? "Esencial" : escolha.nome} · {preco}{texto.mes}
           </p>}
           <p>{es ? `Después del registro, elige tu plan e ingresa la tarjeta para probarlo durante ${DIAS_DE_TRIAL} días. El cobro es automático si no cancelas antes. IA y mensajes aparte.` : avisoTesteBR}{" "}
-            <Link href={es ? "/es#planos" : "/precos"} className="underline">{es ? "Ver planes" : "Ver planos"}</Link>
+            <Link href={es ? "/es#planos" : "/precos"} className="underline">{texto.planos}</Link>
           </p>
         </div>
       )}
       <SignupForm convite={convite} ingles={ingles} espanhol={es} />
       {contato && <p className="text-center text-sm">
-        <a className="underline underline-offset-4" href={contato.whatsapp}>{es ? "Consultar por WhatsApp" : "Tirar dúvidas pelo WhatsApp"}</a>
+        <a className="underline underline-offset-4" href={contato.whatsapp}>{texto.ajuda}</a>
       </p>}
 
       <p className="text-center text-sm text-muted-foreground">

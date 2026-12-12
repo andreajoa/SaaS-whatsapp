@@ -3167,3 +3167,7 @@
     transform: none;
   }
 }
+
+.offer {margin-top: 22px; font-size: 15px; line-height:1.45; max-width: 49ch}
+.offer p {color:var(--home-muted); margin:6px 0 12px}
+.offer a {color:var(--home-forest); font-weight:700; text-decoration:underline; text-underline-offset:3px}

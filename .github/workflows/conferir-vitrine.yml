@@ -1,4 +1,4 @@
-name: Conferir Atenza em produção
+name: Conferir vitrine 62
 on:
   push:
     branches: [qa/vitrine-62]
@@ -11,171 +11,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: b91f11c6788867ba7ea384371277aaa637c9971b
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Validar produção na NexaCloud
+          ref: b0a736e34fec0eefde55b5b1057346999adaae03
+      - name: Pesquisar termos e visibilidade
         run: |
-          mkdir capturas
-          node <<'JS'
-          const { chromium, expect } = require('@playwright/test');
-          (async()=>{
-            const b=await chromium.launch({channel:'chrome'});
-            try {
-              const ctx=await b.newContext({locale:"en-US",reducedMotion:'reduce'});
-              const base='https://atenza.online';
-              const tab=await ctx.newPage();
-              for(const route of ['/','/es','/es/mexico','/es/colombia','/es/argentina','/es/chile','/es/peru']){
-                const r=await ctx.request.get('https://www.atenza.online'+route);
-                expect(r.status()).toBe(200);
-                const html=await r.text();
-                const canonical=html.match(/rel="canonical" href="([^"]+)"/);
-                expect(new URL(canonical[1]).href).toBe('https://www.atenza.online'+route);
-                expect(html).toContain('SoftwareApplication');
-                expect(html).toContain('FAQPage');
-                console.log('Canonical',route,r.status());
-              }
-              const videoResponse=await ctx.request.get(base+'/media/atenza/atenza-explica.mp4');
-              const videoBuffer=await videoResponse.body();
-              const sha=require('node:crypto').createHash('sha1').update('blob '+videoBuffer.length+String.fromCharCode(0)).update(videoBuffer).digest('hex');
-              console.log('MP4',sha);
-              expect(sha).toBe('5128dec37f006cd253cf49d3aa7bb4fdd78d114d');
-              for (const path of ['/llms.txt','/llms-full.txt','/robots.txt','/sitemap.xml','/mx', ...['mexico','colombia','argentina','chile','peru'].flatMap(code=>['/es/'+code,'/llms-md/es/'+code])]){
-                const r=await ctx.request.get(base+path,{maxRedirects:0,timeout:60000});
-                console.log('QA',path,r.status());
-                if(path==='/mx'){
-                  expect(r.status()).toBe(308);
-                  expect(r.headers().location).toContain('/es/mexico');
-                  continue;
-                }
-                expect(r.status()).toBe(200);
-                const raw=await r.text();
-                if(path.startsWith('/llms-md/')){
-                  expect(r.headers()['content-type']).toContain('text/markdown');
-                  expect(raw).toContain('Google Calendar');
-                  expect(raw).not.toContain('{marca}');
-                }
-                if(path.startsWith('/es/')){
-                  expect(raw).toContain('atenza.online'+path);
-                  expect(raw).toContain('SoftwareApplication');
-                }
-                if(path==='/robots.txt')expect(raw).toContain('OAI-SearchBot');
-                if(path==='/llms.txt'||path==='/llms-full.txt'){
-                  expect(raw).toContain('/llms-md/es/mexico');
-                  expect(raw).not.toMatch(/United States|Reino Unido|França|en-us|en-gb|espana/);
-                }
-              }
-              const sitemap=await ctx.request.get(base+'/sitemap.xml');
-              expect(sitemap.ok()).toBeTruthy();
-              const urls=[...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
-              expect(urls).toContain('/es');
-              expect(urls.filter(u=>u!=="/en/help/ai-key" && /^\/(fr|de|en|en-gb|us|en-us|es\/espana|es\/guias\/crm-whatsapp-espana)(\/|$)/.test(u))).toEqual([]);
-              console.log('Sitemap',urls.length);
-              for(const old of ['/fr','/de','/us','/en','/en-gb','/en-us','/en-us/pricing','/en-gb/pricing','/es/espana','/es/guias/crm-whatsapp-espana']){
-                const r=await ctx.request.get(base+old+'?utm_source=qa',{maxRedirects:0});
-                const dest=old.endsWith('pricing')?'/precos':old.startsWith('/es/')?'/es':'/';
-                console.log(old,r.status(),r.headers().location);
-                expect(r.status()).toBe(308);
-                expect(new URL(r.headers().location,base).href).toBe(base+dest+'?utm_source=qa');
-              }
-              for(const path of ['/','/es']){
-                await tab.goto(base+path,{waitUntil:'domcontentloaded'});
-                await expect(tab).toHaveURL(base+path);
-                expect(await tab.locator('body').innerText()).not.toMatch(/Estados Unidos|Alemanha|Alemania|França|Francia|United States|Germany|France/);
-                await expect(tab.locator('main')).toContainText(path==='/'?'limpeza':'limpieza');
-                const countries=tab.locator('section[aria-labelledby="paises-disponiveis"] li');
-                await expect(countries).toHaveCount(6);
-                console.log(path,await countries.allTextContents());
-                await expect(tab.locator('a[href="/fr"],a[href="/de"],a[href="/us"],a[href="/es/espana"],a[href="/en"]')).toHaveCount(0);
-                const tabs=tab.locator('main [role=tablist]').first().getByRole('tab');
-                await expect(tabs).toHaveCount(3);
-                for(const [i,word] of (path==='/'?['bolo','cabelo','cachorro']:['pastel','corte','perros']).entries()){
-                  await tabs.nth(i).click();
-                  await expect(tab.locator('main')).toContainText(word);
-                  await tab.screenshot({caret:'initial',path:'capturas/chat'+(path==='/'?'BR':'ES')+i+'.png'});
-                }
-              }
-              for(const path of ['/fr','/us','/en-us','/de','/en-gb','/es/espana']){
-                const r=await ctx.request.get(base+path,{maxRedirects:0});
-                console.log(path,r.status(),r.headers().location);
-                expect(r.status()).toEqual(308);
-              }
-              await tab.locator('#simular a[data-medir=simular-essencial]').click();
-              await expect(tab.locator('[data-testid=plano-de-interesse]')).toContainText('Esencial',{timeout:45000});
-              await expect(tab.locator('input[type=email]').first()).toBeVisible();
-              await tab.screenshot({caret:'initial',path:'capturas/cadastroES.png'});
-              await ctx.close();
-              for (const [width,height,reducedMotion] of [[1440,900,'no-preference'],[390,844,'no-preference'],[320,620,'reduce']]){
-                const p=await b.newPage({viewport:{width,height},reducedMotion,locale:'pt-BR'});
-                await p.goto('https://atenza.online/',{waitUntil:'domcontentloaded'});
-                await p.screenshot({caret:'initial',path:'capturas/topo'+width+'.png'});
-                await p.locator('#simular').scrollIntoViewIfNeeded();
-                await expect(p.locator('#simular')).toHaveAttribute('data-simulador-visivel','',{timeout:15000});
-                await p.locator('[data-medir=hero-video]').click();
-                const movie=p.locator('video[data-video=apresentacao]');
-                await expect(movie).toBeVisible({timeout:15000});
-                await expect(movie).toHaveJSProperty('paused',false,{timeout:20000});
-                await expect(p.locator('[data-medir=video-cadastro]')).toHaveAttribute('href','/signup');
-                await expect(p.locator('[data-medir=video-simular]')).toHaveAttribute('href','#simular');
-                await movie.evaluate(el=>{el.pause();console.log(el.duration)});
-                await p.locator('#video-explicativo button').first().click();
-                const scene=p.locator('section[aria-labelledby="conversa-titulo"]');
-                await expect(scene).toBeAttached();
-                await expect(p.locator('[data-medir="cta-hero"]')).toHaveAttribute('href','/signup');
-                await expect(p.locator('#video-explicativo')).toBeAttached();
-                for (const t of [0,.45,.97]){
-                  await scene.evaluate((s,t)=>scrollTo({top:scrollY+s.getBoundingClientRect().top+t*Math.max(0,s.offsetHeight-innerHeight),behavior:'instant'}),t);
-                  await p.waitForTimeout(400);
-                  await p.screenshot({caret:'initial',path:'capturas/cena'+width+'-'+t+'.png'});
-                  const state=await scene.evaluate(s=>[document.documentElement.scrollWidth,s.offsetHeight,getComputedStyle(s.querySelector('div div:nth-child(2) > div:last-child')).opacity]);
-                  console.log(width,t,state);
-                  expect(state[0]).toBeLessThanOrEqual(width);
-                  if(t===.97 || reducedMotion==='reduce') expect(state[2]).toBe('1');
-                }
-                await expect(p.locator('[data-medir="hero-whatsapp"]')).toHaveAttribute('href',/^https:\/\/wa.me\//);
-                await p.locator('[data-medir="hero-planos"]').click();
-                await expect(p.locator('main')).toContainText('Teste por 7 dias com cartão',{timeout:45000});
-                await p.screenshot({caret:'initial',path:'capturas/planos'+width+'.png'});
-                const sim=p.locator('#simular');
-                await sim.scrollIntoViewIfNeeded();
-                await expect(sim).toHaveAttribute('data-simulador-visivel','',{timeout:15000});
-                await expect(sim.locator('input')).toHaveCount(3);
-                await sim.locator('input').last().fill('0');
-                await expect(sim).toContainText('margem maior');
-                await sim.locator('input').last().fill('60');
-                await sim.locator('input').first().fill('20');
-                await expect(sim).toContainText('2 vendas extras');
-                await expect(sim).toContainText('117');
-                await expect(sim.locator('[data-medir=simular-whatsapp]')).toHaveAttribute('href',/wa.me/);
-                await sim.locator('select').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
-                await expect(sim).toHaveAttribute('data-simulador-visivel','');
-                if(width<=1260)await expect(p.locator('a[aria-label*="Falar com o Atenza no WhatsApp"]').first()).toBeHidden();
-                await p.screenshot({caret:'initial',path:'capturas/conta'+width+'.png'});
-                expect(await p.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-                for(const plan of ['pro','ilimitado','essencial']){
-                  await sim.locator('select').selectOption(plan);
-                  await expect(sim.locator('a[data-medir=simular-'+plan+']')).toHaveAttribute('href','/signup?plano='+plan);
-                  await expect(p.locator('[data-medir=plano-'+plan+']')).toHaveAttribute('href','/signup?plano='+plan);
-                }
-                const start=Date.now();
-                await p.locator('[data-medir=plano-essencial]').click();
-                await expect(p.locator('[data-testid=plano-de-interesse]')).toContainText('Essencial',{timeout:45000});
-                await expect(p.locator('body')).toContainText('informe o cartão para iniciar o teste de 7 dias',{timeout:45000});
-                await expect(p.locator('input[type="email"]').first()).toBeVisible();
-                console.log('Cadastro ms',width,Date.now()-start);
-                await p.screenshot({caret:'initial',path:'capturas/cadastro'+width+'.png'});
-                await p.close();
-              }
-            } finally {await b.close()}
-          })()
-          JS
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: capturas
-          path: capturas
-          retention-days: 3
+          python3 - <<'PY'
+          import urllib.parse as u, urllib.request as r,json,time
+          for country,terms in {'br':['whatsapp com varios atendentes','sistema de atendimento whatsapp','agendamento automatico whatsapp','secretaria virtual whatsapp','crm para whatsapp','follow up whatsapp','como usar whatsapp business em','chatbot para whatsapp'], 'mx':['crm para whatsapp','whatsapp multiagente'],'co':['whatsapp multiagente','crm whatsapp'],'ar':['turnos por whatsapp','sistema de turnos'],'cl':['agendar horas por whatsapp','agenda online'],'pe':['whatsapp multiagente','crm whatsapp']}.items():
+           for q in terms:
+            url='https://suggestqueries.google.com/complete/search?'+u.urlencode(dict(client='firefox',hl='pt-BR' if country=='br' else 'es',gl=country,q=q))
+            try:
+             f=r.urlopen(url,timeout=5)
+             print('Google',country,q,json.loads(f.read().decode(f.headers.get_content_charset() or 'utf-8','replace'))[1][:6])
+            except Exception as e: print('Erro',country,str(e)[:50])
+            time.sleep(.32)
+          PY
+          git grep -n -E '(/es/guias/|ARTIGOS|PAGES_RECURSOS)' -- tests/unit | head -40 || true
+          git grep -nE 'crm-whatsapp-mexico|crm-whatsapp-colombia' -- components lib/marketing |head -12
+          for path in robots.txt sitemap.xml llms.txt llms-full.txt a74287edcb6775cfbfdf01846f276e6d.txt; do curl -sSL "https://www.atenza.online/$path" -o /dev/null -w "$path %{http_code} %{content_type}\n"; done

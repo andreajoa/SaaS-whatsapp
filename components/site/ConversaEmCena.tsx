@@ -16,26 +16,41 @@ const cenaBR = {
   servico: "Ricardo · Limpeza",
 };
 
-export function ConversaEmCena() {
+const cenaES = {
+  ...cenaBR,
+  segmento: "DEMOSTRACIÓN · CLÍNICA",
+  titulo: "La clínica cerró. La agenda sigue abierta.",
+  descricao: "La IA consulta Google Calendar y ofrece un horario por WhatsApp. Recepción encuentra la conversación junto a la cita.",
+  explorar: "Explorar el panel",
+  pergunta: "¿Tienen espacio para una limpieza dental esta semana?",
+  resposta: "Tengo el jueves a las 15:00 o el viernes a las 10:00. ¿Cuál prefieres?",
+  escolha: "El jueves a las 15:00, por favor.",
+  status: "CITA CONFIRMADA",
+  data: "Jueves · 15:00",
+  servico: "Ricardo · Limpieza dental",
+};
+
+export function ConversaEmCena({ espanhol = false }: { espanhol?: boolean }) {
+  const cena = espanhol ? cenaES : cenaBR;
   return (
     <section className={s.story} aria-labelledby="conversa-titulo">
       <div className={s.frame}>
         <div className={s.copy}>
-          <small>{cenaBR.segmento}</small>
-          <h2 id="conversa-titulo">{cenaBR.titulo}</h2>
-          <p>{cenaBR.descricao}</p>
-          <a href="#como-funciona" data-medir="cena-explorar">{cenaBR.explorar} <ArrowDown size={17} aria-hidden /></a>
+          <small>{cena.segmento}</small>
+          <h2 id="conversa-titulo">{cena.titulo}</h2>
+          <p>{cena.descricao}</p>
+          <a href="#como-funciona" data-medir="cena-explorar">{cena.explorar} <ArrowDown size={17} aria-hidden /></a>
         </div>
         <div className={s.scene}>
           <div className={s.chat}>
-            <strong><MessagesSquare aria-hidden size={20}/>{cenaBR.cliente} <small>{cenaBR.hora}</small></strong>
-            <p>{cenaBR.pergunta}</p>
-            <p className={s.reply}>{cenaBR.resposta} <CheckCheck size={16} aria-hidden /></p>
-            <p className={s.choice}>{cenaBR.escolha}</p>
+            <strong><MessagesSquare aria-hidden size={20}/>{cena.cliente} <small>{cena.hora}</small></strong>
+            <p>{cena.pergunta}</p>
+            <p className={s.reply}>{cena.resposta} <CheckCheck size={16} aria-hidden /></p>
+            <p className={s.choice}>{cena.escolha}</p>
           </div>
           <div className={s.booking}>
             <CalendarCheck aria-hidden size={32}/>
-            <div><small>{cenaBR.status}</small><strong>{cenaBR.data}</strong>{cenaBR.servico}</div>
+            <div><small>{cena.status}</small><strong>{cena.data}</strong>{cena.servico}</div>
           </div>
         </div>
       </div>

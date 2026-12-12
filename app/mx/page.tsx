@@ -9,12 +9,8 @@ export const metadata: Metadata = {
     canonical: "/mx",
     languages: {
       "pt-BR": "/",
-      "fr-FR": "/fr",
-      "de-DE": "/de",
-      "es-ES": "/es",
+      es: "/es",
       "es-MX": "/mx",
-      "en-US": "/en-us",
-      "en-GB": "/en-gb",
     },
   },
   openGraph: {

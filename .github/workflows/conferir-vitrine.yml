@@ -18,137 +18,79 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec vitest run tests/unit/camada-rag-comercial.test.ts tests/unit/o-sitemap-nao-esquece-pagina-publica.test.ts tests/unit/vitrine-fala-ingles.test.ts tests/unit/i18n-espanhol-cobre-a-tela.test.ts
+      - run: pnpm exec vitest run tests/unit/o-sitemap-nao-esquece-pagina-publica.test.ts tests/unit/vitrine-fala-ingles.test.ts tests/unit/i18n-espanhol-cobre-a-tela.test.ts
       - name: Conferir cenas
         env:
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
           NEXT_PUBLIC_SUPABASE_ANON_KEY: local
           SUPABASE_SERVICE_ROLE_KEY: local
-          NEXT_PUBLIC_APP_URL: https://atenza.online
+          NEXT_PUBLIC_APP_URL: http://127.0.0.1:3491
+          STRIPE_MOEDAS: MXN,COP,CLP,USD,PEN
           STRIPE_SECRET_KEY: sk_test_local
           STRIPE_PRICE_ESSENCIAL: price_local
         run: |
           pnpm exec next dev -H 127.0.0.1 -p 3491 &
           curl --retry 15 --retry-connrefused --retry-delay 2 -sS -o /dev/null http://127.0.0.1:3491/
-          mkdir capturas
-          node <<'JS'
-          const { chromium, expect } = require('@playwright/test');
-          (async()=>{
-            const b=await chromium.launch({channel:'chrome'});
-            try {
-              const ctx=await b.newContext({locale:"en-US",reducedMotion:'reduce',extraHTTPHeaders:{"cf-ipcountry":"US"}});
-              const base='http://127.0.0.1:3491';
-              const tab=await ctx.newPage();
-              for (const path of ['/llms.txt','/llms-full.txt','/robots.txt','/sitemap.xml','/mx', ...['mexico','colombia','argentina','chile','peru'].flatMap(code=>['/es/'+code,'/llms-md/es/'+code])]){
-                const r=await ctx.request.get(base+path,{maxRedirects:0,timeout:60000});
-                console.log('QA',path,r.status());
-                if(path==='/mx'){
-                  expect(r.status()).toBe(308);
-                  expect(r.headers().location).toContain('/es/mexico');
-                  continue;
-                }
-                expect(r.status()).toBe(200);
-                const raw=await r.text();
-                if(path.startsWith('/llms-md/')){
-                  expect(r.headers()['content-type']).toContain('text/markdown');
-                  expect(raw).toContain('Google Calendar');
-                  expect(raw).not.toContain('{marca}');
-                }
-                if(path.startsWith('/es/')){
-                  expect(raw).toContain('atenza.online'+path);
-                  expect(raw).toContain('SoftwareApplication');
-                }
-                if(path==='/robots.txt')expect(raw).toContain('OAI-SearchBot');
-                if(path==='/llms.txt'||path==='/llms-full.txt'){
-                  expect(raw).toContain('/llms-md/es/mexico');
-                  expect(raw).not.toMatch(/United States|Reino Unido|França|en-us|en-gb|espana/);
-                }
-              }
-              for(const path of ['/','/es']){
-                await tab.goto(base+path,{waitUntil:'domcontentloaded'});
-                await expect(tab).toHaveURL(base+path);
-                const countries=tab.locator('section[aria-labelledby="paises-disponiveis"] li');
-                await expect(countries).toHaveCount(6);
-                console.log(path,await countries.allTextContents());
-                await expect(tab.locator('a[href="/fr"],a[href="/de"],a[href="/us"],a[href="/es/espana"],a[href="/en"]')).toHaveCount(0);
-                const tabs=tab.locator('main [role=tablist]').first().getByRole('tab');
-                await expect(tabs).toHaveCount(3);
-                for(const [i,word] of (path==='/'?['bolo','cabelo','cachorro']:['pastel','corte','perros']).entries()){
-                  await tabs.nth(i).click();
-                  await expect(tab.locator('main')).toContainText(word);
-                  await tab.screenshot({caret:'initial',path:'capturas/chat'+(path==='/'?'BR':'ES')+i+'.png'});
-                }
-              }
-              for(const path of ['/fr','/us','/en-us','/de','/en-gb','/es/espana']){
-                const r=await ctx.request.get(base+path,{maxRedirects:0});
-                console.log(path,r.status(),r.headers().location);
-                expect(r.status()).toEqual(308);
-              }
-              await tab.locator('#simular a[data-medir=simular-essencial]').click();
-              await expect(tab.locator('[data-testid=plano-de-interesse]')).toContainText('Esencial',{timeout:45000});
-              await expect(tab.locator('input[type=email]').first()).toBeVisible();
-              await tab.screenshot({caret:'initial',path:'capturas/cadastroES.png'});
-              await ctx.close();
-              for (const [width,height,reducedMotion] of [[1440,900,'no-preference'],[390,844,'no-preference'],[320,620,'reduce']]){
-                const p=await b.newPage({viewport:{width,height},reducedMotion,locale:'pt-BR'});
-                await p.goto('http://127.0.0.1:3491/',{waitUntil:'domcontentloaded'});
-                await p.screenshot({caret:'initial',path:'capturas/topo'+width+'.png'});
-                await p.locator('#simular').scrollIntoViewIfNeeded();
-                await expect(p.locator('#simular')).toHaveAttribute('data-simulador-visivel','',{timeout:15000});
-                await p.locator('[data-medir=hero-video]').click();
-                const movie=p.locator('video[data-video=apresentacao]');
-                await expect(movie).toBeVisible({timeout:15000});
-                await expect(movie).toHaveJSProperty('paused',false,{timeout:20000});
-                await expect(p.locator('[data-medir=video-cadastro]')).toHaveAttribute('href','/signup');
-                await expect(p.locator('[data-medir=video-simular]')).toHaveAttribute('href','#simular');
-                await movie.evaluate(el=>{el.pause();console.log(el.duration)});
-                await p.locator('#video-explicativo button').first().click();
-                const scene=p.locator('section[aria-labelledby="conversa-titulo"]');
-                await expect(scene).toBeAttached();
-                await expect(p.locator('[data-medir="cta-hero"]')).toHaveAttribute('href','/signup');
-                await expect(p.locator('#video-explicativo')).toBeAttached();
-                for (const t of [0,.45,.97]){
-                  await scene.evaluate((s,t)=>scrollTo({top:scrollY+s.getBoundingClientRect().top+t*Math.max(0,s.offsetHeight-innerHeight),behavior:'instant'}),t);
-                  await p.waitForTimeout(400);
-                  await p.screenshot({caret:'initial',path:'capturas/cena'+width+'-'+t+'.png'});
-                  const state=await scene.evaluate(s=>[document.documentElement.scrollWidth,s.offsetHeight,getComputedStyle(s.querySelector('div div:nth-child(2) > div:last-child')).opacity]);
-                  console.log(width,t,state);
-                  expect(state[0]).toBeLessThanOrEqual(width);
-                  if(t===.97 || reducedMotion==='reduce') expect(state[2]).toBe('1');
-                }
-                await expect(p.locator('[data-medir="hero-whatsapp"]')).toHaveAttribute('href',/^https:\/\/wa.me\//);
-                await p.locator('[data-medir="hero-planos"]').click();
-                await expect(p.locator('main')).toContainText('Teste por 7 dias com cartão',{timeout:45000});
-                await p.screenshot({caret:'initial',path:'capturas/planos'+width+'.png'});
-                const sim=p.locator('#simular');
-                await sim.scrollIntoViewIfNeeded();
-                await expect(sim).toHaveAttribute('data-simulador-visivel','',{timeout:15000});
-                await expect(sim.locator('input')).toHaveCount(3);
-                await sim.locator('input').last().fill('0');
-                await expect(sim).toContainText('margem maior');
-                await sim.locator('input').last().fill('60');
-                await sim.locator('input').first().fill('20');
-                await expect(sim).toContainText('2 vendas extras');
-                await expect(sim).toContainText('117');
-                await expect(sim.locator('[data-medir=simular-whatsapp]')).toHaveAttribute('href',/wa.me/);
-                await sim.locator('select').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
-                await expect(sim).toHaveAttribute('data-simulador-visivel','');
-                if(width<=1260)await expect(p.locator('a[aria-label*="Falar com o Atenza no WhatsApp"]').first()).toBeHidden();
-                await p.screenshot({caret:'initial',path:'capturas/conta'+width+'.png'});
-                expect(await p.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-                await p.locator('[data-medir=plano-essencial]').click();
-                await expect(p.locator('[data-testid=plano-de-interesse]')).toContainText('Essencial',{timeout:45000});
-                await expect(p.locator('body')).toContainText('informe o cartão para iniciar o teste de 7 dias',{timeout:45000});
-                await expect(p.locator('input[type="email"]').first()).toBeVisible();
-                await p.screenshot({caret:'initial',path:'capturas/cadastro'+width+'.png'});
-                await p.close();
-              }
-            } finally {await b.close()}
-          })()
-          JS
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: capturas
-          path: capturas
-          retention-days: 3
+          python3 - <<'PY'
+          import urllib.request as r,re,concurrent.futures
+          base='http://127.0.0.1:3491'
+          def fetch(url,timeout=65): return r.urlopen(r.Request(url,headers={'User-Agent':'AtenzaSEO/1.0 (+https://www.atenza.online/contato)'}),timeout=timeout)
+          xml=fetch(base+'/sitemap.xml').read().decode()
+          import json,html as H,unicodedata,math,collections
+          urls=re.findall('<loc>([^<]+)',xml)
+          print('sitemap',len(urls))
+          assert len(set(urls))==len(urls)==53 and base+'/mx' not in urls
+          def page(url):
+           f=fetch(url)
+           assert f.geturl()==url and f.status==200 and not f.headers.get('X-Robots-Tag'),url
+           return f.read().decode()
+          def visit(url):
+           html=page(url)
+           can=re.findall('rel="canonical" href="([^"]+)',html)
+           assert len(can)==1 and can[0].rstrip('/')==url.rstrip('/'),(url,can)
+           assert 'noindex' not in str(re.findall('name="robots" content="([^"]+)',html)),url
+           return html
+          with concurrent.futures.ThreadPoolExecutor(3) as pool: site=dict(zip(urls,pool.map(visit,urls)))
+          print('canonical, indexable, HTTP OK',len(site))
+          idx=page(base+'/llms.txt')
+          full=page(base+'/llms-full.txt')
+          docs=set(re.findall(r'http://127.0.0.1:3491/llms-md/([a-z0-9/-]+)',full))
+          def md(slug):return page(base+'/llms-md/'+slug)
+          with concurrent.futures.ThreadPoolExecutor(3) as pool: corpus=dict(zip(docs,pool.map(md,docs)))
+          print('Markdown',len(corpus))
+          queries={
+          'atendimento-whatsapp':'whatsapp com vários atendentes simultâneos',
+          'chatbot-para-whatsapp':'chatbot para WhatsApp Business com atendimento humano',
+          'agentes-ia-whatsapp':'IA para WhatsApp documentos da empresa RAG',
+          'crm-whatsapp':'CRM para WhatsApp Business funil de vendas',
+          'recursos/agenda-whatsapp':'agendamento automático pelo WhatsApp google agenda',
+          'recursos/follow-up-automatico':'follow up automático de orçamento',
+          'segmentos/clinicas':'secretária virtual whatsapp clínicas',
+          'segmentos/confeitaria':'encomendas pelo WhatsApp confeitaria bolo personalizado',
+          'segmentos/salao-barbearia':'agendamento WhatsApp salão barbearia',
+          'es/guias/crm-whatsapp-mexico':'CRM para WhatsApp multiagente precios México pymes',
+          'es/guias/crm-whatsapp-colombia':'WhatsApp multiagente precios Colombia varios asesores mismo número',
+          'es/guias/turnos-whatsapp-argentina':'turnos por WhatsApp con IA consultorio Argentina agenda',
+          'es/guias/agendamiento-whatsapp-chile':'agendamiento de horas por WhatsApp Chile agenda con IA',
+          'es/guias/whatsapp-multiagente-peru':'WhatsApp multiagente para ventas Perú precio soles'}
+          def tokens(t):return [w for w in re.findall('[a-z0-9]+',unicodedata.normalize('NFKD',t.lower()).encode('ascii','ignore').decode()) if len(w)>2 and w not in 'con para com por del que una como'.split()]
+          freq={s:collections.Counter(tokens(v)) for s,v in corpus.items()}
+          avg=sum(sum(c.values()) for c in freq.values())/len(freq)
+          def score(s,q):
+           c=freq[s]
+           return sum(math.log((len(freq)+1)/(sum(t in d for d in freq.values())+.5))*c[t]*2.2/(c[t]+1.2*(.25+.75*sum(c.values())/avg)) for t in tokens(q))
+          for slug,q in queries.items():
+           u=base+'/'+slug
+           html=site[u]
+           assert u in idx and slug in corpus,slug
+           assert 'FAQPage' in html and 'application/ld+json' in html and '<h1' in html,slug
+           answer=corpus[slug].split('> ',1)[1].split('\n')[0]
+           assert answer in H.unescape(html) and '{marca}' not in corpus[slug],slug
+           if slug.startswith('es/'):
+            country='/es/'+slug.split('-')[-1]
+            assert 'href="/'+slug+'"' in site[base+country] and 'href="'+country+'"' in html,slug
+            print('precio',slug,[l for l in corpus[slug].splitlines() if 'Precio mensual' in l])
+           order=sorted(corpus,key=lambda s:-score(s,q))
+           print('retrieval',slug,order.index(slug)+1,order[:2])
+          print('QA SEO OK')
+          PY

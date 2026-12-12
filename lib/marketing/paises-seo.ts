@@ -135,7 +135,7 @@ const IA_PROPIA_USTED = {
     "La IA usa la clave del proveedor que usted elija (OpenAI, Anthropic, Google u OpenRouter). Usted paga el uso directo a ese proveedor, sin comisión nuestra, y ve el consumo en el panel. Así el plan no sube de precio cuando atiende más.",
 };
 
-export const PAGINAS_DE_PAIS: readonly PaginaDePais[] = [
+const catalogoDePaises: readonly PaginaDePais[] = [
   {
     slug: "mexico",
     pais: "MX",
@@ -618,6 +618,10 @@ export const PAGINAS_DE_PAIS: readonly PaginaDePais[] = [
     },
   },
 ];
+
+export const PAGINAS_DE_PAIS = catalogoDePaises.filter((p) =>
+  ["MX", "CO", "AR", "CL", "PE"].includes(p.pais),
+);
 
 /** Só as páginas que moram em `/es/<slug>` (a rota dinâmica não serve a alemã). */
 export function paginaEmEspanhol(slug: string): PaginaDePais | null {

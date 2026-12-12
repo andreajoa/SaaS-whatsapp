@@ -11,13 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: a4838a41a098427b3837330a686ce62ed00504e4
-      - name: Revalidar conectividade da Atenza
+          ref: 814fa4508622e21085f78bcb445de3c459e45956
+      - name: Conferir retorno da Atenza
         run: |
-          set +e
-          for host in atenza.online www.atenza.online; do
-            for p in / /sitemap.xml /recursos/agenda-whatsapp /api/health /robots.txt; do
-              curl -sS --connect-timeout 7 --max-time 40 -A 'AtenzaSEO/1.0 (+https://www.atenza.online/contato)' -o /dev/null -w '%{response_code} %{time_starttransfer} %{url_effective} %{redirect_url}\n' "https://$host$p" &
-            done
+          set -e
+          for path in / /recursos/agenda-whatsapp /sitemap.xml;do
+          curl -A 'AtenzaSEO/1.0 (+https://www.atenza.online/contato)' -sSL --max-time 25 -o check.html -w '%{http_code} %{url_effective}\n' "https://www.atenza.online$path"
+          grep -oE '<title>[^<]*|Como integrar o Google Agenda com o WhatsApp\?|Destino dos novos compromissos' check.html|head -3
           done
-          wait
+          for p in follow-up-automatico api-whatsapp agenda-whatsapp campanhas-whatsapp; do
+            curl -sSL --max-redirs 3 --fail --retry 2 -o /dev/null -w '%{response_code} %{num_redirects} %{url_effective}\n' "https://atenza.online/recursos/$p"
+          done

@@ -240,7 +240,7 @@ export function identidadePublica(nome: string, base: string, logoUrl: string | 
       name: nome,
       url,
       publisher: { "@id": `${url}#organization` },
-      inLanguage: ["pt-BR", "en", "es", "fr", "de"],
+      inLanguage: ["pt-BR", "es"],
     },
   ];
 }

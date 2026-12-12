@@ -19,23 +19,29 @@ jobs:
         run: |
           python3 - <<'PY'
           import zipfile,json,pathlib,re,io,base64
-          for p in pathlib.Path("report").rglob("index.html"):
-            m=re.search(r'base64,([A-Za-z0-9+/=]{400,})',p.read_text())
+          for p in pathlib.Path('report').rglob('index.html'):
+            print('html',p.stat().st_size)
+            m=re.search(r'base64,(UEs[A-Za-z0-9+/=]{400,})',p.read_text())
             if not m: continue
             try: z=zipfile.ZipFile(io.BytesIO(base64.b64decode(m[1])))
             except Exception: continue
+            print('report',len(z.namelist()))
             for f in z.namelist():
               s=z.read(f).decode(errors='ignore')
-              for r in re.finditer('Mutações pendentes',s):
+              for r in re.finditer('pendentes:|Cleanup incompleto',s):
                 print(re.sub('[a-f0-9-]{20,}','id',s[r.start():r.start()+220]))
           for p in pathlib.Path("report").rglob("*.zip"):
             with zipfile.ZipFile(p) as z:
+              for f in z.namelist():
+                if f.endswith('.trace'):
+                  for line in z.read(f).splitlines():
+                    if b'Cleanup incompleto' in line: print('diag',re.sub('[a-f0-9-]{20,}','id',line.decode().split('pendentes:')[-1][:160]))
               if not any('suporte-temporario.spec.ts' in z.read(n).decode(errors='ignore') for n in z.namelist() if n.endswith('.trace')): continue
               for n in z.namelist():
                 if not n.endswith('.network'): continue
                 for l in z.read(n).splitlines():
                   item=json.loads(l).get('snapshot',{})
                   req=item.get('request',{})
-                  if req.get('method') in ['POST','PUT','PATCH','DELETE'] or item.get('_failureText'):
+                  if 'channel-sessions' in req.get('url','') or req.get('method')=='POST' or item.get('_failureText'):
                     print(req.get('method'),re.sub('[a-f0-9-]{20,}','id',req.get('url','').split('?')[0]),item.get('response',{}).get('status'),item.get('_failureText'))
           PY

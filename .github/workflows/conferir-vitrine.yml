@@ -49,6 +49,8 @@ jobs:
                 await expect(p.locator('main')).toContainText('Teste por 7 dias com cartão',{timeout:45000});
                 await p.screenshot({path:'capturas/planos'+width+'.png'});
                 await p.locator('main a[href="/signup"]').first().click();
+                await p.waitForURL('https://atenza.online/signup',{timeout:25000});
+                await expect(p.locator('input[type="password"]').first()).toBeVisible();
                 console.log('cadastro',p.url(),await p.title());
                 await expect(p.locator('input[type="email"]').first()).toBeVisible();
                 await p.screenshot({path:'capturas/cadastro'+width+'.png'});

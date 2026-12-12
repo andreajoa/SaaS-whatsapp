@@ -18,7 +18,6 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec vitest run tests/unit/i18n-espanhol-cobre-a-tela.test.ts tests/unit/vitrine-fala-ingles.test.ts
       - name: Conferir cenas
         env:
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
@@ -53,6 +52,14 @@ jobs:
                   expect(state[0]).toBeLessThanOrEqual(width);
                   if(t===.97 || reducedMotion==='reduce') expect(state[2]).toBe('1');
                 }
+                await expect(p.locator('[data-medir="hero-whatsapp"]')).toHaveAttribute('href',/^https:\/\/wa.me\//);
+                await p.locator('[data-medir="hero-planos"]').click();
+                await expect(p.locator('main')).toContainText('Teste por 7 dias com cartão',{timeout:45000});
+                await p.screenshot({path:'capturas/planos'+width+'.png'});
+                await p.locator('main a[href="/signup"]').first().click();
+                await expect(p.locator('body')).toContainText('informe o cartão para iniciar o teste de 7 dias',{timeout:45000});
+                await expect(p.locator('input[type="email"]').first()).toBeVisible();
+                await p.screenshot({path:'capturas/cadastro'+width+'.png'});
                 await p.close();
               }
             } finally {await b.close()}

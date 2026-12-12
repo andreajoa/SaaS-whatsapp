@@ -10,12 +10,15 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 5200c55c0d633617af7f34deac7cb0bfc7bc5894
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm exec vitest run tests/unit/i18n-espanhol-cobre-a-tela.test.ts tests/unit/vitrine-fala-ingles.test.ts
       - name: Conferir cenas
         env:
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321

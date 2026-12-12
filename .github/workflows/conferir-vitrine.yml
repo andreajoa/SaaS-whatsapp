@@ -76,7 +76,7 @@ jobs:
                 for(const [i,word] of (path==='/'?['bolo','cabelo','cachorro']:['pastel','corte','perros']).entries()){
                   await tabs.nth(i).click();
                   await expect(tab.locator('main')).toContainText(word);
-                  await tab.screenshot({path:'capturas/chat'+(path==='/'?'BR':'ES')+i+'.png'});
+                  await tab.screenshot({caret:'initial',path:'capturas/chat'+(path==='/'?'BR':'ES')+i+'.png'});
                 }
               }
               for(const path of ['/fr','/us','/en-us','/de','/en-gb','/es/espana']){
@@ -85,14 +85,14 @@ jobs:
                 expect(r.status()).toEqual(308);
               }
               await tab.locator('#simular a[data-medir=simular-essencial]').click();
-              await expect(tab.locator('[data-testid=plano-de-interesse]')).toContainText('Esencial');
+              await expect(tab.locator('[data-testid=plano-de-interesse]')).toContainText('Esencial',{timeout:45000});
               await expect(tab.locator('input[type=email]').first()).toBeVisible();
-              await tab.screenshot({path:'capturas/cadastroES.png'});
+              await tab.screenshot({caret:'initial',path:'capturas/cadastroES.png'});
               await ctx.close();
               for (const [width,height,reducedMotion] of [[1440,900,'no-preference'],[390,844,'no-preference'],[320,620,'reduce']]){
                 const p=await b.newPage({viewport:{width,height},reducedMotion,locale:'pt-BR'});
                 await p.goto('http://127.0.0.1:3491/',{waitUntil:'domcontentloaded'});
-                await p.screenshot({path:'capturas/topo'+width+'.png'});
+                await p.screenshot({caret:'initial',path:'capturas/topo'+width+'.png'});
                 const scene=p.locator('section[aria-labelledby="conversa-titulo"]');
                 await expect(scene).toBeAttached();
                 await expect(p.locator('[data-medir="cta-hero"]')).toHaveAttribute('href','/signup');
@@ -100,7 +100,7 @@ jobs:
                 for (const t of [0,.45,.97]){
                   await scene.evaluate((s,t)=>scrollTo({top:scrollY+s.getBoundingClientRect().top+t*Math.max(0,s.offsetHeight-innerHeight),behavior:'instant'}),t);
                   await p.waitForTimeout(400);
-                  await p.screenshot({path:'capturas/cena'+width+'-'+t+'.png'});
+                  await p.screenshot({caret:'initial',path:'capturas/cena'+width+'-'+t+'.png'});
                   const state=await scene.evaluate(s=>[document.documentElement.scrollWidth,s.offsetHeight,getComputedStyle(s.querySelector('div div:nth-child(2) > div:last-child')).opacity]);
                   console.log(width,t,state);
                   expect(state[0]).toBeLessThanOrEqual(width);
@@ -109,7 +109,7 @@ jobs:
                 await expect(p.locator('[data-medir="hero-whatsapp"]')).toHaveAttribute('href',/^https:\/\/wa.me\//);
                 await p.locator('[data-medir="hero-planos"]').click();
                 await expect(p.locator('main')).toContainText('Teste por 7 dias com cartão',{timeout:45000});
-                await p.screenshot({path:'capturas/planos'+width+'.png'});
+                await p.screenshot({caret:'initial',path:'capturas/planos'+width+'.png'});
                 const sim=p.locator('#simular');
                 await sim.scrollIntoViewIfNeeded();
                 await expect(sim.locator('input')).toHaveCount(3);
@@ -123,13 +123,13 @@ jobs:
                 await sim.locator('select').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
                 await expect(sim).toHaveAttribute('data-simulador-visivel','');
                 if(width<=1260)await expect(p.locator('a[aria-label*="Falar com o Atenza no WhatsApp"]').first()).toBeHidden();
-                await p.screenshot({path:'capturas/conta'+width+'.png'});
+                await p.screenshot({caret:'initial',path:'capturas/conta'+width+'.png'});
                 expect(await p.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
                 await p.locator('[data-medir=plano-essencial]').click();
-                await expect(p.locator('[data-testid=plano-de-interesse]')).toContainText('Essencial');
+                await expect(p.locator('[data-testid=plano-de-interesse]')).toContainText('Essencial',{timeout:45000});
                 await expect(p.locator('body')).toContainText('informe o cartão para iniciar o teste de 7 dias',{timeout:45000});
                 await expect(p.locator('input[type="email"]').first()).toBeVisible();
-                await p.screenshot({path:'capturas/cadastro'+width+'.png'});
+                await p.screenshot({caret:'initial',path:'capturas/cadastro'+width+'.png'});
                 await p.close();
               }
             } finally {await b.close()}

@@ -1,4 +1,4 @@
-name: Conferir vitrine 62
+name: Conferir Atenza em produção
 on:
   push:
     branches: [qa/vitrine-62]
@@ -11,34 +11,38 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 486c3c53a509fd7fab575236fdba788a17fd8f5b
+          ref: b91f11c6788867ba7ea384371277aaa637c9971b
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec vitest run tests/unit/camada-rag-comercial.test.ts tests/unit/o-sitemap-nao-esquece-pagina-publica.test.ts tests/unit/vitrine-fala-ingles.test.ts tests/unit/i18n-espanhol-cobre-a-tela.test.ts
-      - name: Conferir cenas
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: local
-          SUPABASE_SERVICE_ROLE_KEY: local
-          NEXT_PUBLIC_APP_URL: https://atenza.online
-          STRIPE_SECRET_KEY: sk_test_local
-          STRIPE_PRICE_ESSENCIAL: price_local
+      - name: Validar produção na NexaCloud
         run: |
-          pnpm exec next dev -H 127.0.0.1 -p 3491 &
-          curl --retry 15 --retry-connrefused --retry-delay 2 -sS -o /dev/null http://127.0.0.1:3491/
           mkdir capturas
           node <<'JS'
           const { chromium, expect } = require('@playwright/test');
           (async()=>{
             const b=await chromium.launch({channel:'chrome'});
             try {
-              const ctx=await b.newContext({locale:"en-US",reducedMotion:'reduce',extraHTTPHeaders:{"cf-ipcountry":"US"}});
-              const base='http://127.0.0.1:3491';
+              const ctx=await b.newContext({locale:"en-US",reducedMotion:'reduce'});
+              const base='https://atenza.online';
               const tab=await ctx.newPage();
+              for(const route of ['/','/es','/es/mexico','/es/colombia','/es/argentina','/es/chile','/es/peru']){
+                const r=await ctx.request.get('https://www.atenza.online'+route);
+                expect(r.status()).toBe(200);
+                const html=await r.text();
+                expect(html).toContain('rel="canonical" href="https://www.atenza.online'+route+'"');
+                expect(html).toContain('SoftwareApplication');
+                expect(html).toContain('FAQPage');
+                console.log('Canonical',route,r.status());
+              }
+              const videoResponse=await ctx.request.get(base+'/media/atenza/atenza-explica.mp4');
+              const videoBuffer=await videoResponse.body();
+              const sha=require('node:crypto').createHash('sha1').update('blob '+videoBuffer.length+String.fromCharCode(0)).update(videoBuffer).digest('hex');
+              console.log('MP4',sha);
+              expect(sha).toBe('5128dec37f006cd253cf49d3aa7bb4fdd78d114d');
               for (const path of ['/llms.txt','/llms-full.txt','/robots.txt','/sitemap.xml','/mx', ...['mexico','colombia','argentina','chile','peru'].flatMap(code=>['/es/'+code,'/llms-md/es/'+code])]){
                 const r=await ctx.request.get(base+path,{maxRedirects:0,timeout:60000});
                 console.log('QA',path,r.status());
@@ -64,9 +68,24 @@ jobs:
                   expect(raw).not.toMatch(/United States|Reino Unido|França|en-us|en-gb|espana/);
                 }
               }
+              const sitemap=await ctx.request.get(base+'/sitemap.xml');
+              expect(sitemap.ok()).toBeTruthy();
+              const urls=[...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
+              expect(urls).toContain('/es');
+              expect(urls.filter(u=>u!=="/en/help/ai-key" && /^\/(fr|de|en|en-gb|us|en-us|es\/espana|es\/guias\/crm-whatsapp-espana)(\/|$)/.test(u))).toEqual([]);
+              console.log('Sitemap',urls.length);
+              for(const old of ['/fr','/de','/us','/en','/en-gb','/en-us','/en-us/pricing','/en-gb/pricing','/es/espana','/es/guias/crm-whatsapp-espana']){
+                const r=await ctx.request.get(base+old+'?utm_source=qa',{maxRedirects:0});
+                const dest=old.endsWith('pricing')?'/precos':old.startsWith('/es/')?'/es':'/';
+                console.log(old,r.status(),r.headers().location);
+                expect(r.status()).toBe(308);
+                expect(new URL(r.headers().location,base).href).toBe(base+dest+'?utm_source=qa');
+              }
               for(const path of ['/','/es']){
                 await tab.goto(base+path,{waitUntil:'domcontentloaded'});
                 await expect(tab).toHaveURL(base+path);
+                expect(await tab.locator('body').innerText()).not.toMatch(/Estados Unidos|Alemanha|Alemania|França|Francia|United States|Germany|France/);
+                await expect(tab.locator('main')).toContainText(path==='/'?'limpeza':'limpieza');
                 const countries=tab.locator('section[aria-labelledby="paises-disponiveis"] li');
                 await expect(countries).toHaveCount(6);
                 console.log(path,await countries.allTextContents());
@@ -91,7 +110,7 @@ jobs:
               await ctx.close();
               for (const [width,height,reducedMotion] of [[1440,900,'no-preference'],[390,844,'no-preference'],[320,620,'reduce']]){
                 const p=await b.newPage({viewport:{width,height},reducedMotion,locale:'pt-BR'});
-                await p.goto('http://127.0.0.1:3491/',{waitUntil:'domcontentloaded'});
+                await p.goto('https://atenza.online/',{waitUntil:'domcontentloaded'});
                 await p.screenshot({caret:'initial',path:'capturas/topo'+width+'.png'});
                 await p.locator('#simular').scrollIntoViewIfNeeded();
                 await expect(p.locator('#simular')).toHaveAttribute('data-simulador-visivel','',{timeout:15000});
@@ -136,10 +155,17 @@ jobs:
                 if(width<=1260)await expect(p.locator('a[aria-label*="Falar com o Atenza no WhatsApp"]').first()).toBeHidden();
                 await p.screenshot({caret:'initial',path:'capturas/conta'+width+'.png'});
                 expect(await p.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+                for(const plan of ['pro','ilimitado','essencial']){
+                  await sim.locator('select').selectOption(plan);
+                  await expect(sim.locator('a[data-medir=simular-'+plan+']')).toHaveAttribute('href','/signup?plano='+plan);
+                  await expect(p.locator('[data-medir=plano-'+plan+']')).toHaveAttribute('href','/signup?plano='+plan);
+                }
+                const start=Date.now();
                 await p.locator('[data-medir=plano-essencial]').click();
                 await expect(p.locator('[data-testid=plano-de-interesse]')).toContainText('Essencial',{timeout:45000});
                 await expect(p.locator('body')).toContainText('informe o cartão para iniciar o teste de 7 dias',{timeout:45000});
                 await expect(p.locator('input[type="email"]').first()).toBeVisible();
+                console.log('Cadastro ms',width,Date.now()-start);
                 await p.screenshot({caret:'initial',path:'capturas/cadastro'+width+'.png'});
                 await p.close();
               }

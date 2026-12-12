@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Mercado } from "@/lib/mercado/paises";
 import { MOEDAS_SEM_CENTAVOS } from "@/lib/mercado/paises";
 import type { PlanoId } from "@/lib/billing/planos";
@@ -51,6 +51,17 @@ type Props = {
 };
 
 export function SimuladorMensal({ mercado, planos, es = false, whatsapp, dias }: Props) {
+  const area = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const alvo = area.current;
+    if (!alvo || typeof IntersectionObserver === "undefined") return;
+    // Há um contato direto na simulação. Evita sobrepor campos em telas estreitas.
+    const observer = new IntersectionObserver(([entry]) => {
+      alvo.toggleAttribute("data-simulador-visivel", Boolean(entry?.isIntersecting));
+    });
+    observer.observe(alvo);
+    return () => observer.disconnect();
+  }, []);
   const texto = es ? mensagens.es : mensagens.pt;
   const [id, selecionar] = useState(planos[0]);
   const fator = MOEDAS_SEM_CENTAVOS.has(mercado.moeda) ? 1 : 100;
@@ -81,7 +92,7 @@ export function SimuladorMensal({ mercado, planos, es = false, whatsapp, dias }:
     ? `Hola, estoy evaluando el plan ${nomes[id]}. ¿Me ayudan a estimar los gastos de IA y WhatsApp para mi negocio?`
     : `Olá! Estou avaliando o plano ${nomes[id]}. Podem me ajudar a estimar os gastos com IA e WhatsApp para o meu negócio?`;
   return (
-    <section id="simular" className={styles.wrap} aria-labelledby="titulo-conta">
+    <section ref={area} id="simular" className={styles.wrap} aria-labelledby="titulo-conta">
       <div className={styles.copy}>
         <h2 id="titulo-conta">{texto.titulo}</h2>
         <p>{texto.agenda}</p>

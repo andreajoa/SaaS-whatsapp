@@ -58,6 +58,7 @@ import {
   PLANOS,
   instalacaoCobra,
   precoDoPlano,
+  mercadoCobradoParaPlanos,
   type PlanoId,
 } from "@/lib/billing/planos";
 import { ID_DA_SECAO_DE_PLANOS } from "@/lib/marketing/caminhos";
@@ -129,10 +130,10 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
 
   const idioma: IdiomaDoSite = escolhido === "en" || escolhido === "es" ? escolhido : "pt-BR";
   const visitante = { ...origem, idioma };
-  const { mercado } = visitante;
   const t = (texto: string) => textoDoSite(texto, visitante.idioma);
   const apresentacao = videoDaApresentacao(idioma, visitante.pais);
-  const vendidos: PlanoId[] = ORDEM_DOS_PLANOS.filter((p) => precoDoPlano(p) !== null);
+  const vendidos: PlanoId[] = ORDEM_DOS_PLANOS.filter((p) => precoDoPlano(p, visitante.mercado.moeda) !== null);
+  const mercado = mercadoCobradoParaPlanos(visitante.mercado, vendidos);
   const br = idioma === "pt-BR";
   const contato = contatoOficial(env.NEXT_PUBLIC_APP_URL, idioma);
   const cadastro = br ? "/signup" : "/signup?lang=es";

@@ -14,6 +14,7 @@ import {
   ORDEM_DOS_PLANOS,
   PLANOS,
   precoDoPlano,
+  mercadoCobradoParaPlanos,
   type PlanoId,
 } from "@/lib/billing/planos";
 import { marcaDaSaida } from "@/lib/branding/saida";
@@ -134,13 +135,14 @@ const FAQ = [
 export default async function PaginaDePrecos() {
   if (!instalacaoCobra()) notFound();
   const [marca, visitante] = await Promise.all([marcaDaSaida(null), visitanteAtual()]);
-  const vendidos: PlanoId[] = ORDEM_DOS_PLANOS.filter((p) => precoDoPlano(p) !== null);
+  const vendidos: PlanoId[] = ORDEM_DOS_PLANOS.filter((p) => precoDoPlano(p, visitante.mercado.moeda) !== null);
+  const mercado = mercadoCobradoParaPlanos(visitante.mercado, vendidos);
   const condicoes =
     "Cartão necessário. Renovação automática após a avaliação. Cancele quando quiser.";
 
   return (
     <div className={styles.pagina}>
-      <Medidor idioma="pt-BR" moeda={visitante.mercado.moeda} dispositivo={visitante.dispositivo} />
+      <Medidor idioma="pt-BR" moeda={mercado.moeda} dispositivo={visitante.dispositivo} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -183,7 +185,7 @@ export default async function PaginaDePrecos() {
                       {destaque && <span>Recomendado</span>}
                     </div>
                     <p className={homeStyles.price}>
-                      {precoLegivelNoMercado(id, visitante.mercado)}
+                      {precoLegivelNoMercado(id, mercado)}
                       <small>/mês</small>
                     </p>
                     <ul>
@@ -211,7 +213,7 @@ export default async function PaginaDePrecos() {
           </div>
         </section>
 
-        <SimuladorMensal mercado={visitante.mercado} planos={vendidos} dias={DIAS_DE_TRIAL} whatsapp={contatoOficial(env.NEXT_PUBLIC_APP_URL)?.whatsapp} />
+        <SimuladorMensal mercado={mercado} planos={vendidos} dias={DIAS_DE_TRIAL} whatsapp={contatoOficial(env.NEXT_PUBLIC_APP_URL)?.whatsapp} />
 
         <section className={styles.bloco} aria-labelledby="comparar">
           <h2 id="comparar">Compare os planos</h2>

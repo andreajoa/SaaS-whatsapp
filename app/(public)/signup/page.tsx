@@ -2,7 +2,7 @@ import { visitanteAtual } from "@/lib/mercado/visitante";
 import { precoLegivelNoMercado } from "@/lib/mercado/paises";
 import { contatoOficial } from "@/lib/marketing/contato";
 import { env } from "@/lib/env";
-import { DIAS_DE_TRIAL, instalacaoCobra, ehPlanoConhecido, PLANOS, precoDoPlano } from "@/lib/billing/planos";
+import { DIAS_DE_TRIAL, instalacaoCobra, ehPlanoConhecido, PLANOS, precoDoPlano, mercadoCobradoParaPlanos, ORDEM_DOS_PLANOS } from "@/lib/billing/planos";
 import Link from "next/link";
 
 import { SignupForm } from "@/components/auth/SignupForm";
@@ -54,9 +54,11 @@ export default async function SignupPage({
   const texto = es ? mensagens.es : mensagens.pt;
   const comercial = !invite && instalacaoCobra();
   const contato = comercial ? contatoOficial(env.NEXT_PUBLIC_APP_URL, es ? "es" : "pt-BR") : null;
-  const escolha = comercial && plano && ehPlanoConhecido(plano) && precoDoPlano(plano) !== null
-    ? PLANOS[plano] : null;
-  const preco = escolha ? precoLegivelNoMercado(escolha.id, (await visitanteAtual()).mercado) : null;
+  const mercado = comercial && plano && ehPlanoConhecido(plano) ? (await visitanteAtual()).mercado : null;
+  const vendidos = mercado ? ORDEM_DOS_PLANOS.filter(p => precoDoPlano(p, mercado.moeda) !== null) : [];
+  const escolha = plano && ehPlanoConhecido(plano) && vendidos.includes(plano) ? PLANOS[plano] : null;
+  const preco = escolha && mercado
+    ? precoLegivelNoMercado(escolha.id, mercadoCobradoParaPlanos(mercado, vendidos)) : null;
   const payload = invite ? verifyInviteToken(invite) : null;
   const convite = invite && payload ? { token: invite, email: payload.email } : undefined;
   const conviteExpirado = Boolean(invite) && !payload;

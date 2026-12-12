@@ -1,4 +1,4 @@
-.wrap {display:grid;grid-template-columns: .95fr 1.05fr;gap:clamp(28px,6vw,82px);align-items:center;max-width:1180px;margin:0 auto;padding:clamp(46px,7vw,98px) 24px;color:#0e241d;text-align:left;scroll-margin-top:70px}
+.wrap {display:grid;grid-template-columns: .95fr 1.05fr;gap:clamp(28px,6vw,82px);align-items:center;max-width:1180px;margin:0 auto;padding:clamp(46px,7vw,98px) 24px;color:#0e241d;text-align:left;scroll-margin-top:104px}
 .copy h2 {font-size:clamp(32px,4vw,54px);line-height:1.04;letter-spacing:-.035em;text-wrap:balance;margin:0 0 20px;font-weight:800}
 .copy p {font-size:17px;line-height:1.54;margin:14px 0;color:#394f46}
 .help {display:inline-block;margin-top:8px;font-weight:700;text-decoration:underline;text-underline-offset:4px;color:#14503b}

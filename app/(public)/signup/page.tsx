@@ -1,3 +1,4 @@
+import { DIAS_DE_TRIAL, instalacaoCobra } from "@/lib/billing/planos";
 import Link from "next/link";
 
 import { SignupForm } from "@/components/auth/SignupForm";
@@ -64,6 +65,13 @@ export default async function SignupPage({
         </p>
       )}
 
+      {!invite && !ingles && instalacaoCobra() && idioma === "pt-BR" && (
+        <p className="text-sm text-muted-foreground">
+          Depois do cadastro, escolha o plano e informe o cartão para iniciar o teste de {DIAS_DE_TRIAL} dias.
+          A assinatura começa a ser cobrada automaticamente se você não cancelar antes.
+          O consumo de IA é pago à parte. <Link href="/precos" className="underline">Ver planos</Link>
+        </p>
+      )}
       <SignupForm convite={convite} ingles={ingles} />
 
       <p className="text-center text-sm text-muted-foreground">

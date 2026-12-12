@@ -51,6 +51,10 @@ export const dynamic = "force-dynamic";
  */
 const ALVOS = [
   "cta-hero",
+  "hero-video",
+  "hero-planos",
+  "hero-whatsapp",
+  "cena-explorar",
   "cta-final",
   "cta-menu",
   "plano-essencial",

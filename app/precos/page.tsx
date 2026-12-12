@@ -84,7 +84,7 @@ const PASSOS = [
   { titulo: "Crie a sua conta", texto: "Pelo site, em poucos minutos, sem falar com ninguém." },
   {
     titulo: "Escolha o plano",
-    texto: `Cadastre o cartão no checkout seguro da Stripe. Nada é cobrado nos primeiros ${DIAS_DE_TRIAL} dias.`,
+    texto: `Cadastre o cartão no checkout seguro da Stripe. A assinatura não é cobrada nos primeiros ${DIAS_DE_TRIAL} dias.`,
   },
   {
     titulo: "Conecte e configure",
@@ -100,7 +100,7 @@ const PASSOS = [
 const FAQ = [
   {
     question: "Preciso de cartão para testar?",
-    answer: `Sim. Você cria a conta e treina a IA sem cartão; para conectar o WhatsApp, cadastra o cartão no checkout da Stripe. Nada é cobrado nos primeiros ${DIAS_DE_TRIAL} dias, e se cancelar antes não paga nada.`,
+    answer: `Sim. Depois de criar a conta, escolha o plano e cadastre o cartão na Stripe para iniciar o teste. Cancele antes do fim dos ${DIAS_DE_TRIAL} dias para evitar a cobrança da assinatura.`,
   },
   {
     question: "O custo da inteligência artificial está incluído?",
@@ -157,8 +157,7 @@ export default async function PaginaDePrecos() {
           <h1>Um plano para cada tamanho de operação.</h1>
           <p className={styles.intro}>
             Vários atendentes no mesmo número, agente de IA com as informações do seu negócio e CRM
-            com histórico em todos os planos. {DIAS_DE_TRIAL} dias sem cobrança e cancelamento em um
-            clique.
+            com histórico em todos os planos. Teste por {DIAS_DE_TRIAL} dias com cartão. Renovação automática se não cancelar. O uso de IA é pago à parte ao provedor escolhido.
           </p>
         </section>
 

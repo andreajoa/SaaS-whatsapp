@@ -47,6 +47,8 @@ import {
   VideoExplicativo,
   type TextosDoVideo,
 } from "@/components/site/VideosDaHome";
+import { ConversaEmCena } from "@/components/site/ConversaEmCena";
+import { contatoOficial } from "@/lib/marketing/contato";
 import styles from "@/components/site/atenza-home.module.css";
 import { marcaEhADoProduto } from "@/lib/branding";
 import { SIMBOLO_ATENZA, simboloDaMarca } from "@/lib/branding/desenho";
@@ -124,6 +126,8 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
   const t = (texto: string) => textoDoSite(texto, visitante.idioma);
   const apresentacao = videoDaApresentacao(idioma, visitante.pais);
   const vendidos: PlanoId[] = ORDEM_DOS_PLANOS.filter((p) => precoDoPlano(p) !== null);
+  const br = idioma === "pt-BR";
+  const contato = br ? contatoOficial(env.NEXT_PUBLIC_APP_URL) : null;
   const menu = montarMenu(t, vendidos.length > 0);
   const textosDaCaptura = {
     rotulo: t("Seu e-mail"),
@@ -220,7 +224,7 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
           { role: "in", text: cenarioLoja.segunda },
           {
             role: "out",
-            text: cenarioLoja.proximoTexto,
+            text: br ? "Temos o 38 em preto e caramelo. Qual você prefere?" : cenarioLoja.proximoTexto,
             link: t("Produtos e serviços"),
           },
         ],
@@ -235,7 +239,7 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
           { role: "in", text: cenarioClinica.segunda },
           {
             role: "out",
-            text: cenarioClinica.proximoTexto,
+            text: br ? "Agendado, Ricardo! Te esperamos quinta às 15h." : cenarioClinica.proximoTexto,
             link: t("Agendamento com Google Agenda e Meet."),
           },
         ],
@@ -246,11 +250,11 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
         status: t("Conversa atribuída à equipe"),
         bolhas: [
           { role: "in", text: t("Vocês aceitam Pix?") },
-          { role: "out", text: t("O histórico acompanha a conversa quando ela passa da IA para a equipe.") },
+          { role: "out", text: br ? "Sim! Aceitamos Pix e cartão." : t("O histórico acompanha a conversa quando ela passa da IA para a equipe.") },
           { role: "in", text: t("Qual o prazo de entrega para Campinas?") },
           {
             role: "out",
-            text: t("Qualifique os contatos e mantenha o próximo passo visível para o time."),
+            text: br ? "Para Campinas, são três dias úteis após o pagamento." : t("Qualifique os contatos e mantenha o próximo passo visível para o time."),
             link: t("CRM e funil de vendas"),
           },
         ],
@@ -393,7 +397,7 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
         resumo: t("Produtos e serviços"),
         titulo: t("A dúvida chega. A conversa continua."),
         texto: t("Reúna perguntas sobre produtos, pedidos e entregas com o contexto da sua loja."),
-        gatilho: t("Vocês aceitam Pix?"),
+        gatilho: br ? "Oi, sou a Mariana. Vocês têm este modelo em estoque?" : t("Vocês aceitam Pix?"),
         passo1: t("Cliente da loja"),
         resposta: t("Oi, Mariana! Temos sim. Posso te ajudar a escolher o tamanho?"),
         passo3: t("Confirmar o tamanho e acompanhar a decisão."),
@@ -412,7 +416,7 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
         resumo: t("Agenda"),
         titulo: t("Mais atenção a quem precisa agendar."),
         texto: t("Organize o primeiro contato e encaminhe dúvidas para a equipe responsável."),
-        gatilho: t("Vocês atendem convênio?"),
+        gatilho: br ? "Boa tarde! Queria marcar uma limpeza esta semana." : t("Vocês atendem convênio?"),
         passo1: t("Paciente da clínica"),
         resposta: t("Boa tarde, Ricardo! Temos quinta às 15h ou sexta às 10h. Qual fica melhor?"),
         passo3: t("Confirmar a consulta e enviar o lembrete na véspera."),
@@ -431,9 +435,9 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
         resumo: t("Do interessado à matrícula."),
         titulo: t("Do interesse à próxima conversa."),
         texto: t("Centralize dúvidas sobre cursos e acompanhe os interessados pelo funil."),
-        gatilho: t("Qual o endereço da clínica?"),
+        gatilho: br ? "Tem turma de inglês à noite?" : t("Qual o endereço da clínica?"),
         passo1: t("Novo contato"),
-        resposta: t("Configure instruções, base de conhecimento e quando pedir ajuda ao time."),
+        resposta: br ? "Sim! Temos aulas às terças e quintas, às 19h. Quer conhecer a turma?" : t("Configure instruções, base de conhecimento e quando pedir ajuda ao time."),
         passo3: t("Organize os contatos e acompanhe as oportunidades."),
         categorias: `${t("Conversas")} · ${t("Agentes de IA")} · ${t("Funil de vendas")}`,
         beneficios: [
@@ -452,7 +456,7 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
         texto: t("Qualifique os contatos e mantenha o próximo passo visível para o time."),
         gatilho: t("Qual o prazo de entrega para Campinas?"),
         passo1: t("Em atendimento"),
-        resposta: t("O histórico acompanha a conversa quando ela passa da IA para a equipe."),
+        resposta: br ? "Para Campinas, são três dias úteis. Quer que eu calcule o frete?" : t("O histórico acompanha a conversa quando ela passa da IA para a equipe."),
         passo3: t("Cada negociação no seu lugar."),
         categorias: `${t("Multiatendimento")} · ${t("CRM e funil de vendas")} · ${t("Follow-up automático")}`,
         beneficios: [
@@ -619,27 +623,32 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
                 <small>{t("Agentes de IA")}</small>
               </div>
               <h1>
-                <span className={styles.heroHighlight}>{t("Seu atendimento cresce.")}</span>
+                <span className={styles.heroHighlight}>{br ? "Fim do expediente?" : t("Seu atendimento cresce.")}</span>
                 <br />
-                {t("Seu cliente não espera.")}
+                {br ? "Atenda pelo WhatsApp 24h." : t("Seu cliente não espera.")}
               </h1>
-              <p>{t("WhatsApp, agentes de IA e funil de vendas na mesma plataforma.")}</p>
+              <p>{br ? "A IA responde sobre preços, produtos e horários com as informações da sua empresa. Sua equipe assume quando precisar, com a conversa inteira à mão." : t("WhatsApp, agentes de IA e funil de vendas na mesma plataforma.")}</p>
               <div className={styles.heroActions}>
                 <Link href="/signup" data-medir="cta-hero" className={styles.button}>
-                  {`${t("Começar com")} ${trial}`}
+                  {br ? `Testar por ${DIAS_DE_TRIAL} dias` : `${t("Começar com")} ${trial}`}
                   <ArrowRight size={17} aria-hidden />
                 </Link>
-                <a href="#video-explicativo" className={styles.buttonOutline}>
+                <a href="#video-explicativo" data-medir="hero-video" className={styles.buttonOutline}>
                   <Play size={16} aria-hidden />
                   {t("Ver em ação")}
                 </a>
-                <a
+                {!br && <a
                   href={vendidos.length ? "/precos" : "#como-funciona"}
                   className={styles.buttonOutline}
                 >
                   {vendidos.length ? t("Conhecer os planos") : t("Como funciona")}
-                </a>
+                </a>}
               </div>
+              {br && <div className={styles.offer}>
+                {vendidos.length > 0 && <a href="/precos" data-medir="hero-planos">A partir de {precoLegivelNoMercado(vendidos[0]!, mercado)}/mês</a>}
+                <p>Cartão obrigatório para iniciar o teste. A assinatura é cobrada automaticamente após {DIAS_DE_TRIAL} dias, salvo cancelamento. Consumo de IA à parte.</p>
+                {contato && <a href={contato.whatsapp} data-medir="hero-whatsapp">Tirar dúvidas pelo WhatsApp ↗</a>}
+              </div>}
               <span className={styles.heroDemoNote}>
                 {t("Prévia ilustrativa com dados fictícios")}
               </span>
@@ -649,6 +658,7 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
           </section>
         </div>
 
+        {br ? <ConversaEmCena /> : <>
         {/* 2. FlowNexa Proof Strip Continuous Ticker */}
         <section className={styles.proofStrip} aria-label={t("No ritmo do seu negócio.")}>
           <div className={styles.proofLead}>
@@ -933,6 +943,7 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
           </div>
         </section>
 
+        </>}
         {/* 6. Editorial Proof Card — "O que é a Atenza?" (SEO / GEO / Human Clarity) */}
         <section className={styles.oQueE} aria-labelledby="o-que-e">
           <div className={styles.oQueECard}>
@@ -964,7 +975,7 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
           <div className={styles.container}>
             <div className={styles.centerHeading}>
               <h2>{t("Explore o produto")}</h2>
-              <p>{t("Experimente mudar a etapa deste contato no exemplo acima.")}</p>
+              <p>{br ? "Experimente mudar a etapa do atendimento do Ricardo no funil." : t("Experimente mudar a etapa deste contato no exemplo acima.")}</p>
             </div>
             <ProdutoDemonstracao textos={produto} cenario={cenarioClinica} marca={marca.nome} />
             <div className={styles.productBenefits}>
@@ -1130,6 +1141,7 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
               <div className={styles.centerHeading}>
                 <h2 id="planos-titulo">{t("Planos e preços")}</h2>
                 <p>{`${trial}. ${condicoes}`}</p>
+                {br && <p>O consumo de IA é pago ao provedor escolhido. <a href="/ajuda/chave-de-ia"><u>Veja como configurar a IA</u></a>.</p>}
               </div>
               <div className={styles.plans}>
                 {vendidos.map((id) => {

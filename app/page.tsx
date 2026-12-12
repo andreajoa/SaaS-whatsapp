@@ -84,6 +84,25 @@ import { createClient, SESSION_COOKIE_NAME } from "@/lib/supabase/server";
 // O mesmo interruptor da cobrança preserva o clone self-host sem vitrine de assinatura.
 export const dynamic = "force-dynamic";
 
+const vitrineBR = {
+  tamanho: "Temos o 38 em preto e caramelo. Qual você prefere?",
+  agendamento: "Agendado, Ricardo! Te esperamos quinta às 15h.",
+  pix: "Sim! Aceitamos Pix e cartão.",
+  prazo: "Para Campinas, são três dias úteis após o pagamento.",
+  loja: "Oi, sou a Mariana. Vocês têm este modelo em estoque?",
+  clinica: "Boa tarde! Queria marcar uma limpeza esta semana.",
+  curso: "Tem turma de inglês à noite?",
+  aulas: "Sim! Temos aulas às terças e quintas, às 19h. Quer conhecer a turma?",
+  frete: "Para Campinas, são três dias úteis. Quer que eu calcule o frete?",
+  expediente: "Fim do expediente?",
+  titulo: "Atenda pelo WhatsApp 24h.",
+  descricao: "A IA responde sobre preços, produtos e horários com as informações da sua empresa. Sua equipe assume quando precisar, com a conversa inteira à mão.",
+  painel: "Experimente mudar a etapa do atendimento do Ricardo no funil.",
+  contato: "Tirar dúvidas pelo WhatsApp ↗",
+  provedor: "O consumo de IA é pago ao provedor escolhido.",
+  condicoes: `Cartão obrigatório para iniciar o teste. A assinatura é cobrada automaticamente após ${DIAS_DE_TRIAL} dias, salvo cancelamento. Consumo de IA à parte.`,
+};
+
 export async function generateMetadata({
   params,
 }: { params?: Promise<{ idioma?: string }> } = {}): Promise<Metadata> {
@@ -224,7 +243,7 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
           { role: "in", text: cenarioLoja.segunda },
           {
             role: "out",
-            text: br ? "Temos o 38 em preto e caramelo. Qual você prefere?" : cenarioLoja.proximoTexto,
+            text: br ? vitrineBR.tamanho : cenarioLoja.proximoTexto,
             link: t("Produtos e serviços"),
           },
         ],
@@ -239,7 +258,7 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
           { role: "in", text: cenarioClinica.segunda },
           {
             role: "out",
-            text: br ? "Agendado, Ricardo! Te esperamos quinta às 15h." : cenarioClinica.proximoTexto,
+            text: br ? vitrineBR.agendamento : cenarioClinica.proximoTexto,
             link: t("Agendamento com Google Agenda e Meet."),
           },
         ],
@@ -250,11 +269,11 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
         status: t("Conversa atribuída à equipe"),
         bolhas: [
           { role: "in", text: t("Vocês aceitam Pix?") },
-          { role: "out", text: br ? "Sim! Aceitamos Pix e cartão." : t("O histórico acompanha a conversa quando ela passa da IA para a equipe.") },
+          { role: "out", text: br ? vitrineBR.pix : t("O histórico acompanha a conversa quando ela passa da IA para a equipe.") },
           { role: "in", text: t("Qual o prazo de entrega para Campinas?") },
           {
             role: "out",
-            text: br ? "Para Campinas, são três dias úteis após o pagamento." : t("Qualifique os contatos e mantenha o próximo passo visível para o time."),
+            text: br ? vitrineBR.prazo : t("Qualifique os contatos e mantenha o próximo passo visível para o time."),
             link: t("CRM e funil de vendas"),
           },
         ],
@@ -397,7 +416,7 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
         resumo: t("Produtos e serviços"),
         titulo: t("A dúvida chega. A conversa continua."),
         texto: t("Reúna perguntas sobre produtos, pedidos e entregas com o contexto da sua loja."),
-        gatilho: br ? "Oi, sou a Mariana. Vocês têm este modelo em estoque?" : t("Vocês aceitam Pix?"),
+        gatilho: br ? vitrineBR.loja : t("Vocês aceitam Pix?"),
         passo1: t("Cliente da loja"),
         resposta: t("Oi, Mariana! Temos sim. Posso te ajudar a escolher o tamanho?"),
         passo3: t("Confirmar o tamanho e acompanhar a decisão."),
@@ -416,7 +435,7 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
         resumo: t("Agenda"),
         titulo: t("Mais atenção a quem precisa agendar."),
         texto: t("Organize o primeiro contato e encaminhe dúvidas para a equipe responsável."),
-        gatilho: br ? "Boa tarde! Queria marcar uma limpeza esta semana." : t("Vocês atendem convênio?"),
+        gatilho: br ? vitrineBR.clinica : t("Vocês atendem convênio?"),
         passo1: t("Paciente da clínica"),
         resposta: t("Boa tarde, Ricardo! Temos quinta às 15h ou sexta às 10h. Qual fica melhor?"),
         passo3: t("Confirmar a consulta e enviar o lembrete na véspera."),
@@ -435,9 +454,9 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
         resumo: t("Do interessado à matrícula."),
         titulo: t("Do interesse à próxima conversa."),
         texto: t("Centralize dúvidas sobre cursos e acompanhe os interessados pelo funil."),
-        gatilho: br ? "Tem turma de inglês à noite?" : t("Qual o endereço da clínica?"),
+        gatilho: br ? vitrineBR.curso : t("Qual o endereço da clínica?"),
         passo1: t("Novo contato"),
-        resposta: br ? "Sim! Temos aulas às terças e quintas, às 19h. Quer conhecer a turma?" : t("Configure instruções, base de conhecimento e quando pedir ajuda ao time."),
+        resposta: br ? vitrineBR.aulas : t("Configure instruções, base de conhecimento e quando pedir ajuda ao time."),
         passo3: t("Organize os contatos e acompanhe as oportunidades."),
         categorias: `${t("Conversas")} · ${t("Agentes de IA")} · ${t("Funil de vendas")}`,
         beneficios: [
@@ -456,7 +475,7 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
         texto: t("Qualifique os contatos e mantenha o próximo passo visível para o time."),
         gatilho: t("Qual o prazo de entrega para Campinas?"),
         passo1: t("Em atendimento"),
-        resposta: br ? "Para Campinas, são três dias úteis. Quer que eu calcule o frete?" : t("O histórico acompanha a conversa quando ela passa da IA para a equipe."),
+        resposta: br ? vitrineBR.frete : t("O histórico acompanha a conversa quando ela passa da IA para a equipe."),
         passo3: t("Cada negociação no seu lugar."),
         categorias: `${t("Multiatendimento")} · ${t("CRM e funil de vendas")} · ${t("Follow-up automático")}`,
         beneficios: [
@@ -623,11 +642,11 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
                 <small>{t("Agentes de IA")}</small>
               </div>
               <h1>
-                <span className={styles.heroHighlight}>{br ? "Fim do expediente?" : t("Seu atendimento cresce.")}</span>
+                <span className={styles.heroHighlight}>{br ? vitrineBR.expediente : t("Seu atendimento cresce.")}</span>
                 <br />
-                {br ? "Atenda pelo WhatsApp 24h." : t("Seu cliente não espera.")}
+                {br ? vitrineBR.titulo : t("Seu cliente não espera.")}
               </h1>
-              <p>{br ? "A IA responde sobre preços, produtos e horários com as informações da sua empresa. Sua equipe assume quando precisar, com a conversa inteira à mão." : t("WhatsApp, agentes de IA e funil de vendas na mesma plataforma.")}</p>
+              <p>{br ? vitrineBR.descricao : t("WhatsApp, agentes de IA e funil de vendas na mesma plataforma.")}</p>
               <div className={styles.heroActions}>
                 <Link href="/signup" data-medir="cta-hero" className={styles.button}>
                   {br ? `Testar por ${DIAS_DE_TRIAL} dias` : `${t("Começar com")} ${trial}`}
@@ -645,9 +664,9 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
                 </a>}
               </div>
               {br && <div className={styles.offer}>
-                {vendidos.length > 0 && <a href="/precos" data-medir="hero-planos">A partir de {precoLegivelNoMercado(vendidos[0]!, mercado)}/mês</a>}
-                <p>Cartão obrigatório para iniciar o teste. A assinatura é cobrada automaticamente após {DIAS_DE_TRIAL} dias, salvo cancelamento. Consumo de IA à parte.</p>
-                {contato && <a href={contato.whatsapp} data-medir="hero-whatsapp">Tirar dúvidas pelo WhatsApp ↗</a>}
+                {vendidos.length > 0 && <a href="/precos" data-medir="hero-planos">A partir de {precoLegivelNoMercado(vendidos[0]!, mercado)}{t("/mês")}</a>}
+                <p>{vitrineBR.condicoes}</p>
+                {contato && <a href={contato.whatsapp} data-medir="hero-whatsapp">{vitrineBR.contato}</a>}
               </div>}
               <span className={styles.heroDemoNote}>
                 {t("Prévia ilustrativa com dados fictícios")}
@@ -975,7 +994,7 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
           <div className={styles.container}>
             <div className={styles.centerHeading}>
               <h2>{t("Explore o produto")}</h2>
-              <p>{br ? "Experimente mudar a etapa do atendimento do Ricardo no funil." : t("Experimente mudar a etapa deste contato no exemplo acima.")}</p>
+              <p>{br ? vitrineBR.painel : t("Experimente mudar a etapa deste contato no exemplo acima.")}</p>
             </div>
             <ProdutoDemonstracao textos={produto} cenario={cenarioClinica} marca={marca.nome} />
             <div className={styles.productBenefits}>
@@ -1141,7 +1160,7 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
               <div className={styles.centerHeading}>
                 <h2 id="planos-titulo">{t("Planos e preços")}</h2>
                 <p>{`${trial}. ${condicoes}`}</p>
-                {br && <p>O consumo de IA é pago ao provedor escolhido. <a href="/ajuda/chave-de-ia"><u>Veja como configurar a IA</u></a>.</p>}
+                {br && <p>{vitrineBR.provedor} <a href="/ajuda/chave-de-ia"><u>Veja como configurar a IA</u></a>.</p>}
               </div>
               <div className={styles.plans}>
                 {vendidos.map((id) => {

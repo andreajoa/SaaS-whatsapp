@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import styles from "./atenza-home.module.css";
 
@@ -35,7 +35,21 @@ export function RecursosInterativosAtenza({
     () => textos.itens[0]?.mensagens.length ?? 0,
   );
   const [textoDigitado, setTextoDigitado] = useState(() => textos.itens[0]?.descricao ?? "");
+  const painel = useRef<HTMLDivElement>(null);
+  const [entrou, setEntrou] = useState(false);
   const baseId = useId();
+  useEffect(() => {
+    const alvo = painel.current;
+    if (!alvo || !("IntersectionObserver" in window)) return;
+    const observador = new IntersectionObserver(([entrada]) => {
+      if (entrada?.isIntersecting) {
+        setEntrou(true);
+        observador.disconnect();
+      }
+    }, { threshold: 0.3 });
+    observador.observe(alvo);
+    return () => observador.disconnect();
+  }, []);
   const item = textos.itens[ativo] ?? textos.itens[0]!;
 
   useEffect(() => {
@@ -51,7 +65,7 @@ export function RecursosInterativosAtenza({
     const reduzido =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduzido) {
+    if (reduzido || !entrou) {
       agendar(() => {
         setMensagensVisiveis(item.mensagens.length);
         setTextoDigitado(item.descricao);
@@ -81,14 +95,14 @@ export function RecursosInterativosAtenza({
     });
 
     agendar(() => {
-      setAtivo((atual) => (atual + 1) % textos.itens.length);
+      setAtivo((atual) => Math.min(atual + 1, textos.itens.length - 1));
     }, 10500);
 
     return () => {
       cancelado = true;
       timers.forEach(clearTimeout);
     };
-  }, [item, textos.itens.length]);
+  }, [item, textos.itens.length, entrou]);
 
   const inicialMarca = marca.charAt(0).toUpperCase();
 
@@ -145,7 +159,7 @@ export function RecursosInterativosAtenza({
             ))}
           </div>
 
-          <div className={styles.featuresPhone} aria-label={textos.ariaCelular}>
+          <div ref={painel} className={styles.featuresPhone} aria-label={textos.ariaCelular}>
             <div className={styles.featuresPhoneHeading}>
               <span className={styles.featuresPhoneAvatar} aria-hidden>
                 {inicialMarca}

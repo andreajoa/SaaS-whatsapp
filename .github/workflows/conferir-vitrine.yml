@@ -12,19 +12,21 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: b0a736e34fec0eefde55b5b1057346999adaae03
-      - name: Pesquisar termos e visibilidade
+      - name: Auditar indexação
         run: |
           python3 - <<'PY'
-          import urllib.parse as u, urllib.request as r,json,time
-          for country,terms in {'br':['whatsapp com varios atendentes','sistema de atendimento whatsapp','agendamento automatico whatsapp','secretaria virtual whatsapp','crm para whatsapp','follow up whatsapp','como usar whatsapp business em','chatbot para whatsapp'], 'mx':['crm para whatsapp','whatsapp multiagente'],'co':['whatsapp multiagente','crm whatsapp'],'ar':['turnos por whatsapp','sistema de turnos'],'cl':['agendar horas por whatsapp','agenda online'],'pe':['whatsapp multiagente','crm whatsapp']}.items():
-           for q in terms:
-            url='https://suggestqueries.google.com/complete/search?'+u.urlencode(dict(client='firefox',hl='pt-BR' if country=='br' else 'es',gl=country,q=q))
-            try:
-             f=r.urlopen(url,timeout=5)
-             print('Google',country,q,json.loads(f.read().decode(f.headers.get_content_charset() or 'utf-8','replace'))[1][:6])
-            except Exception as e: print('Erro',country,str(e)[:50])
-            time.sleep(.32)
+          import urllib.request as r,re,concurrent.futures
+          base='https://www.atenza.online'
+          xml=r.urlopen(base+'/sitemap.xml').read().decode()
+          def visit(url):
+           try:
+            f=r.urlopen(url,timeout=15)
+            html=f.read().decode()
+            can=re.findall('rel="canonical" href="([^"]+)',html)
+            no=re.findall('name="robots" content="([^"]+)',html)
+            if not can or can[0].rstrip('/')!=url.rstrip('/') or 'noindex' in str(no) or f.headers.get('X-Robots-Tag'): print('issue',url,can,no,f.headers.get('X-Robots-Tag'))
+           except Exception as e: print('error',url,e)
+          with concurrent.futures.ThreadPoolExecutor(3) as pool: list(pool.map(visit,re.findall('<loc>([^<]+)',xml)))
           PY
-          git grep -n -E '(/es/guias/|ARTIGOS|PAGES_RECURSOS)' -- tests/unit | head -40 || true
-          git grep -nE 'crm-whatsapp-mexico|crm-whatsapp-colombia' -- components lib/marketing |head -12
-          for path in robots.txt sitemap.xml llms.txt llms-full.txt a74287edcb6775cfbfdf01846f276e6d.txt; do curl -sSL "https://www.atenza.online/$path" -o /dev/null -w "$path %{http_code} %{content_type}\n"; done
+          git grep -nE '(/es/guias/|PAGES_SEO|PAGES_SEGMENTOS|PAGES_RECURSOS)' -- tests/unit|head -38
+          git grep -nE '(google-site-verification|msvalidate|GOOGLE_SITE_VERIFICATION|bing-site-verification)' -- app/layout.tsx public/*.html || true

@@ -11,7 +11,7 @@ import { env } from "@/lib/env";
 import { artigoPorCaminho, type Artigo } from "@/lib/marketing/artigos";
 import { schemaDoSoftware } from "@/lib/marketing/schema-do-produto";
 import { jsonLdSeguro, metadadosPublicos, schemaDaPagina, schemaDoFaq } from "@/lib/marketing/seo";
-import { mercadoDoPais } from "@/lib/mercado/paises";
+import { mercadoDoPais, moedasCobraveis } from "@/lib/mercado/paises";
 
 function comMarca(a: Artigo, marca: string): Artigo {
   return JSON.parse(JSON.stringify(a).replaceAll("{marca}", marca)) as Artigo;
@@ -203,7 +203,7 @@ export async function PaginaDeArtigo({ caminho }: { readonly caminho: string }) 
           <section className={styles.cta}>
             <h2>{a.cta.texto}</h2>
             <div className={styles.actions}>
-              <Link href={a.cta.href} className={styles.primary}>
+              <Link href={a.idioma === "es" && moedasCobraveis().has(mercadoDoPais(a.pais).moeda) && /^\/es\/[a-z]+$/.test(a.cta.href) ? a.cta.href + "#precios" : a.cta.href} className={styles.primary}>
                 {a.cta.rotulo}
                 <ArrowRight size={17} aria-hidden />
               </Link>

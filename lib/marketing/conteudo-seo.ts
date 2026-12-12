@@ -256,10 +256,9 @@ const PAGES_BASE: readonly PaginaSeo[] = [
     title: "CRM para WhatsApp Business com funil de vendas",
     description: "Acompanhe pedidos de orçamento por etapa, responsável e próximo contato. Veja como usar o CRM para WhatsApp Business sem depender de uma planilha.",
     eyebrow: "Conversas e oportunidades",
-    headline: "Como organizar propostas no WhatsApp de uma pequena empresa?",
-    intro:
-      "Responder uma mensagem não basta para acompanhar uma venda. Um CRM para WhatsApp ajuda a relacionar o contato ao estágio da negociação e ao próximo trabalho da equipe. O funil em kanban oferece uma visão das oportunidades, enquanto o histórico de conversas preserva as informações que explicam por que cada caso está naquela etapa.",
-    resumoCitavel: "O CRM vincula a conversa a uma oportunidade. Crie etapas como pedido recebido, orçamento enviado e decisão. A cada mudança, registre quem vai agir e em que dia.",
+    headline: "Como montar um funil de vendas no WhatsApp Business?",
+    intro: "Um cliente pede o preço de 30 camisetas pelo WhatsApp, recebe a proposta e diz que vai decidir na sexta. Quando chega sexta, quem lembra de voltar à conversa?",
+    resumoCitavel: "No CRM da {marca}, registre cada pedido como uma oportunidade ligada à conversa. Organize o funil de vendas em etapas como pedido recebido, orçamento enviado e decisão. Registre o responsável e a data do próximo contato.",
     fatosChave: [{ rotulo: "Indicador", valor: "Conte propostas sem responsável ou sem próximo passo." }],
     image: {
       src: "/media/atenza/segmento-comercio.webp",
@@ -267,17 +266,21 @@ const PAGES_BASE: readonly PaginaSeo[] = [
     },
     sections: [
       {
-        title: "Use etapas que representem decisões reais",
+        title: "Da primeira mensagem à venda das camisetas",
         paragraphs: [
-          "Comece com o caminho que seu cliente percorre. Um exemplo para prestação de serviços é: novo interesse, necessidade entendida, proposta enviada e decisão pendente. Esses nomes são uma sugestão de organização, não uma regra obrigatória. Uma etapa útil informa o que já ocorreu e o que falta para a negociação avançar.",
-          "Evite criar uma coluna para cada detalhe do atendimento. Se duas etapas exigem exatamente a mesma ação, talvez possam ser uma só. Combine com a equipe o significado de cada estágio para que mover uma oportunidade represente uma mudança real. O kanban perde utilidade quando cada pessoa interpreta as colunas de um jeito.",
+          "No quadro de vendas, mova o cartão quando o cliente avançar. Use o histórico do WhatsApp Business para conferir o que ele aprovou antes de mudar a etapa.",
+        ],
+        bullets: [
+          "Pedido recebido — confirme tamanhos, estampa e data de entrega.",
+          "Orçamento enviado — registre o valor das 30 peças e quem enviou a proposta.",
+          "Decisão — combine o retorno de sexta com o comprador e atribua a tarefa a um vendedor.",
+          "Venda concluída — confira o aceite e registre o valor final. Se o cliente desistiu, anote o motivo da perda.",
         ],
       },
       {
-        title: "Mantenha a conversa perto da oportunidade",
+        title: "Como saber onde as vendas estão parando?",
         paragraphs: [
-          "O histórico ajuda quem assume o atendimento a entender o pedido, as condições discutidas e o motivo da espera. Na rotina comercial, esse contexto evita refazer perguntas e facilita revisar uma negociação que ficou parada. A caixa compartilhada permite que o trabalho continue quando o atendente inicial não está disponível.",
-          "Imagine um interessado que pediu um orçamento e respondeu apenas no dia seguinte. A equipe precisa localizar a conversa e conferir o que foi combinado antes de responder. O CRM acrescenta a visão do funil a esse atendimento: qual oportunidade está em andamento e que próximo passo deve ser acompanhado pelo responsável.",
+          "Separe as propostas enviadas na mesma semana. Se 4 de 20 viraram pedidos, a conversão desse grupo é de 20%. Confira quantas ainda aguardam resposta e quantas foram recusadas. Assim a equipe sabe quais conversas retomar.",
         ],
       },
       {

@@ -141,25 +141,32 @@ export const PAGES_RECURSOS: readonly PaginaSeo[] = [
   },
   {
     slug: "recursos/agenda-whatsapp",
-    title: "Agendamento automático no WhatsApp com Google Agenda",
-    description: "Conecte a agenda, defina a duração do serviço e teste uma reserva pelo WhatsApp. Confira como a IA trata horários ocupados e encaminha exceções.",
-    eyebrow: "Agenda",
-    headline: "Como agendar pelo WhatsApp e confirmar no Google Agenda?",
+    title: "Agendamento automático pelo WhatsApp com Google Agenda",
+    description: "Veja como integrar Google Agenda com WhatsApp na Atenza, bloquear horários ocupados e confirmar agendamentos automáticos por mensagem.",
+    eyebrow: "Agendamento automático",
+    headline: "Como integrar o Google Agenda com o WhatsApp?",
     intro:
-      "Marcar horário pelo WhatsApp costuma ser um vai e vem de mensagens. Na Atenza, a conversa oferece os horários livres de verdade, o compromisso vai para a agenda da equipe e, quando é online, o link do Google Meet já sai junto.",
-    resumoCitavel: "Para automatizar uma reserva, configure os serviços e a disponibilidade de cada profissional. Ao conectar o Google Agenda, confira se a conversa oferece horários livres e se o compromisso confirmado aparece no calendário.",
+      "Uma cliente pede uma aula experimental para terça às 18h. Você já tem um compromisso pessoal nesse horário. Como oferecer outra vaga sem precisar abrir dois calendários?",
+    resumoCitavel: "Para ativar o agendamento automático pelo WhatsApp na Atenza, conecte sua conta Google na Agenda, escolha quais calendários bloqueiam horários e defina onde salvar as reservas. Com o agente de IA configurado, o cliente pode consultar as vagas e confirmar um horário na conversa.",
     fatosChave: [{ rotulo: "Plano", valor: "O agendamento está disponível desde o Essencial." }],
     image: IMG.clinica,
     sections: [
       {
-        title: "Horários livres, sem conflito",
+        title: "Como configurar sua agenda por WhatsApp na Atenza",
         paragraphs: [
-          "Você define a jornada de cada profissional ou local. A Atenza considera o que já está ocupado, inclusive no Google Agenda conectado, e oferece só o que está livre.",
+          "Com o WhatsApp da empresa conectado, defina os serviços, a duração de cada atendimento e os horários de trabalho de cada profissional.",
         ],
         bullets: [
-          "Integração com Google Agenda e Google Meet",
-          "Confirmação, remarcação e cancelamento pela conversa",
-          "Recuperação automática de quem faltou",
+          "1. Abra Agenda, selecione Conectar Google e autorize o acesso à conta que usa para os atendimentos.",
+          "2. Entre em Configurar suas agendas. Em Suas agendas Google, marque Conta como ocupado nos calendários que devem impedir novas reservas no mesmo horário.",
+          "3. Selecione Destino dos novos compromissos na agenda que receberá as reservas. Clique em Salvar agendas e confira a última sincronização.",
+          "4. Peça um horário pelo WhatsApp de teste. Confirme a reserva e verifique o dia, a hora e o profissional no Google Agenda.",
+        ],
+      },
+      {
+        title: "Como bloquear horários pessoais sem misturar as reservas?",
+        paragraphs: [
+          "No exemplo da aula, marque o calendário pessoal para contar como ocupado e escolha o calendário de aulas como destino. Se a cliente pedir terça às 18h, confira se a IA sugere outra vaga. Ao confirmar, a aula deve aparecer no calendário de trabalho.",
         ],
       },
       {
@@ -170,7 +177,14 @@ export const PAGES_RECURSOS: readonly PaginaSeo[] = [
       },
     ],
     faq: [
-      { question: "Como testar se a IA respeita um horário ocupado?", answer: "Bloqueie um horário de teste no Google Agenda. Peça exatamente essa hora pelo WhatsApp e confira as alternativas. Escolha outra vaga e abra o calendário para verificar profissional, data, duração e fuso." },
+      {
+        question: "Por que um horário ocupado ainda aparece livre no WhatsApp?",
+        answer: "Confira se o evento está no calendário marcado como Conta como ocupado. Em Suas agendas Google, use Atualizar lista e sincronização. Aguarde a leitura terminar e confira as permissões de acesso e o fuso horário antes de testar de novo.",
+      },
+      {
+        question: "O agendamento via WhatsApp é grátis?",
+        answer: "A Atenza oferece 7 dias de teste da assinatura com cartão. O agendamento está incluído a partir do Essencial. Se você continuar, a cobrança começa automaticamente ao fim do teste. O consumo de IA e possíveis tarifas da Meta são cobrados à parte.",
+      },
       {
         question: "Preciso usar Google Agenda?",
         answer:

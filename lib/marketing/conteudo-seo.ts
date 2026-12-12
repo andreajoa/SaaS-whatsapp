@@ -248,7 +248,7 @@ const PAGES_BASE: readonly PaginaSeo[] = [
           "Escolha dúvidas frequentes com respostas documentadas e um responsável humano disponível para exceções. Teste esse escopo antes de incluir negociações complexas ou consultas que dependem de outros sistemas.",
       },
     ],
-    relatedSlugs: ["chatbot-para-whatsapp", "atendimento-whatsapp", "crm-whatsapp"],
+    relatedSlugs: ["chatbot-para-whatsapp", "atendimento-whatsapp", "crm-whatsapp", "recursos/agenda-whatsapp"],
     kind: "solution",
   },
   {

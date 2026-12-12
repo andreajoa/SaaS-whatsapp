@@ -203,6 +203,7 @@ test.describe("acervo de conhecimento", () => {
     // O diálogo AVISA antes de aceitar: descobrir depois de subir é a pior ordem.
     await expect(page.getByTestId("material-aviso-sem-chave")).toBeVisible();
 
+    await page.getByTestId("material-tipo-faq").click();
     await page.getByTestId("material-nome").fill(`${NOME_FAQ} espera`);
     await page.getByTestId("material-conteudo").fill(CONTEUDO_FAQ);
     await page.getByTestId("material-criar").click();
@@ -237,6 +238,7 @@ test.describe("acervo de conhecimento", () => {
     }
 
     await page.getByTestId("acervo-adicionar").click();
+    await page.getByTestId("material-tipo-faq").click();
     await page.getByTestId("material-nome").fill(NOME_FAQ);
     await page.getByTestId("material-conteudo").fill(CONTEUDO_FAQ);
     await page.getByTestId("material-criar").click();

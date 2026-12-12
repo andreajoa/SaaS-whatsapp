@@ -12,15 +12,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: b0a736e34fec0eefde55b5b1057346999adaae03
-      - name: Auditar indexação
+      - name: Conferir páginas canônicas
         run: |
           python3 - <<'PY'
           import urllib.request as r,re,concurrent.futures
           base='https://www.atenza.online'
-          xml=r.urlopen(base+'/sitemap.xml').read().decode()
+          def fetch(url,timeout=15): return r.urlopen(r.Request(url,headers={'User-Agent':'AtenzaSEO/1.0 (+https://www.atenza.online/contato)'}),timeout=timeout)
+          xml=fetch(base+'/sitemap.xml').read().decode()
           def visit(url):
            try:
-            f=r.urlopen(url,timeout=15)
+            f=fetch(url,timeout=15)
             html=f.read().decode()
             can=re.findall('rel="canonical" href="([^"]+)',html)
             no=re.findall('name="robots" content="([^"]+)',html)
@@ -30,3 +31,4 @@ jobs:
           PY
           git grep -nE '(/es/guias/|PAGES_SEO|PAGES_SEGMENTOS|PAGES_RECURSOS)' -- tests/unit|head -38
           git grep -nE '(google-site-verification|msvalidate|GOOGLE_SITE_VERIFICATION|bing-site-verification)' -- app/layout.tsx public/*.html || true
+          git grep -nEi 'python-urllib|userAgent.*bot|googlebot|oai-searchbot' -- proxy.ts next.config.* lib/auth |head -15 || true

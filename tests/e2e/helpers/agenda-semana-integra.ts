@@ -64,14 +64,14 @@ const DIAS_POR_SEMANA = 7;
  * busca quando o recorte muda, e medir no meio da troca lê a semana velha.
  */
 export async function irParaASemanaSeguinte(page: Page): Promise<string[]> {
-  const colunas = page.locator('[data-testid^="coluna-dia-"]');
+  const colunas = page.getByRole("main").locator('[data-testid^="coluna-dia-"]');
   await expect(
     colunas.first(),
     "a grade não desenhou dia nenhum — a tela da agenda não chegou a montar",
   ).toBeAttached({ timeout: 25_000 });
   const antes = await diasDesenhados(page);
 
-  await page.getByTestId("periodo-seguinte").click();
+  await page.getByRole("main").getByTestId("periodo-seguinte").click();
 
   await expect
     .poll(async () => (await diasDesenhados(page))[0] ?? "", {
@@ -113,7 +113,7 @@ export async function irParaASemanaDoCompromisso(page: Page, instanteISO: string
   }, instanteISO);
 
   await expect(
-    page.locator('[data-testid^="coluna-dia-"]').first(),
+    page.getByRole("main").locator('[data-testid^="coluna-dia-"]').first(),
     "a grade não desenhou dia nenhum — a tela da agenda não chegou a montar",
   ).toBeAttached({ timeout: 25_000 });
 
@@ -136,7 +136,7 @@ export async function irParaASemanaDoCompromisso(page: Page, instanteISO: string
 /** Os dias que a grade desenha AGORA, lidos da própria tela. */
 export async function diasDesenhados(page: Page): Promise<string[]> {
   return (
-    await page
+    await page.getByRole("main")
       .locator('[data-testid^="coluna-dia-"]')
       .evaluateAll((els) => els.map((el) => el.getAttribute("data-testid")!.replace("coluna-dia-", "")))
   ).sort();

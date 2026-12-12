@@ -141,13 +141,13 @@ export const PAGES_RECURSOS: readonly PaginaSeo[] = [
   },
   {
     slug: "recursos/agenda-whatsapp",
-    title: "Agenda por WhatsApp | Como integrar o Google Agenda",
+    title: "Agendamento automático pelo WhatsApp com Google Agenda",
     description: "Veja como integrar Google Agenda com WhatsApp na Atenza, bloquear horários ocupados e confirmar agendamentos automáticos por mensagem.",
     eyebrow: "Agendamento automático",
     headline: "Como integrar o Google Agenda com o WhatsApp?",
     intro:
       "Uma cliente pede uma aula experimental para terça às 18h. Você já tem um compromisso pessoal nesse horário. Como oferecer outra vaga sem precisar abrir dois calendários?",
-    resumoCitavel: "Para receber agendamentos pelo WhatsApp na Atenza, conecte sua conta Google na Agenda, escolha quais calendários bloqueiam horários e defina onde salvar as reservas. Com o agente de IA configurado, o cliente pode consultar as vagas e confirmar um horário na conversa.",
+    resumoCitavel: "Para ativar o agendamento automático pelo WhatsApp na Atenza, conecte sua conta Google na Agenda, escolha quais calendários bloqueiam horários e defina onde salvar as reservas. Com o agente de IA configurado, o cliente pode consultar as vagas e confirmar um horário na conversa.",
     fatosChave: [{ rotulo: "Plano", valor: "O agendamento está disponível desde o Essencial." }],
     image: IMG.clinica,
     sections: [

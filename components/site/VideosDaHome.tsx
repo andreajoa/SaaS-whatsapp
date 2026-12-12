@@ -144,7 +144,9 @@ export function VideoExplicativo({
   textos,
   className,
   arquivo,
+  proximoPasso,
 }: {
+  readonly proximoPasso?: ReactNode;
   readonly children: ReactNode;
   readonly textos: TextosDoVideo;
   readonly className?: string;
@@ -156,6 +158,21 @@ export function VideoExplicativo({
   const videoRef = useRef<HTMLVideoElement>(null);
   const capaRef = useRef<HTMLButtonElement>(null);
   const iniciadoAntes = useRef(false);
+
+  useEffect(() => {
+    const link = document.querySelector<HTMLAnchorElement>('a[data-medir="hero-video"]');
+    const assistir = (event: MouseEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button !== 0) return;
+      if (videoRef.current) {
+        void videoRef.current.play().catch(() => {});
+      } else {
+        setErro(false);
+        setIniciado(true);
+      }
+    };
+    link?.addEventListener("click", assistir);
+    return () => link?.removeEventListener("click", assistir);
+  }, []);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -201,6 +218,7 @@ export function VideoExplicativo({
             </video>
           </div>
           {erro && <p role="alert">{textos.indisponivel}</p>}
+          {proximoPasso}
           <div className={styles.inlineVideoActions}>
             <button type="button" onClick={() => setIniciado(false)}>
               {textos.fechar}

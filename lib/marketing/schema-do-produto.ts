@@ -25,12 +25,7 @@ export function schemaDoSoftware(
   const mercado = mercadoAlvo ?? mercadoDoPais("BR");
   const isEn = idioma === "en";
   const isEs = idioma === "es";
-  const precosUrl =
-    mercado.pais === "US"
-      ? `${url}en-us/pricing`
-      : mercado.pais === "GB"
-        ? `${url}en-gb/pricing`
-        : `${url}precos`;
+  const precosUrl = isEs ? new URL("/es#planos", base).toString() : new URL("/precos", base).toString();
 
   return {
     "@type": "SoftwareApplication",
@@ -62,7 +57,14 @@ export function schemaDoSoftware(
           "REST API, webhooks and Model Context Protocol (MCP)",
           "Multi-tenant isolation and LGPD/GDPR privacy controls",
         ]
-      : [
+      : isEs ? [
+          "Bandeja compartida para varios agentes",
+          "IA con la base de conocimiento de la empresa",
+          "Transferencia a una persona con el historial completo",
+          "CRM y seguimiento comercial",
+          "Reservas en Google Calendar y Google Meet",
+          "Integraciones con Shopify, WooCommerce y Nuvemshop",
+        ] : [
           "Caixa de entrada compartilhada de WhatsApp com vários atendentes",
           "Agentes de IA com base de conhecimento da empresa",
           "Passagem da IA para atendimento humano com histórico",
@@ -88,7 +90,7 @@ export function schemaDoSoftware(
       const preco = semCentavos ? bruto.toFixed(0) : (bruto / 100).toFixed(2);
       return {
         "@type": "Offer",
-        name: isEn ? `${PLANOS[id].nome} Plan` : `Plano ${PLANOS[id].nome}`,
+        name: isEn ? `${PLANOS[id].nome} Plan` : isEs ? `Plan ${PLANOS[id].nome}` : `Plano ${PLANOS[id].nome}`,
         price: preco,
         priceCurrency: mercado.moeda,
         url: precosUrl,
@@ -102,7 +104,8 @@ export function schemaDoSoftware(
         },
         description: isEn
           ? `${DIAS_DE_TRIAL}-day free trial, cancel anytime in one click.`
-          : `${DIAS_DE_TRIAL} dias sem cobrança no início.`,
+          : isEs ? `${DIAS_DE_TRIAL} días de prueba con tarjeta y renovación automática salvo cancelación. IA y mensajes aparte.`
+          : `${DIAS_DE_TRIAL} dias de teste com cartão e renovação automática salvo cancelamento. IA e mensagens à parte.`,
       };
     }),
   };

@@ -1,3 +1,4 @@
+import { SimuladorMensal } from "@/components/site/SimuladorMensal";
 import { RodapeDoSite } from "@/components/site/RodapeDoSite";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -57,6 +58,7 @@ import {
   PLANOS,
   instalacaoCobra,
   precoDoPlano,
+  mercadoCobradoParaPlanos,
   type PlanoId,
 } from "@/lib/billing/planos";
 import { ID_DA_SECAO_DE_PLANOS } from "@/lib/marketing/caminhos";
@@ -83,11 +85,18 @@ import { createClient, SESSION_COOKIE_NAME } from "@/lib/supabase/server";
 // O mesmo interruptor da cobrança preserva o clone self-host sem vitrine de assinatura.
 export const dynamic = "force-dynamic";
 
+const vitrineES = {
+  provedor: "El uso de IA se paga al proveedor.",
+  descricao: "La IA informa precios, recibe pedidos y reserva citas. Tu equipo retoma cada conversación con todo el historial.",
+  agenda: "Reservas con Google Calendar",
+};
+
 const vitrineBR = {
+  agenda: "Agendamento com Google Agenda",
 
   expediente: "Fim do expediente?",
   titulo: "Atenda pelo WhatsApp 24h.",
-  descricao: "A IA responde sobre preços, produtos e horários com as informações da sua empresa. Sua equipe assume quando precisar, com a conversa inteira à mão.",
+  descricao: "Mesmo com a loja fechada, a IA informa preços, recebe pedidos e marca horários. Quando sua equipe volta, a conversa e o próximo passo já estão no painel.",
 
   contato: "Tirar dúvidas pelo WhatsApp ↗",
   provedor: "O consumo de IA é pago ao provedor escolhido.",
@@ -122,12 +131,13 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
 
   const idioma: IdiomaDoSite = escolhido === "en" || escolhido === "es" ? escolhido : "pt-BR";
   const visitante = { ...origem, idioma };
-  const { mercado } = visitante;
   const t = (texto: string) => textoDoSite(texto, visitante.idioma);
   const apresentacao = videoDaApresentacao(idioma, visitante.pais);
-  const vendidos: PlanoId[] = ORDEM_DOS_PLANOS.filter((p) => precoDoPlano(p) !== null);
+  const vendidos: PlanoId[] = ORDEM_DOS_PLANOS.filter((p) => precoDoPlano(p, visitante.mercado.moeda) !== null);
+  const mercado = mercadoCobradoParaPlanos(visitante.mercado, vendidos);
   const br = idioma === "pt-BR";
-  const contato = br ? contatoOficial(env.NEXT_PUBLIC_APP_URL) : null;
+  const contato = contatoOficial(env.NEXT_PUBLIC_APP_URL, idioma);
+  const cadastro = br ? "/signup" : "/signup?lang=es";
   const menu = montarMenu(t, vendidos.length > 0);
   const textosDaCaptura = {
     rotulo: t("Seu e-mail"),
@@ -277,6 +287,9 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
       "Vários atendentes no mesmo número, a API oficial do WhatsApp e os seus dados protegidos pela LGPD. Atenza: WhatsApp que atende e vende 24h. Teste sete dias sem cobrança.",
     ),
   };
+  if (br) {
+    video.paragrafo1 = video.paragrafo1.replace("Onze e quarenta e sete da noite.", "[Notificação às 23h47]");
+  }
   const transcricaoLocal = transcricaoDoVideo(apresentacao);
   if (transcricaoLocal) {
     video.descricao = t("Um passeio pelo atendimento, pela IA e pelo funil, em menos de 1 minuto.");
@@ -387,10 +400,22 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
 
   const faqHome = [
     {
+      question: br ? "Qual plano permite marcar horários pelo WhatsApp?" : "¿Qué plan permite reservar citas por WhatsApp?",
+      answer: br
+        ? "O Essencial inclui agendamento para um número de WhatsApp e até três pessoas. Conecte o Google Agenda, defina os horários disponíveis e teste uma reserva."
+        : "El plan Esencial incluye reservas para un número de WhatsApp y hasta tres personas. Conecta Google Calendar, define tu disponibilidad y prueba una reserva.",
+    },
+    {
+      question: br ? "Quanto vou pagar além da mensalidade?" : "¿Qué se paga además del plan mensual?",
+      answer: br
+        ? "O consumo de IA é pago ao provedor escolhido. A Meta pode cobrar por algumas mensagens, como campanhas. Use o simulador com seus valores para calcular o total."
+        : "Pagas el uso de IA al proveedor que elijas. Meta puede cobrar algunos mensajes, como los de campañas. Usa el simulador con tus valores para calcular el total.",
+    },
+    {
       question: t("Preciso trocar de número?"),
-      answer: t(
-        "Não. Você conecta o número que a empresa já usa lendo um QR code, e as conversas seguem de onde pararam.",
-      ),
+      answer: br
+        ? "Você pode manter o número da empresa. Antes de conectar, confira os requisitos da API oficial do WhatsApp com a nossa equipe."
+        : "Puedes mantener tu número. Antes de conectarlo, consulta con el equipo los requisitos de la API oficial de WhatsApp.",
     },
     {
       question: t("A IA responde sozinha o tempo todo?"),
@@ -469,7 +494,7 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
             <Link href="/login" className={styles.login}>
               {t("Entrar")}
             </Link>
-            <Link href="/signup" data-medir="cta-menu" className={styles.buttonSmall}>
+            <Link href={cadastro} data-medir="cta-menu" className={styles.buttonSmall}>
               {t("Criar conta")}
               <ArrowRight size={16} aria-hidden />
             </Link>
@@ -492,7 +517,16 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
                 t("Conheça antes de decidir."),
                 passosHome,
               ),
-              videoNode,
+              br ? videoNode : {
+                ...videoNode,
+                name: video.titulo,
+                description: video.descricao,
+                inLanguage: apresentacao.lang,
+                thumbnailUrl: new URL(apresentacao.poster, env.NEXT_PUBLIC_APP_URL).toString(),
+                contentUrl: new URL(apresentacao.mp4, env.NEXT_PUBLIC_APP_URL).toString(),
+                mainEntityOfPage: new URL(caminhoHome, env.NEXT_PUBLIC_APP_URL).toString(),
+                duration: undefined,
+              },
             ],
           }),
         }}
@@ -508,13 +542,13 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
                 <small>{t("Agentes de IA")}</small>
               </div>
               <h1>
-                <span className={styles.heroHighlight}>{br ? vitrineBR.expediente : t("Seu atendimento cresce.")}</span>
+                <span className={styles.heroHighlight}>{br ? vitrineBR.expediente : "¿Ya cerraste?"}</span>
                 <br />
-                {br ? vitrineBR.titulo : t("Seu cliente não espera.")}
+                {br ? vitrineBR.titulo : "Atiende por WhatsApp las 24 h."}
               </h1>
-              <p>{br ? vitrineBR.descricao : t("WhatsApp, agentes de IA e funil de vendas na mesma plataforma.")}</p>
+              <p>{br ? vitrineBR.descricao : vitrineES.descricao}</p>
               <div className={styles.heroActions}>
-                <Link href="/signup" data-medir="cta-hero" className={styles.button}>
+                <Link href={cadastro} data-medir="cta-hero" className={styles.button}>
                   {br ? `Testar por ${DIAS_DE_TRIAL} dias` : `${t("Começar com")} ${trial}`}
                   <ArrowRight size={17} aria-hidden />
                 </Link>
@@ -522,18 +556,15 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
                   <Play size={16} aria-hidden />
                   {t("Ver em ação")}
                 </a>
-                {!br && <a
-                  href={vendidos.length ? "/precos" : "#como-funciona"}
-                  className={styles.buttonOutline}
-                >
-                  {vendidos.length ? t("Conhecer os planos") : t("Como funciona")}
-                </a>}
               </div>
-              {br && <div className={styles.offer}>
-                {vendidos.length > 0 && <a href="/precos" data-medir="hero-planos">A partir de {precoLegivelNoMercado(vendidos[0]!, mercado)}{t("/mês")}</a>}
-                <p>{vitrineBR.condicoes}</p>
-                {contato && <a href={contato.whatsapp} data-medir="hero-whatsapp">{vitrineBR.contato}</a>}
-              </div>}
+              <div className={styles.offer}>
+                {vendidos.length > 0 && <>
+                  <a href={br ? "/precos" : `#${ID_DA_SECAO_DE_PLANOS}`} data-medir="hero-planos">{br ? "A partir de" : "Desde"} {precoLegivelNoMercado(vendidos[0]!, mercado)}{t("/mês")}</a>
+                  {" · "}<a href="#simular" data-medir="hero-simular">{br ? "Calcular meu custo" : "Calcular mi costo"}</a>
+                </>}
+                <p>{br ? vitrineBR.condicoes : `Se requiere tarjeta. Cobro automático después de ${DIAS_DE_TRIAL} días si no cancelas. La IA se paga aparte.`}</p>
+                {contato && <a href={contato.whatsapp} data-medir="hero-whatsapp">{br ? vitrineBR.contato : "Consultar por WhatsApp ↗"}</a>}
+              </div>
               <span className={styles.heroDemoNote}>
                 {t("Prévia ilustrativa com dados fictícios")}
               </span>
@@ -544,28 +575,7 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
         </div>
 
         <ConversaEmCena espanhol={idioma === "es"} />
-        {/* 6. Editorial Proof Card — "O que é a Atenza?" (SEO / GEO / Human Clarity) */}
-        <section className={styles.oQueE} aria-labelledby="o-que-e">
-          <div className={styles.oQueECard}>
-            <span className={styles.oQueEQuote} aria-hidden>
-              “
-            </span>
-            <h2 id="o-que-e">
-              {t("O que é a")} {marca.nome}?
-            </h2>
-            <p>
-              {marca.nome}{" "}
-              {t(
-                "é uma plataforma brasileira de atendimento e vendas pelo WhatsApp que reúne, num único sistema, vários atendentes no mesmo número, agentes de inteligência artificial treinados com as informações do seu negócio, CRM com funil de vendas, follow-up automático, campanhas e agenda integrada ao Google.",
-              )}
-            </p>
-            <p>
-              {t(
-                "A conexão é pela API oficial do WhatsApp, da Meta, com integrações para Shopify, WooCommerce e Nuvemshop, além de API e webhooks para qualquer sistema. Atende empresas de todo o Brasil — lojas, clínicas, escolas, imobiliárias, escritórios e prestadores de serviço —, com planos mensais ou anuais e 7 dias sem cobrança para testar.",
-              )}
-            </p>
-          </div>
-        </section>
+        <SimuladorMensal mercado={mercado} planos={vendidos} es={!br} dias={DIAS_DE_TRIAL} whatsapp={contato?.whatsapp} />
 
         {/* 7. FlowNexa Interactive Features Showcase (Forest Textured + Wave) */}
         <RecursosInterativosAtenza textos={textosRecursosInterativos} marca={marca.nome} />
@@ -717,6 +727,15 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
               textos={video}
               className={styles.explainerCard}
               arquivo={apresentacao}
+              proximoPasso={vendidos.length > 0 && (
+                <div className={styles.videoNext}>
+                  <Link href={cadastro} data-medir="video-cadastro" className={styles.button}>
+                    {br ? `Testar por ${DIAS_DE_TRIAL} dias` : `Probar ${DIAS_DE_TRIAL} días`} →
+                  </Link>
+                  <a href="#simular" data-medir="video-simular">{br ? "Calcular meu custo" : "Calcular mi costo"}</a>
+                  <small>{condicoes} {br ? vitrineBR.provedor : vitrineES.provedor}</small>
+                </div>
+              )}
             >
               <Image src={apresentacao.poster} alt="" fill sizes="(max-width: 767px) 100vw, 52vw" />
               <span className={styles.playCircle}>
@@ -761,6 +780,7 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
                         <small>{t("/mês")}</small>
                       </p>
                       <ul>
+                        <li><Check size={17} aria-hidden />{br ? vitrineBR.agenda : vitrineES.agenda}</li>
                         {plano.destaques.map((d) => (
                           <li key={d}>
                             <Check size={17} aria-hidden />
@@ -769,11 +789,11 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
                         ))}
                       </ul>
                       <Link
-                        href="/signup"
+                        href={`/signup?plano=${id}${br ? "" : "&lang=es"}`}
                         data-medir={`plano-${id}`}
                         className={destaque ? styles.buttonLight : styles.buttonOutline}
                       >
-                        {`${t("Começar com")} ${trial}`}
+                        {br ? `Testar o ${plano.nome}` : `Probar ${t(plano.nome)}`}
                         <ArrowRight size={17} aria-hidden />
                       </Link>
                       <p className={styles.planTerms}>{condicoes}</p>
@@ -816,7 +836,7 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
           <div className={styles.container}>
             <h2>{t("A próxima conversa pode ser o começo de uma venda.")}</h2>
             <p>{t("Organize o atendimento. Dê contexto à equipe. Acompanhe o próximo passo.")}</p>
-            <Link href="/signup" data-medir="cta-final" className={styles.buttonLight}>
+            <Link href={cadastro} data-medir="cta-final" className={styles.buttonLight}>
               {`${t("Começar com")} ${trial}`}
               <ArrowRight size={18} aria-hidden />
             </Link>

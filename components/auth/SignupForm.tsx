@@ -6,6 +6,7 @@ import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTransition, useState } from "react";
 
+import { traduzir } from "@/lib/i18n/dicionario";
 import { useT } from "@/hooks/i18n/useT";
 import { traduzirAcessoEmIngles } from "@/lib/mercado/idioma-publico-en";
 import {
@@ -30,9 +31,9 @@ export interface ConviteDoSignup {
   email: string;
 }
 
-export function SignupForm({ convite, ingles = false }: { convite?: ConviteDoSignup; ingles?: boolean }) {
+export function SignupForm({ convite, ingles = false, espanhol = false }: { convite?: ConviteDoSignup; ingles?: boolean; espanhol?: boolean }) {
   const traduzirExistente = useT();
-  const t = (texto: string) => ingles ? traduzirAcessoEmIngles(texto) : traduzirExistente(texto);
+  const t = (texto: string) => ingles ? traduzirAcessoEmIngles(texto) : espanhol ? traduzir(texto, "es") : traduzirExistente(texto);
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);

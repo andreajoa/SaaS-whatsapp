@@ -99,12 +99,12 @@ async function escolherOTipoDoSeed(page: Page, nome: string) {
  * esse preço com invariante que dependia da hora.
  */
 function blocoLivre(page: Page) {
-  return page.locator('[data-testid^="bloco-"][data-livre="true"]').first();
+  return page.getByRole("main").locator('[data-testid^="bloco-"][data-livre="true"]').first();
 }
 
 /** Um bloco recusado que NÃO é do passado — o que tem de explicar a regra. */
 function blocoBloqueado(page: Page) {
-  return page
+  return page.getByRole("main")
     .locator('[data-testid^="bloco-"][data-livre="false"]:not([aria-label*="já passou"])')
     .first();
 }

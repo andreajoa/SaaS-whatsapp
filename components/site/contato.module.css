@@ -111,3 +111,7 @@
     transition: none;
   }
 }
+
+@media (max-width: 1260px) {
+  body:has([data-simulador-visivel]) .flutuante { display: none; }
+}

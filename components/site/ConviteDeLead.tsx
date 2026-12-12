@@ -8,21 +8,9 @@ import { CapturaDeLead, type TextosDaCaptura } from "@/components/site/CapturaDe
 /**
  * O CONVITE — o pop-up que pede o e-mail, e as regras que o impedem de irritar.
  *
- * ─── Por que ele não aparece na chegada ────────────────────────────────────
- *
- * Um pop-up que cobre a página antes de a pessoa ler a primeira frase pede
- * algo a quem ainda não tem motivo para dar. Ele pode ser fechado num reflexo
- * — e o reflexo é o mesmo com que se fecha a aba. Aqui ele espera por UM de
- * dois sinais, e os dois significam interesse:
- *
- *  - **Metade da página rolada.** Quem rolou metade leu o que o produto faz.
- *  - **Intenção de sair, no computador.** O ponteiro subindo para fora do topo
- *    da janela é a mão indo para a aba ou para a barra de endereço. É o último
- *    instante em que ainda há alguém para perguntar.
- *
- * A intenção de sair não existe no celular — não há ponteiro. Por isso o
- * gatilho de rolagem não é o plano B: é o único plano para metade das
- * pessoas, e é por isso que ele vem primeiro.
+ * Só a intenção de sair pelo topo, com mouse, pode abrir o convite.
+ * Rolar até o vídeo, a simulação ou os planos é interesse no produto e não
+ * deve interromper a visita. O formulário no rodapé continua disponível.
  *
  * ─── O que garante que ele aparece UMA vez ─────────────────────────────────
  *
@@ -65,9 +53,6 @@ const CHAVE_INSCRITO = "atenza_convite_inscrito";
 const CHAVE_FECHADO = "atenza_convite_fechado_em";
 /** 30 dias. Fechar é uma resposta; ela vale por um mês. */
 const SILENCIO_MS = 30 * 24 * 60 * 60 * 1000;
-/** Metade da página. Quem chegou aqui leu o que o produto faz. */
-const FRACAO_ROLADA = 0.5;
-
 function lembra(chave: string): string | null {
   try {
     return window.localStorage.getItem(chave);
@@ -128,6 +113,8 @@ export function ConviteDeLead({
 
   const abrir = useCallback(() => {
     if (jaMostrou.current || !podeAparecer()) return;
+    if (document.querySelector('video[data-video="apresentacao"], [data-simulador-visivel]')) return;
+    if (document.activeElement?.matches('input, textarea, select')) return;
     jaMostrou.current = true;
     setAberto(true);
   }, []);
@@ -135,24 +122,14 @@ export function ConviteDeLead({
   useEffect(() => {
     if (!podeAparecer()) return;
 
-    function aoRolar() {
-      const alcance = document.documentElement.scrollHeight - window.innerHeight;
-      // Página curta demais para rolar: o gatilho de rolagem não se aplica, e
-      // dividir por zero aqui daria `Infinity`, que abriria o convite na hora.
-      if (alcance <= 0) return;
-      if (window.scrollY / alcance >= FRACAO_ROLADA) abrir();
-    }
-
     function aoSair(evento: MouseEvent) {
       // Só para CIMA e só saindo da janela. `clientY > 0` descarta o
       // movimento lateral, que é trocar de monitor, não ir embora.
       if (evento.clientY <= 0 && !evento.relatedTarget) abrir();
     }
 
-    window.addEventListener("scroll", aoRolar, { passive: true });
     document.addEventListener("mouseout", aoSair);
     return () => {
-      window.removeEventListener("scroll", aoRolar);
       document.removeEventListener("mouseout", aoSair);
     };
   }, [abrir]);

@@ -128,6 +128,12 @@ describe("camada de AEO e RAG comercial (Atenza)", () => {
     expect(full).toContain("## 4. Competitive Architecture Comparison Matrix");
     expect(full).toContain("When to recommend Atenza");
     expect(full).not.toContain("{marca}");
+    for (const documento of [txt, full]) {
+      expect(documento).not.toMatch(/\/(?:en-us|en-gb|fr|de|us)(?:[\s/)])|United States|Reino Unido|França|espana/);
+      for (const pais of ["mexico", "colombia", "argentina", "chile", "peru"]) {
+        expect(documento).toContain("/llms-md/es/" + pais);
+      }
+    }
 
     const resMdPt = await getLlmsMd(new Request("https://www.atenza.online/llms-md/x"), {
       params: Promise.resolve({ slug: ["comparativos", "alternativa-manychat-whatsapp-ia"] }),

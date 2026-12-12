@@ -1,4 +1,5 @@
-import { instalacaoCobra } from "@/lib/billing/planos";
+import { caminhoDaPagina, PAGINAS_DE_PAIS } from "@/lib/marketing/paises-seo";
+import { DIAS_DE_TRIAL, instalacaoCobra } from "@/lib/billing/planos";
 import { marcaDaSaida } from "@/lib/branding/saida";
 import { env } from "@/lib/env";
 import { artigoPorCaminho, type Artigo } from "@/lib/marketing/artigos";
@@ -146,6 +147,18 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   const { nome } = await marcaDaSaida(null);
   const base = env.NEXT_PUBLIC_APP_URL;
 
+  const pais = PAGINAS_DE_PAIS.find(p => caminhoDaPagina(p) === "/" + normalized);
+  if (pais) {
+    const texto = [
+      "# " + pais.title,
+      new URL(caminhoDaPagina(pais), base).toString(),
+      pais.intro,
+      `El plan Esencial permite reservar citas por WhatsApp con Google Calendar. La prueba de ${DIAS_DE_TRIAL} días requiere tarjeta y se renueva automáticamente salvo cancelación. El uso de IA y los posibles cargos de Meta se pagan aparte.`,
+      ...pais.sections.flatMap(sec => ["## " + sec.title, ...sec.paragraphs, ...(sec.bullets ?? [])]),
+      ...pais.faq.flatMap(item => ["## " + item.question, item.answer]),
+    ].join("\n\n").replaceAll("{marca}", nome);
+    return new Response(texto, { headers: { "content-type": "text/markdown; charset=utf-8" } });
+  }
   const paginaSeo = PAGES_SEO.find((p) => p.slug === normalized);
   if (paginaSeo) {
     return new Response(renderPaginaSeoMd(paginaSeo, nome, base), {

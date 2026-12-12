@@ -142,8 +142,9 @@ export async function PaginaDoPais({ slug }: { readonly slug: string }) {
     pagina.title,
     pagina.description,
     marca.logoUrl,
+    { idioma: pagina.hreflang },
   );
-  const software = schemaDoSoftware(marca.nome, base);
+  const software = schemaDoSoftware(marca.nome, base, idiomaDoSite, mercado);
   const dados = {
     ...paginaSchema,
     "@graph": [
@@ -154,7 +155,7 @@ export async function PaginaDoPais({ slug }: { readonly slug: string }) {
         applicationSubCategory: "CRM y atención por WhatsApp",
         description:
           "Bandeja compartida de WhatsApp con agentes de IA entrenados con la información del negocio, paso a atención humana y CRM con embudo de ventas.",
-        featureList: undefined,
+        url: new URL(caminho, base).toString(),
         inLanguage: pagina.hreflang,
         areaServed: { "@type": "Country", name: pagina.nome },
         // Sem preço cobrável no país, sem oferta: a do Brasil (BRL) não é
@@ -167,7 +168,7 @@ export async function PaginaDoPais({ slug }: { readonly slug: string }) {
                 name: PLANOS[p].nome,
                 price: valorDe(p),
                 priceCurrency: mercado.moeda,
-                url: new URL("/precos", base).toString(),
+                url: new URL(caminho + "#precios", base).toString(),
                 eligibleRegion: { "@type": "Country", name: pagina.nome },
               })),
             }
@@ -210,7 +211,7 @@ export async function PaginaDoPais({ slug }: { readonly slug: string }) {
               <h1>{pagina.headline}</h1>
               <p className={styles.intro}>{pagina.intro.replaceAll("{marca}", marca.nome)}</p>
               <div className={styles.actions}>
-                <Link href="/signup" className={styles.primary} data-medir="pais-crear">
+                <Link href="/signup?lang=es" className={styles.primary} data-medir="pais-crear">
                   {ui.crear}
                   <ArrowRight size={17} aria-hidden />
                 </Link>
@@ -285,6 +286,12 @@ export async function PaginaDoPais({ slug }: { readonly slug: string }) {
             <h2 id="video-titulo">{ui.video}</h2>
             <VideoExplicativo
               arquivo={apresentacao}
+              proximoPasso={
+                <div className={homeStyles.videoNext}>
+                  <Link href="/signup?lang=es" data-medir="video-cadastro" className={styles.primary}>{ui.crear}</Link>
+                  <small>{ui.prueba}</small>
+                </div>
+              }
               className={homeStyles.explainerCard}
               textos={{
                 titulo: ui.video,
@@ -445,6 +452,9 @@ export async function PaginaDoPais({ slug }: { readonly slug: string }) {
                             </li>
                           ))}
                         </ul>
+                        <Link href={`/signup?lang=es&plano=${p}`} data-medir={`pais-${p}`} className={styles.primary}>
+                          {ui.crear}
+                        </Link>
                       </article>
                     ))}
                   </div>
@@ -513,11 +523,11 @@ export async function PaginaDoPais({ slug }: { readonly slug: string }) {
           <p className={styles.eyebrow}>{marca.nome}</p>
           <h2>{pagina.headline}</h2>
           <div className={styles.actions}>
-            <Link href="/signup" className={styles.primary}>
+            <Link href="/signup?lang=es" className={styles.primary}>
               {ui.crear}
               <ArrowRight size={17} aria-hidden />
             </Link>
-            <Link href="/precos" className={styles.secondary}>
+            <Link href={cobravel && vendidos.length ? "#precios" : "/es#planos"} className={styles.secondary}>
               {ui.planes}
             </Link>
           </div>

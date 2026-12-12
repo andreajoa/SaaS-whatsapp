@@ -1,4 +1,8 @@
-import { DIAS_DE_TRIAL, instalacaoCobra } from "@/lib/billing/planos";
+import { visitanteAtual } from "@/lib/mercado/visitante";
+import { precoLegivelNoMercado } from "@/lib/mercado/paises";
+import { contatoOficial } from "@/lib/marketing/contato";
+import { env } from "@/lib/env";
+import { DIAS_DE_TRIAL, instalacaoCobra, ehPlanoConhecido, PLANOS, precoDoPlano, mercadoCobradoParaPlanos, ORDEM_DOS_PLANOS } from "@/lib/billing/planos";
 import Link from "next/link";
 
 import { SignupForm } from "@/components/auth/SignupForm";
@@ -9,6 +13,21 @@ import { normalizarIdioma } from "@/lib/i18n/idiomas";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { idiomaPublicoDoAcesso } from "@/lib/mercado/idioma-publico-server";
 import { traduzirAcessoEmIngles } from "@/lib/mercado/idioma-publico-en";
+
+const mensagens = {
+  pt: {
+    interesse: "Plano de interesse",
+    mes: "/mês",
+    planos: "Ver planos",
+    ajuda: "Tirar dúvidas pelo WhatsApp",
+  },
+  es: {
+    interesse: "Plan de interés",
+    mes: "/mes",
+    planos: "Ver planes",
+    ajuda: "Consultar por WhatsApp",
+  },
+} as const;
 
 const avisoTesteBR = `Depois do cadastro, escolha o plano e informe o cartão para iniciar o teste de ${DIAS_DE_TRIAL} dias. A assinatura começa a ser cobrada automaticamente se você não cancelar antes. O consumo de IA é pago à parte.`;
 
@@ -28,9 +47,18 @@ export async function generateMetadata() {
 export default async function SignupPage({
   searchParams,
 }: {
-  searchParams: Promise<{ invite?: string }>;
+  searchParams: Promise<{ invite?: string; plano?: string; lang?: string }>;
 }) {
-  const { invite } = await searchParams;
+  const { invite, plano, lang } = await searchParams;
+  const es = !invite && lang === "es";
+  const texto = es ? mensagens.es : mensagens.pt;
+  const comercial = !invite && instalacaoCobra();
+  const contato = comercial ? contatoOficial(env.NEXT_PUBLIC_APP_URL, es ? "es" : "pt-BR") : null;
+  const mercado = comercial && plano && ehPlanoConhecido(plano) ? (await visitanteAtual()).mercado : null;
+  const vendidos = mercado ? ORDEM_DOS_PLANOS.filter(p => precoDoPlano(p, mercado.moeda) !== null) : [];
+  const escolha = plano && ehPlanoConhecido(plano) && vendidos.includes(plano) ? PLANOS[plano] : null;
+  const preco = escolha && mercado
+    ? precoLegivelNoMercado(escolha.id, mercadoCobradoParaPlanos(mercado, vendidos)) : null;
   const payload = invite ? verifyInviteToken(invite) : null;
   const convite = invite && payload ? { token: invite, email: payload.email } : undefined;
   const conviteExpirado = Boolean(invite) && !payload;
@@ -39,7 +67,7 @@ export default async function SignupPage({
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const idioma = normalizarIdioma(
+  const idioma = es ? "es" : normalizarIdioma(
     (user?.user_metadata?.locale as string | undefined) ?? null,
   );
   const ingles = Boolean(await idiomaPublicoDoAcesso());
@@ -67,12 +95,20 @@ export default async function SignupPage({
         </p>
       )}
 
-      {!invite && !ingles && instalacaoCobra() && idioma === "pt-BR" && (
-        <p className="text-sm text-muted-foreground">
-          {avisoTesteBR} <Link href="/precos" className="underline">Ver planos</Link>
-        </p>
+      {comercial && !ingles && (idioma === "pt-BR" || es) && (
+        <div className="space-y-2 text-sm text-muted-foreground">
+          {escolha && <p className="font-semibold text-foreground" data-testid="plano-de-interesse">
+            {texto.interesse} · {es && escolha.id === "essencial" ? "Esencial" : escolha.nome} · {preco}{texto.mes}
+          </p>}
+          <p>{es ? `Después del registro, elige tu plan e ingresa la tarjeta para probarlo durante ${DIAS_DE_TRIAL} días. El cobro es automático si no cancelas antes. IA y mensajes aparte.` : avisoTesteBR}{" "}
+            <Link href={es ? "/es#planos" : "/precos"} className="underline">{texto.planos}</Link>
+          </p>
+        </div>
       )}
-      <SignupForm convite={convite} ingles={ingles} />
+      <SignupForm convite={convite} ingles={ingles} espanhol={es} />
+      {contato && <p className="text-center text-sm">
+        <a className="underline underline-offset-4" href={contato.whatsapp}>{texto.ajuda}</a>
+      </p>}
 
       <p className="text-center text-sm text-muted-foreground">
         {t("Já tem conta?")}{" "}

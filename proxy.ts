@@ -33,7 +33,8 @@ export async function proxy(request: NextRequest) {
 
   // Preserve query strings from older campaigns. Never redirect API requests or form submissions.
   if (request.method === "GET" || request.method === "HEAD") {
-    const destino = /^\/en-(gb|us)\/pricing\/?$/.test(pathname) ? "/precos"
+    const destino = pathname === "/mx" || pathname === "/mx/" ? "/es/mexico"
+      : /^\/en-(gb|us)\/pricing\/?$/.test(pathname) ? "/precos"
       : /^\/es\/(espana|guias\/crm-whatsapp-espana)\/?$/.test(pathname) ? "/es"
       : /^\/(?:en(?:-us|-gb)?|us|de|fr)\/?$/.test(pathname) || pathname.startsWith("/en/guides/") ? "/"
       : null;

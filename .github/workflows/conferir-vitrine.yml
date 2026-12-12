@@ -12,17 +12,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: a4838a41a098427b3837330a686ce62ed00504e4
-      - name: Conferir domínio e destino
+      - name: Medir tempo de resposta na nuvem
         run: |
           set +e
           for host in atenza.online www.atenza.online; do
-            dig +short "$host" A
-            dig +short "$host" AAAA
-            for proto in http https; do
-              curl -sS --connect-timeout 5 --max-time 10 -D - -o /dev/null "$proto://$host/recursos/agenda-whatsapp" |grep -Ei '^HTTP|^location:|^server:'
+            for p in / /sitemap.xml /recursos/agenda-whatsapp /api/health /robots.txt; do
+              curl -sS --connect-timeout 7 --max-time 40 -A 'AtenzaSEO/1.0 (+https://www.atenza.online/contato)' -o /dev/null -w '%{response_code} %{time_starttransfer} %{url_effective} %{redirect_url}\n' "https://$host$p" &
             done
-          done
-          for p in follow-up-automatico api-whatsapp agenda-whatsapp campanhas-whatsapp; do
-            curl -sSL --connect-timeout 6 --max-time 12 --max-redirs 3 -o /dev/null -w '%{response_code} %{num_redirects} %{url_effective}\n' "https://atenza.online/recursos/$p" &
           done
           wait

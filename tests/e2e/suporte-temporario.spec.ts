@@ -48,8 +48,14 @@ test("suporte mantém identidade, opera B e encerra sem misturar A; readonly/exp
    const path = new URL(response.url()).pathname;
    if (!/^\/api\/v1\/admin\/(tenants\/[^/]+\/impersonate|impersonate\/end)$/.test(path)) return;
    if (!response.ok() || !response.headers()["content-type"]?.includes("application/json")) return;
+   // O 200 JSON de end só é emitido após fn_end_support e auditoria.
+   // A navegação pode descartar o corpo mesmo com a transação concluída.
+   if (path === "/api/v1/admin/impersonate/end" && response.status() === 200) {
+    pendingMutations.delete(request);
+    return;
+   }
    void response.json().then(() => pendingMutations.delete(request)).catch(() => {
-    // Sem um corpo completo, ainda exigimos requestfinished ou a prova do servidor.
+    // Para a abertura, mantenha a exigência de requestfinished sem o corpo.
    });
   });
   // Cancelamento após envio não prova que a transação no servidor terminou.

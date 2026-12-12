@@ -5,7 +5,7 @@ import { useLocaleDeData } from "@/hooks/i18n/useLocaleDeData";
 
 import { useT } from "@/hooks/i18n/useT";
 
-import { format, isBefore } from "date-fns";
+import { format, isAfter } from "date-fns";
 import * as React from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -67,7 +67,7 @@ function separar(agendamentos: Agendamento[], agora: Date): Record<AbaDoHistoric
     // uma resposta errada com cara de certa.
     if (a.situacao === "cancelled") { vazio.cancelados.push(a); continue; }
     if (a.situacao === "pending") { vazio.aguardando.push(a); continue; }
-    (isBefore(new Date(a.comeca), agora) ? vazio.passados : vazio.proximos).push(a);
+    (isAfter(new Date(a.termina), agora) ? vazio.proximos : vazio.passados).push(a);
   }
   return vazio;
 }

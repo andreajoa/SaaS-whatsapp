@@ -60,11 +60,11 @@ import { idsDoContatoEGemeos } from "@/lib/channels/contato-por-telefone";
 /** Grace pós-resume (spec §4: "grace configurável, default 30min, knob"). */
 export const RESUME_GRACE_MS = 30 * 60_000;
 
-export const LIVE_STATUSES: readonly EnrollmentStatus[] = ["active", "waiting_reply", "paused_handoff"];
+export const LIVE_STATUSES: readonly LiveEnrollmentRef["status"][] = ["active", "waiting_reply", "paused_handoff", "paused_manual"];
 
 export interface LiveEnrollmentRef {
   id: string;
-  status: EnrollmentStatus;
+  status: EnrollmentStatus | "paused_manual";
   current_node_id: string;
   steps_taken: number;
   pointer_id: string;
@@ -272,7 +272,8 @@ async function reactToHandoffOpen(
   const live = await db.loadLiveEnrollmentsForContact(row.organization_id, contactId);
   let reacted = 0;
   for (const e of live) {
-    if (e.handoff_policy === "allow") continue;
+    // Só o opt-out pode encerrar uma pausa manual automaticamente.
+    if (e.status === "paused_manual" || e.handoff_policy === "allow") continue;
 
     if (e.handoff_policy === "cancel") {
       const key = `reactivity:${row.id}:${e.id}:reactivity_handoff_cancel`;
@@ -416,7 +417,7 @@ export function createSupabaseReactivityClient(admin: SupabaseClient): Reactivit
         const p = byPointer.get(e.pointer_id);
         return {
           id: e.id,
-          status: e.status as EnrollmentStatus,
+          status: e.status as LiveEnrollmentRef["status"],
           current_node_id: e.current_node_id,
           steps_taken: e.steps_taken,
           pointer_id: e.pointer_id,

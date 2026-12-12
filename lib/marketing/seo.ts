@@ -10,25 +10,17 @@ export function idiomaDaUrlPublica(caminho: string): IdiomaDoSite {
 
 export const IDIOMAS_PUBLICOS = {
   "pt-BR": "/",
-  en: "/en",
-  "en-US": "/en-us",
-  "en-GB": "/en-gb",
   es: "/es",
   "es-MX": "/mx",
   "es-CO": "/es/colombia",
   "es-AR": "/es/argentina",
   "es-CL": "/es/chile",
   "es-PE": "/es/peru",
-  "es-ES": "/es/espana",
-  "fr-FR": "/fr",
-  "de-DE": "/de",
   "x-default": "/",
 };
 export const SELETOR_DE_IDIOMA = [
   { href: "/", lang: "pt-BR", label: "Português" },
-  { href: "/en", lang: "en", label: "English" },
   { href: "/es", lang: "es", label: "Español" },
-  { href: "/fr", lang: "fr", label: "Français" },
 ];
 export const LINKS_SEO = [
   { href: "/atendimento-whatsapp", label: "Atendimento WhatsApp" },
@@ -106,7 +98,7 @@ export function metadadosPublicos({
       description: descricao,
       url,
       siteName: nome,
-      locale: idioma === "pt-BR" ? "pt_BR" : idioma === "es" ? "es_ES" : "en_US",
+      locale: idioma === "pt-BR" ? "pt_BR" : idioma === "es" ? "es_419" : "en_US",
       images: [{ url: image, alt: titulo }],
     },
     twitter: { card: "summary_large_image", title, description: descricao, images: [image] },
@@ -119,7 +111,7 @@ export function metadadosDaHome(nome: string, base: string, idioma: IdiomaDoSite
     nome,
     titulo: texto.title,
     descricao: texto.description,
-    caminho: IDIOMAS_PUBLICOS[idioma],
+    caminho: IDIOMAS_PUBLICOS[idioma === "en" ? "pt-BR" : idioma],
     base,
     idioma,
   });
@@ -186,7 +178,7 @@ export function verificacaoDoBuscador(base: string): Metadata["verification"] {
  * físico — nenhum PostalAddress é declarado.
  */
 export const AREA_ATENDIDA = [
-  { "@type": "Country", name: "Brasil" },
+  ...["Brasil", "México", "Colômbia", "Argentina", "Chile", "Peru"].map((name) => ({ "@type": "Country", name })),
   { "@type": "State", name: "São Paulo" },
   ...[
     "São Paulo",
@@ -218,7 +210,7 @@ export function identidadePublica(nome: string, base: string, logoUrl: string | 
       url,
       ...(logoUrl ? { logo: new URL(logoUrl, base).toString() } : {}),
       areaServed: AREA_ATENDIDA,
-      knowsLanguage: ["pt-BR", "en", "es", "fr", "de"],
+      knowsLanguage: ["pt-BR", "es"],
       knowsAbout: [
         "WhatsApp Business API",
         "WhatsApp CRM",
@@ -236,7 +228,7 @@ export function identidadePublica(nome: string, base: string, logoUrl: string | 
           contactType: "customer support",
           url: new URL("/contato", base).toString(),
           ...(oficial ? { telephone: "+1-315-597-0553" } : {}),
-          availableLanguage: ["Portuguese", "English", "Spanish", "French", "German"],
+          availableLanguage: ["Portuguese", "Spanish"],
         },
       ],
       // sameAs liga a marca aos perfis oficiais no Knowledge Graph e nas respostas de IA.
@@ -248,7 +240,7 @@ export function identidadePublica(nome: string, base: string, logoUrl: string | 
       name: nome,
       url,
       publisher: { "@id": `${url}#organization` },
-      inLanguage: ["pt-BR", "en", "es", "fr", "de"],
+      inLanguage: ["pt-BR", "es"],
     },
   ];
 }

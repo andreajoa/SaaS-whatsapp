@@ -605,6 +605,12 @@ jobs:
         inbox-tempo-real.spec.ts
         cadastro-sem-confirmacao-de-email.spec.ts
     steps:
+      # Reserve as portas do ambiente de teste antes que downloads usem uma delas como porta efêmera.
+      - name: Reservar portas do Supabase no runner descartável
+        run: |
+          atuais=$(sysctl -n net.ipv4.ip_local_reserved_ports)
+          sudo sysctl -w "net.ipv4.ip_local_reserved_ports=${atuais:+$atuais,}54320-54329"
+
       - uses: actions/checkout@v7
 
       - uses: ./.github/actions/preparar-node

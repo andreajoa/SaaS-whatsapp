@@ -65,7 +65,7 @@ const TAG = "e2e-tag";
 // Sobe do texto (título) até o container do card pra escopar asserções vizinhas.
 function cardOf(locator: Locator): Locator {
   return locator.locator(
-    "xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' border-border ')][1]",
+    "xpath=ancestor::div[@data-slot='card'][1]",
   );
 }
 

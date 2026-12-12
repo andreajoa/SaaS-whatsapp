@@ -6,11 +6,9 @@ import { redirect } from "next/navigation";
 import {
   ArrowRight,
   Bot,
-  CalendarDays,
   Check,
   History,
   LockKeyhole,
-  MessagesSquare,
   Play,
   QrCode,
   ShieldCheck,
@@ -77,7 +75,8 @@ import { env } from "@/lib/env";
 import { schemaDoSoftware } from "@/lib/marketing/schema-do-produto";
 import { precoLegivelNoMercado, type IdiomaDoSite } from "@/lib/mercado/paises";
 import { textoDoSite } from "@/lib/mercado/textos";
-import { ehBotDeBusca, visitanteAtual } from "@/lib/mercado/visitante";
+import { exemplos } from "@/lib/marketing/conversas";
+import { visitanteAtual } from "@/lib/mercado/visitante";
 import { transcricaoDoVideo, videoDaApresentacao } from "@/lib/marketing/video";
 import { createClient, SESSION_COOKIE_NAME } from "@/lib/supabase/server";
 
@@ -85,19 +84,11 @@ import { createClient, SESSION_COOKIE_NAME } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 
 const vitrineBR = {
-  tamanho: "Temos o 38 em preto e caramelo. Qual você prefere?",
-  agendamento: "Agendado, Ricardo! Te esperamos quinta às 15h.",
-  pix: "Sim! Aceitamos Pix e cartão.",
-  prazo: "Para Campinas, são três dias úteis após o pagamento.",
-  loja: "Oi, sou a Mariana. Vocês têm este modelo em estoque?",
-  clinica: "Boa tarde! Queria marcar uma limpeza esta semana.",
-  curso: "Tem turma de inglês à noite?",
-  aulas: "Sim! Temos aulas às terças e quintas, às 19h. Quer conhecer a turma?",
-  frete: "Para Campinas, são três dias úteis. Quer que eu calcule o frete?",
+
   expediente: "Fim do expediente?",
   titulo: "Atenda pelo WhatsApp 24h.",
   descricao: "A IA responde sobre preços, produtos e horários com as informações da sua empresa. Sua equipe assume quando precisar, com a conversa inteira à mão.",
-  painel: "Experimente mudar a etapa do atendimento do Ricardo no funil.",
+
   contato: "Tirar dúvidas pelo WhatsApp ↗",
   provedor: "O consumo de IA é pago ao provedor escolhido.",
   condicoes: `Cartão obrigatório para iniciar o teste. A assinatura é cobrada automaticamente após ${DIAS_DE_TRIAL} dias, salvo cancelamento. Consumo de IA à parte.`,
@@ -128,16 +119,6 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
 
   const [origem, marca] = await Promise.all([visitanteAtual(), marcaDaSaida(null)]);
   const escolhido = (await params)?.idioma;
-  if (!escolhido) {
-    const h = await import("next/headers").then((mod) => mod.headers());
-    if (!ehBotDeBusca(h.get("user-agent"))) {
-      if (origem.pais === "GB") redirect("/en-gb");
-      if (origem.pais === "US") redirect("/en-us");
-      if (!origem.pais && origem.idioma === "en") {
-        redirect(h.get("accept-language")?.toLowerCase().startsWith("en-gb") ? "/en-gb" : "/en-us");
-      }
-    }
-  }
 
   const idioma: IdiomaDoSite = escolhido === "en" || escolhido === "es" ? escolhido : "pt-BR";
   const visitante = { ...origem, idioma };
@@ -192,32 +173,15 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
     demonstracaoTexto: t("Experimente mudar a etapa deste contato no exemplo acima."),
   };
 
-  const cenarioLoja: CenarioDaDemonstracao = {
-    nome: "Mariana",
-    perfil: t("Cliente da loja"),
-    pergunta: t("Oi! Vocês têm este modelo em estoque?"),
-    resposta: t("Oi, Mariana! Temos sim. Posso te ajudar a escolher o tamanho?"),
-    segunda: t("Pode sim! Estou procurando o tamanho 38."),
-    proximoTexto: t("Confirmar o tamanho e acompanhar a decisão."),
-    documentos: [t("Produtos e serviços"), t("Prazos e entregas"), t("Trocas e devoluções")],
+  const demo = exemplos[br ? "pt" : "es"];
+  const [perfil, pergunta, resposta, segunda, proximoTexto, guia, albuns, fotos, passaporte, impressao, download] = demo.painel;
+  const cenarioEstudio: CenarioDaDemonstracao = {
+    nome: "Beatriz", perfil, pergunta, resposta, segunda, proximoTexto,
+    documentos: [guia, albuns, fotos],
     outros: [
-      { nome: "Pedro", ultima: t("Qual o prazo de entrega para Campinas?") },
-      { nome: "Camila", ultima: t("Vocês aceitam Pix?") },
-      { nome: "Lucas", ultima: t("Quero trocar o tamanho do pedido.") },
-    ],
-  };
-  const cenarioClinica: CenarioDaDemonstracao = {
-    nome: "Ricardo",
-    perfil: t("Paciente da clínica"),
-    pergunta: t("Boa tarde! Queria marcar uma limpeza. Tem horário esta semana?"),
-    resposta: t("Boa tarde, Ricardo! Temos quinta às 15h ou sexta às 10h. Qual fica melhor?"),
-    segunda: t("Quinta às 15h, por favor."),
-    proximoTexto: t("Confirmar a consulta e enviar o lembrete na véspera."),
-    documentos: [t("Tratamentos e valores"), t("Convênios aceitos"), t("Preparo e horários")],
-    outros: [
-      { nome: "Juliana", ultima: t("Vocês atendem convênio?") },
-      { nome: "Fernanda", ultima: t("Preciso remarcar minha consulta.") },
-      { nome: "Bruno", ultima: t("Qual o endereço da clínica?") },
+      { nome: "Juliana", ultima: passaporte },
+      { nome: "Fernanda", ultima: impressao },
+      { nome: "Bruno", ultima: download },
     ],
   };
 
@@ -232,53 +196,15 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
     previewUmTitulo: t("O próximo passo fica à vista"),
     previewDoisRotulo: t("Agentes de IA"),
     previewDoisTitulo: t("O conhecimento é da sua empresa."),
-    slides: [
-      {
-        titulo: t("Comércio e e-commerce"),
-        contato: "Mariana",
-        status: t("Cliente da loja"),
-        bolhas: [
-          { role: "in", text: cenarioLoja.pergunta },
-          { role: "out", text: cenarioLoja.resposta },
-          { role: "in", text: cenarioLoja.segunda },
-          {
-            role: "out",
-            text: br ? vitrineBR.tamanho : cenarioLoja.proximoTexto,
-            link: t("Produtos e serviços"),
-          },
-        ],
-      },
-      {
-        titulo: t("Clínicas e saúde"),
-        contato: "Ricardo",
-        status: t("Paciente da clínica"),
-        bolhas: [
-          { role: "in", text: cenarioClinica.pergunta },
-          { role: "out", text: cenarioClinica.resposta },
-          { role: "in", text: cenarioClinica.segunda },
-          {
-            role: "out",
-            text: br ? vitrineBR.agendamento : cenarioClinica.proximoTexto,
-            link: t("Agendamento com Google Agenda e Meet."),
-          },
-        ],
-      },
-      {
-        titulo: t("Serviços e B2B"),
-        contato: "Camila",
-        status: t("Conversa atribuída à equipe"),
-        bolhas: [
-          { role: "in", text: t("Vocês aceitam Pix?") },
-          { role: "out", text: br ? vitrineBR.pix : t("O histórico acompanha a conversa quando ela passa da IA para a equipe.") },
-          { role: "in", text: t("Qual o prazo de entrega para Campinas?") },
-          {
-            role: "out",
-            text: br ? vitrineBR.prazo : t("Qualifique os contatos e mantenha o próximo passo visível para o time."),
-            link: t("CRM e funil de vendas"),
-          },
-        ],
-      },
-    ],
+    slides: demo.abertura.map(([contato, titulo, inicio, retorno, pedido, fim]) => ({
+      contato, titulo, status: titulo,
+      bolhas: [
+        { role: "in", text: inicio },
+        { role: "out", text: retorno },
+        { role: "in", text: pedido },
+        { role: "out", text: fim },
+      ],
+    })),
   };
 
   const textosRecursosInterativos: TextosRecursosInterativos = {
@@ -294,67 +220,37 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
         rotulo: t("Agentes de IA"),
         titulo: t("O conhecimento é da sua empresa."),
         descricao: t("Configure instruções, base de conhecimento e quando pedir ajuda ao time."),
-        mensagens: [
-          cenarioLoja.pergunta,
-          cenarioLoja.resposta,
-          cenarioLoja.segunda,
-          cenarioLoja.proximoTexto,
-        ],
+        mensagens: demo.recursos[0],
       },
       {
         rotulo: t("Multiatendimento"),
         titulo: t("Um histórico para o time inteiro"),
         descricao: t("O histórico acompanha a conversa quando ela passa da IA para a equipe."),
-        mensagens: [
-          t("Quero trocar o tamanho do pedido."),
-          t("Uma pessoa assume com contexto"),
-          t("Qual o prazo de entrega para Campinas?"),
-          t("Todos acompanham o que já foi conversado."),
-        ],
+        mensagens: demo.recursos[1],
       },
       {
         rotulo: t("CRM e funil de vendas"),
         titulo: t("A conversa tem um próximo passo."),
         descricao: t("Organize os contatos e acompanhe as oportunidades."),
-        mensagens: [
-          t("Vocês aceitam Pix?"),
-          t("Em atendimento"),
-          t("Proposta"),
-          t("Concluído"),
-        ],
+        mensagens: demo.recursos[2],
       },
       {
         rotulo: t("Agenda"),
         titulo: t("Agendamento com Google Agenda e Meet."),
         descricao: t("Organize o primeiro contato e encaminhe dúvidas para a equipe responsável."),
-        mensagens: [
-          cenarioClinica.pergunta,
-          cenarioClinica.resposta,
-          cenarioClinica.segunda,
-          cenarioClinica.proximoTexto,
-        ],
+        mensagens: demo.recursos[3],
       },
       {
         rotulo: t("Follow-up automático"),
         titulo: t("A dúvida chega. A conversa continua."),
         descricao: t("Qualifique os contatos e mantenha o próximo passo visível para o time."),
-        mensagens: [
-          t("Vocês atendem convênio?"),
-          t("Convênios aceitos"),
-          t("Preciso remarcar minha consulta."),
-          t("Confirmar a consulta e enviar o lembrete na véspera."),
-        ],
+        mensagens: demo.recursos[4],
       },
       {
         rotulo: t("API, webhooks e MCP"),
         titulo: t("Conecte qualquer sistema."),
         descricao: t("Lojas, APIs e webhooks para trazer mais contexto ao atendimento."),
-        mensagens: [
-          t("Produtos e serviços"),
-          t("Prazos e entregas"),
-          t("Trocas e devoluções"),
-          t("O contexto acompanha cada proposta."),
-        ],
+        mensagens: demo.recursos[5],
       },
     ],
   };
@@ -416,10 +312,10 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
         resumo: t("Produtos e serviços"),
         titulo: t("A dúvida chega. A conversa continua."),
         texto: t("Reúna perguntas sobre produtos, pedidos e entregas com o contexto da sua loja."),
-        gatilho: br ? vitrineBR.loja : t("Vocês aceitam Pix?"),
+        gatilho: demo.segmentos[0][0],
         passo1: t("Cliente da loja"),
-        resposta: t("Oi, Mariana! Temos sim. Posso te ajudar a escolher o tamanho?"),
-        passo3: t("Confirmar o tamanho e acompanhar a decisão."),
+        resposta: demo.segmentos[0][1],
+        passo3: demo.segmentos[0][2],
         categorias: `${t("Produtos e serviços")} · ${t("Prazos e entregas")} · ${t("Trocas e devoluções")}`,
         beneficios: [
           { titulo: t("Agentes de IA"), texto: t("O conhecimento é da sua empresa.") },
@@ -435,10 +331,10 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
         resumo: t("Agenda"),
         titulo: t("Mais atenção a quem precisa agendar."),
         texto: t("Organize o primeiro contato e encaminhe dúvidas para a equipe responsável."),
-        gatilho: br ? vitrineBR.clinica : t("Vocês atendem convênio?"),
+        gatilho: demo.segmentos[1][0],
         passo1: t("Paciente da clínica"),
-        resposta: t("Boa tarde, Ricardo! Temos quinta às 15h ou sexta às 10h. Qual fica melhor?"),
-        passo3: t("Confirmar a consulta e enviar o lembrete na véspera."),
+        resposta: demo.segmentos[1][1],
+        passo3: demo.segmentos[1][2],
         categorias: `${t("Tratamentos e valores")} · ${t("Convênios aceitos")} · ${t("Preparo e horários")}`,
         beneficios: [
           { titulo: t("Agenda"), texto: t("Agendamento com Google Agenda e Meet.") },
@@ -454,10 +350,10 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
         resumo: t("Do interessado à matrícula."),
         titulo: t("Do interesse à próxima conversa."),
         texto: t("Centralize dúvidas sobre cursos e acompanhe os interessados pelo funil."),
-        gatilho: br ? vitrineBR.curso : t("Qual o endereço da clínica?"),
+        gatilho: demo.segmentos[2][0],
         passo1: t("Novo contato"),
-        resposta: br ? vitrineBR.aulas : t("Configure instruções, base de conhecimento e quando pedir ajuda ao time."),
-        passo3: t("Organize os contatos e acompanhe as oportunidades."),
+        resposta: demo.segmentos[2][1],
+        passo3: demo.segmentos[2][2],
         categorias: `${t("Conversas")} · ${t("Agentes de IA")} · ${t("Funil de vendas")}`,
         beneficios: [
           { titulo: t("Campanhas"), texto: t("Avisos e promoções para listas segmentadas.") },
@@ -473,10 +369,10 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
         resumo: t("CRM e funil de vendas"),
         titulo: t("O contexto acompanha cada proposta."),
         texto: t("Qualifique os contatos e mantenha o próximo passo visível para o time."),
-        gatilho: t("Qual o prazo de entrega para Campinas?"),
+        gatilho: demo.segmentos[3][0],
         passo1: t("Em atendimento"),
-        resposta: br ? vitrineBR.frete : t("O histórico acompanha a conversa quando ela passa da IA para a equipe."),
-        passo3: t("Cada negociação no seu lugar."),
+        resposta: demo.segmentos[3][1],
+        passo3: demo.segmentos[3][2],
         categorias: `${t("Multiatendimento")} · ${t("CRM e funil de vendas")} · ${t("Follow-up automático")}`,
         beneficios: [
           { titulo: t("IA e pessoas, na mesma conversa"), texto: t("Uma pessoa assume com contexto") },
@@ -488,36 +384,6 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
     ],
   };
 
-  const proofItens = [
-    {
-      foto: "/media/atenza/segmento-comercio.webp",
-      tag: t("Comércio e e-commerce"),
-      canal: "WHATSAPP",
-      quote: cenarioLoja.pergunta,
-      nota: t("Agentes de IA"),
-    },
-    {
-      foto: "/media/atenza/segmento-clinica.webp",
-      tag: t("Clínicas e saúde"),
-      canal: t("Agenda"),
-      quote: cenarioClinica.pergunta,
-      nota: t("Agendamento com Google Agenda e Meet."),
-    },
-    {
-      foto: "/media/atenza/segmento-educacao.webp",
-      tag: t("Educação"),
-      canal: "CRM",
-      quote: t("Do interesse à próxima conversa."),
-      nota: t("Funil de vendas"),
-    },
-    {
-      foto: "/media/atenza/segmento-servicos.webp",
-      tag: t("Serviços e B2B"),
-      canal: t("Multiatendimento"),
-      quote: t("O contexto acompanha cada proposta."),
-      nota: t("Um histórico para o time inteiro"),
-    },
-  ];
 
   const faqHome = [
     {
@@ -677,292 +543,7 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
           </section>
         </div>
 
-        {br ? <ConversaEmCena /> : <>
-        {/* 2. FlowNexa Proof Strip Continuous Ticker */}
-        <section className={styles.proofStrip} aria-label={t("No ritmo do seu negócio.")}>
-          <div className={styles.proofLead}>
-            {t("WhatsApp, IA e CRM para negócios reais")}
-          </div>
-          <div className={styles.proofWindow}>
-            <div className={styles.proofTrack}>
-              {[0, 1].map((dup) => (
-                <div className={styles.proofGroup} key={dup} aria-hidden={dup === 1}>
-                  {proofItens.map((item) => (
-                    <article className={styles.proofItem} key={`${dup}-${item.tag}`}>
-                      <Image
-                        className={styles.proofPhoto}
-                        src={item.foto}
-                        alt={dup === 0 ? item.tag : ""}
-                        width={58}
-                        height={58}
-                      />
-                      <div className={styles.proofInfo}>
-                        <div className={styles.proofMeta}>
-                          <strong>{item.tag}</strong>
-                          <span>{item.canal}</span>
-                        </div>
-                        <div className={styles.proofQuote}>{item.quote}</div>
-                        <div className={styles.proofNote}>{item.nota} →</div>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 3. FlowNexa Conversion Section + 3-Device Workflow Stage */}
-        <section className={styles.conversionSection} aria-labelledby="conversion-title">
-          <span className={`${styles.conversionShape} ${styles.conversionShapeLeft}`} aria-hidden />
-          <span className={`${styles.conversionShape} ${styles.conversionShapeRight}`} aria-hidden />
-          <div className={styles.conversionInner}>
-            <div className={styles.conversionPill}>
-              <span className={styles.conversionShield} aria-hidden>
-                ✦
-              </span>
-              <strong>{t("WhatsApp oficial")}</strong>
-              <span>{t("Conexão pela API oficial do WhatsApp, da Meta.")}</span>
-            </div>
-            <h2 id="conversion-title">
-              {t("Veja o atendimento acontecer.")}
-              <span>{t("Da primeira mensagem ao próximo passo da venda.")}</span>
-            </h2>
-            <p className={styles.conversionDescription}>
-              {t(
-                "A IA ajuda no repetitivo. Sua equipe entra com atenção, contexto e autonomia quando o cliente precisa.",
-              )}
-            </p>
-            <div className={styles.conversionActions}>
-              <Link href="/signup" className={styles.button}>
-                {t("Criar conta")}
-                <ArrowRight size={17} aria-hidden />
-              </Link>
-              <a href="#como-funciona" className={styles.buttonOutline}>
-                {t("Explore o produto")}
-              </a>
-            </div>
-            <div className={styles.conversionAssurances}>
-              <span>
-                <Check size={17} aria-hidden />
-                {t("Seu número de WhatsApp continua o mesmo")}
-              </span>
-              <span>
-                <Check size={17} aria-hidden />
-                {trial}
-              </span>
-              <span>
-                <Check size={17} aria-hidden />
-                {t("O controle continua com você")}
-              </span>
-            </div>
-          </div>
-        </section>
-
-        {/* 4. Three-Device Workflow Showcase + Dark Integration Band */}
-        <section
-          className={styles.workflowShowcase}
-          aria-label={t("Veja o atendimento acontecer.")}
-        >
-          <div className={styles.workflowStage}>
-            <div className={styles.workflowArc} aria-hidden />
-            <div className={styles.workflowDevices}>
-              <div className={`${styles.workflowDevice} ${styles.workflowDeviceLeft}`}>
-                <div className={styles.workflowUser}>
-                  <span className={styles.workflowUserIcon}>M</span>
-                  <span>
-                    <b>Mariana</b>
-                    <small>{t("Cliente da loja")}</small>
-                  </span>
-                </div>
-                <div className={styles.workflowChat}>
-                  <div className={styles.workflowLine}>{cenarioLoja.pergunta}</div>
-                  <div className={`${styles.workflowLine} ${styles.workflowAnswer}`}>
-                    <span className={styles.workflowKeyword}>{t("Agentes de IA")}:</span>{" "}
-                    {cenarioLoja.resposta}
-                  </div>
-                </div>
-              </div>
-
-              <div className={`${styles.workflowDevice} ${styles.workflowDeviceCenter}`}>
-                <div className={styles.workflowUser}>
-                  <span className={styles.workflowUserIcon}>R</span>
-                  <span>
-                    <b>Ricardo</b>
-                    <small>{t("Paciente da clínica")}</small>
-                  </span>
-                </div>
-                <div className={styles.workflowChat}>
-                  <div className={`${styles.workflowLine} ${styles.workflowAnswer}`}>
-                    {cenarioClinica.resposta}
-                  </div>
-                  <div className={styles.workflowProduct}>
-                    <div className={styles.workflowPromo}>
-                      24/7 <small>{t("WhatsApp oficial")}</small>
-                    </div>
-                    <p>{cenarioClinica.proximoTexto}</p>
-                    <span className={styles.workflowProductTag}>{t("Agenda")} →</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className={`${styles.workflowDevice} ${styles.workflowDeviceRight}`}>
-                <div className={styles.workflowUser}>
-                  <span className={styles.workflowUserIcon}>✓</span>
-                  <span>
-                    <b>{t("Sua equipe")}</b>
-                    <small>{t("Funil de vendas")}</small>
-                  </span>
-                </div>
-                <div className={styles.workflowFollowup}>
-                  <div className={styles.workflowLine}>{t("Uma pessoa assume com contexto")}</div>
-                  <div className={styles.workflowLine}>
-                    {t("O próximo passo fica à vista")}
-                  </div>
-                  <div className={styles.workflowGreen}>{t("Concluído")} ✓</div>
-                </div>
-              </div>
-            </div>
-
-            <div className={`${styles.workflowFloat} ${styles.workflowFloatA}`}>
-              <span className={styles.workflowFicon} aria-hidden>
-                <MessagesSquare size={20} />
-              </span>
-              <span>
-                <strong>{t("Multiatendimento")}</strong>
-                <small>{t("Um histórico para o time inteiro")}</small>
-              </span>
-            </div>
-            <div className={`${styles.workflowFloat} ${styles.workflowFloatB}`}>
-              <span className={styles.workflowFicon} aria-hidden>
-                <Bot size={20} />
-              </span>
-              <span>
-                <strong>{t("Agentes de IA")}</strong>
-                <small>{t("O conhecimento é da sua empresa.")}</small>
-              </span>
-            </div>
-            <div className={`${styles.workflowFloat} ${styles.workflowFloatC}`}>
-              <span className={styles.workflowFicon} aria-hidden>
-                <CalendarDays size={20} />
-              </span>
-              <span>
-                <strong>{t("Agenda")}</strong>
-                <small>{t("Agendamento com Google Agenda e Meet.")}</small>
-              </span>
-            </div>
-            <div className={`${styles.workflowFloat} ${styles.workflowFloatD}`}>
-              <span className={styles.workflowFicon} aria-hidden>
-                <SquareKanban size={20} />
-              </span>
-              <span>
-                <strong>{t("Funil de vendas")}</strong>
-                <small>{t("Cada negociação no seu lugar.")}</small>
-              </span>
-            </div>
-          </div>
-
-          <div className={styles.integrationBand}>
-            <p>{t("Conecte o que sua operação já usa.")}</p>
-            <div className={styles.integrationList}>
-              <span>WhatsApp Cloud API</span>
-              <span>Shopify</span>
-              <span>WooCommerce</span>
-              <span>Nuvemshop</span>
-              <span>Google Calendar</span>
-              <span>Webhooks</span>
-              <span>API &amp; MCP</span>
-            </div>
-          </div>
-        </section>
-
-        {/* 5. FlowNexa Goldmine Headline + 3 Neo-Brutalist Evidence Cards */}
-        <section className={styles.goldmineSection} aria-labelledby="goldmine-heading">
-          <h2 id="goldmine-heading">
-            <span className={styles.headlineLine}>
-              {t("Seu WhatsApp")}{" "}
-              <span className={`${styles.headlineLabel} ${styles.headlineLabelFirst}`}>
-                {t("atende na hora.")}
-              </span>
-            </span>
-            <span className={styles.headlineLine}>
-              {t("Sua equipe")}{" "}
-              <span className={`${styles.headlineLabel} ${styles.headlineLabelSecond}`}>
-                {t("fecha com contexto.")}
-              </span>
-            </span>
-          </h2>
-          <p>{t("Organize o atendimento. Dê contexto à equipe. Acompanhe o próximo passo.")}</p>
-        </section>
-
-        <section className={styles.evidenceSection} aria-label={t("Explore o produto")}>
-          <div className={styles.evidenceGrid}>
-            <article className={`${styles.evidenceCard} ${styles.evidenceMint}`}>
-              <div className={styles.evidenceNumber}>24h</div>
-              <h3>{t("IA e pessoas, na mesma conversa")}</h3>
-              <div className={`${styles.evidenceBox} ${styles.evidenceBoxData}`}>
-                <strong>{t("O CONTEXTO")}</strong>
-                <p>{t("O conhecimento é da sua empresa.")}</p>
-              </div>
-              <div className={`${styles.evidenceBox} ${styles.evidenceBoxProblem}`}>
-                <strong>
-                  <span className={styles.problemSymbol}>✕</span> {t("O PROBLEMA")}
-                </strong>
-                <p>{t("Sem resposta rápida, o interessado esfria e procura outro lugar.")}</p>
-              </div>
-              <div className={`${styles.evidenceBox} ${styles.evidenceBoxSolution}`}>
-                <strong>
-                  <span className={styles.solutionSymbol}>✓</span> {t("COM A PLATAFORMA")}
-                </strong>
-                <p>{t("Configure instruções, base de conhecimento e quando pedir ajuda ao time.")}</p>
-              </div>
-            </article>
-
-            <article className={`${styles.evidenceCard} ${styles.evidenceGold}`}>
-              <div className={styles.evidenceNumber}>1×</div>
-              <h3>{t("Um histórico para o time inteiro")}</h3>
-              <div className={`${styles.evidenceBox} ${styles.evidenceBoxData}`}>
-                <strong>{t("O CONTEXTO")}</strong>
-                <p>{t("Todos acompanham o que já foi conversado.")}</p>
-              </div>
-              <div className={`${styles.evidenceBox} ${styles.evidenceBoxProblem}`}>
-                <strong>
-                  <span className={styles.problemSymbol}>✕</span> {t("O PROBLEMA")}
-                </strong>
-                <p>{t("Um celular na mão de uma pessoa só trava o time inteiro.")}</p>
-              </div>
-              <div className={`${styles.evidenceBox} ${styles.evidenceBoxSolution}`}>
-                <strong>
-                  <span className={styles.solutionSymbol}>✓</span> {t("COM A PLATAFORMA")}
-                </strong>
-                <p>{t("O histórico acompanha a conversa quando ela passa da IA para a equipe.")}</p>
-              </div>
-            </article>
-
-            <article className={`${styles.evidenceCard} ${styles.evidenceTeal}`}>
-              <div className={styles.evidenceNumber}>100%</div>
-              <h3>{t("O próximo passo fica à vista")}</h3>
-              <div className={`${styles.evidenceBox} ${styles.evidenceBoxData}`}>
-                <strong>{t("O CONTEXTO")}</strong>
-                <p>{t("A conversa tem um próximo passo.")}</p>
-              </div>
-              <div className={`${styles.evidenceBox} ${styles.evidenceBoxProblem}`}>
-                <strong>
-                  <span className={styles.problemSymbol}>✕</span> {t("O PROBLEMA")}
-                </strong>
-                <p>{t("Conversas soltas viram propostas esquecidas no fim da semana.")}</p>
-              </div>
-              <div className={`${styles.evidenceBox} ${styles.evidenceBoxSolution}`}>
-                <strong>
-                  <span className={styles.solutionSymbol}>✓</span> {t("COM A PLATAFORMA")}
-                </strong>
-                <p>{t("Organize os contatos e acompanhe as oportunidades.")}</p>
-              </div>
-            </article>
-          </div>
-        </section>
-
-        </>}
+        <ConversaEmCena espanhol={idioma === "es"} />
         {/* 6. Editorial Proof Card — "O que é a Atenza?" (SEO / GEO / Human Clarity) */}
         <section className={styles.oQueE} aria-labelledby="o-que-e">
           <div className={styles.oQueECard}>
@@ -994,9 +575,9 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
           <div className={styles.container}>
             <div className={styles.centerHeading}>
               <h2>{t("Explore o produto")}</h2>
-              <p>{br ? vitrineBR.painel : t("Experimente mudar a etapa deste contato no exemplo acima.")}</p>
+              <p>{demo.instrucao}</p>
             </div>
-            <ProdutoDemonstracao textos={produto} cenario={cenarioClinica} marca={marca.nome} />
+            <ProdutoDemonstracao textos={produto} cenario={cenarioEstudio} marca={marca.nome} />
             <div className={styles.productBenefits}>
               <div>
                 <History size={22} aria-hidden />

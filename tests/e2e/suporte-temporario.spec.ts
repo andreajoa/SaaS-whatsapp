@@ -39,6 +39,25 @@ test("suporte mantém identidade, opera B e encerra sem misturar A; readonly/exp
    if(request.method()==="POST" && ["/login","/app/settings/tenant"].includes(new URL(request.url()).pathname)) knownServerActions.add(request);
   });
   context.on("requestfinished", request => pendingMutations.delete(request));
+  // Uma troca de organização navega imediatamente após a resposta. O Chromium
+  // pode encerrar a página antes do evento requestfinished. Esses endpoints
+  // JSON não fazem streaming e só respondem após confirmar a operação.
+  context.on("response", response => {
+   const request = response.request();
+   if (!pendingMutations.has(request) || request.method() !== "POST") return;
+   const path = new URL(response.url()).pathname;
+   if (!/^\/api\/v1\/admin\/(tenants\/[^/]+\/impersonate|impersonate\/end)$/.test(path)) return;
+   if (!response.ok() || !response.headers()["content-type"]?.includes("application/json")) return;
+   // O 200 JSON de end só é emitido após fn_end_support e auditoria.
+   // A navegação pode descartar o corpo mesmo com a transação concluída.
+   if (path === "/api/v1/admin/impersonate/end" && response.status() === 200) {
+    pendingMutations.delete(request);
+    return;
+   }
+   void response.json().then(() => pendingMutations.delete(request)).catch(() => {
+    // Para a abertura, mantenha a exigência de requestfinished sem o corpo.
+   });
+  });
   // Cancelamento após envio não prova que a transação no servidor terminou.
   context.on("requestfailed", request => { if (blockedBeforeSend.has(request)) pendingMutations.delete(request); });
  };
@@ -232,8 +251,8 @@ test("suporte mantém identidade, opera B e encerra sem misturar A; readonly/exp
      blockedBeforeSend.add(request);pendingMutations.delete(request);await route.abort("aborted");
     }else await route.continue();
    })));
-   await expect.poll(()=>pendingMutations.size,{timeout:20000,
-    message:"Mutações enviadas devem concluir antes de fechar contextos ou apagar fixtures"}).toBe(0);
+   await expect.poll(pendingMutationDescriptions,{timeout:20000,
+    message:"Mutações enviadas devem concluir antes de fechar contextos ou apagar fixtures"}).toEqual([]);
    const closing = await Promise.allSettled([
     ...page.context().pages().map(ownedPage => ownedPage.close()),
     ...(second ? [second.close()] : []),

@@ -51,7 +51,7 @@ async function login(page: Page, email: string): Promise<void> {
 /** O estado marcado vem do atributo que o próprio componente escreve. */
 async function marcada(page: Page, nome: string, valor: string): Promise<boolean> {
   return (
-    (await page.getByTestId(`opcao-${nome}-${valor}`).getAttribute("data-marcada")) === "sim"
+    (await page.getByRole("main").getByTestId(`opcao-${nome}-${valor}`).getAttribute("data-marcada")) === "sim"
   );
 }
 

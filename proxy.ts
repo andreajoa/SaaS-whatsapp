@@ -3,7 +3,6 @@ import { cookieSecure } from "@/lib/supabase/cookie-secure";
 import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/lib/env";
 import { isPublicPath } from "@/lib/auth/public-paths";
-import { ehBotDeBusca } from "@/lib/mercado/visitante";
 import {
   verifyImpersonateCookieEdge,
   IMPERSONATE_COOKIE_NAME_EDGE,
@@ -32,20 +31,17 @@ export async function proxy(request: NextRequest) {
   const host = request.headers.get("host") ?? "";
   const isAdminSurface = host.startsWith("admin.") || pathname.startsWith("/admin");
 
-  // Preserve the language selected on an English acquisition page across signup/login.
-  if (request.method === "GET" && /^\/en-(gb|us)(?:\/|$)/.test(pathname)) {
-    const locale = pathname.startsWith("/en-gb") ? "en-gb" : "en-us";
-    response.cookies.set("atenza_market", locale, {
-      path: "/", maxAge: 60 * 60 * 24 * 30, sameSite: "lax", httpOnly: true,
-      secure: request.nextUrl.protocol === "https:",
-    });
-  }
-  if (pathname === "/precos" && request.method === "GET" && !ehBotDeBusca(request.headers.get("user-agent"))) {
-    const locale = request.cookies.get("atenza_market")?.value;
-    const country = request.headers.get("x-vercel-ip-country") ?? request.headers.get("cf-ipcountry");
-    const market = locale === "en-gb" || locale === "en-us" ? locale
-      : country === "GB" ? "en-gb" : country === "US" ? "en-us" : null;
-    if (market) return NextResponse.redirect(new URL(`/${market}/pricing`, request.url), 307);
+  // Preserve query strings from older campaigns. Never redirect API requests or form submissions.
+  if (request.method === "GET" || request.method === "HEAD") {
+    const destino = /^\/en-(gb|us)\/pricing\/?$/.test(pathname) ? "/precos"
+      : /^\/es\/(espana|guias\/crm-whatsapp-espana)\/?$/.test(pathname) ? "/es"
+      : /^\/(?:en(?:-us|-gb)?|us|de|fr)\/?$/.test(pathname) || pathname.startsWith("/en/guides/") ? "/"
+      : null;
+    if (destino) {
+      const url = request.nextUrl.clone();
+      url.pathname = destino;
+      return NextResponse.redirect(url, 308);
+    }
   }
   if (isPublicPath(pathname)) {
     return response;

@@ -70,7 +70,7 @@ const LEAD_NAME = `Carlos Verdade ${ts}`;
  */
 function cardDe(locator: Locator): Locator {
   return locator.locator(
-    "xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' border-border ')][1]",
+    "xpath=ancestor::div[@data-slot='card'][1]",
   );
 }
 

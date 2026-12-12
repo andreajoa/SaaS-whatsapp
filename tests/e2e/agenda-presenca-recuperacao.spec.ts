@@ -141,8 +141,8 @@ async function login(page: Page, email: string) {
   await page.context().clearCookies();
   await page.goto("/login");
   await page.getByLabel(/e-?mail/i).fill(email);
-  await page.getByLabel(/senha/i).fill(password);
-  await page.getByRole("button", { name: /entrar/i }).click();
+  await page.getByLabel(/senha|password/i).fill(password);
+  await page.getByRole("button", { name: /entrar|sign in|log in/i }).click();
   await page.waitForURL(/\/app(?:\/|$)/, { timeout: 60000 });
 }
 async function detail(page: Page, id: string, title: string) {

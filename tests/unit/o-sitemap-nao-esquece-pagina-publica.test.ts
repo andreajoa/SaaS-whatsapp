@@ -43,6 +43,15 @@ const SITEMAP = fs.readFileSync(path.join(RAIZ, "app/sitemap.ts"), "utf8");
  * de "esquecemos".
  */
 const FORA_DO_SITEMAP: Readonly<Record<string, string>> = {
+  us: "campanha americana redirecionada à home",
+  de: "campanha alemã redirecionada à home",
+  fr: "antiga página comercial redirecionada à home",
+  en: "antiga página comercial redirecionada à home",
+  "en-us": "mercado desativado",
+  "en-gb": "mercado desativado",
+  "en-us/pricing": "redireciona para /precos",
+  "en-gb/pricing": "redireciona para /precos",
+  "de/impressum": "documento legal legado preservado sem oferta comercial",
   "403": "página de erro: indexá-la põe erro nosso no resultado de busca",
   "500": "página de erro",
   "503": "página de erro",

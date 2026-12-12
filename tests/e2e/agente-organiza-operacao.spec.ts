@@ -135,12 +135,12 @@ async function agenteChama(
  * ⚠️ `filter({ hasText }).last()` NÃO SERVE, e isso custou uma rodada: o
  * `.last()` devolve o `<div>` MAIS INTERNO que casa — o próprio título — e a
  * asserção passa a procurar "Ativa" dentro de um elemento que só tem o nome.
- * Subir pelo ancestral com a borda do Card é o que devolve a peça que o usuário
+ * Subir pelo ancestral identificado como Card é o que devolve a peça que o usuário
  * enxerga como um cartão. Mesmo recurso do spec irmão de SSRF.
  */
 function cardDe(locator: Locator): Locator {
   return locator.locator(
-    "xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' border-border ')][1]",
+    "xpath=ancestor::div[@data-slot='card'][1]",
   );
 }
 

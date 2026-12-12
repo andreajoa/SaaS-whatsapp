@@ -39,10 +39,6 @@ import type { IdiomaDoSite } from "./paises";
 export const INGLES_DA_VITRINE: Readonly<Record<string, string>> = {
   "Disponível em": "Available in",
   países: "countries",
-  "A mesma plataforma que atende empresas no México, na Espanha e na Argentina.":
-    "The same platform serving businesses in Mexico, Spain and Argentina.",
-  "Cada país tem página, idioma e preço do próprio mercado. Compare: aqui no Brasil, o mesmo plano sai pelo menor preço.":
-    "Each country has its own page, language and local price. Compare: here in Brazil, the same plan has the lowest price.",
   "Cada país tem página, idioma e preço do próprio mercado.":
     "Each country has its own page, language and local price.",
   "Menor preço": "Lowest price",
@@ -69,23 +65,10 @@ export const INGLES_DA_VITRINE: Readonly<Record<string, string>> = {
   "Empresa cadastrada no Reclame Aqui — abrir página":
     "Company registered on Reclame Aqui — open page",
   "Trocas e devoluções": "Exchanges and returns",
-  "Qual o prazo de entrega para Campinas?": "How long does delivery to Campinas take?",
-  "Vocês aceitam Pix?": "Do you accept Pix?",
-  "Quero trocar o tamanho do pedido.": "I'd like to change the size on my order.",
   "Paciente da clínica": "Clinic patient",
-  "Boa tarde! Queria marcar uma limpeza. Tem horário esta semana?":
-    "Good afternoon! I'd like to book a cleaning. Any openings this week?",
-  "Boa tarde, Ricardo! Temos quinta às 15h ou sexta às 10h. Qual fica melhor?":
-    "Good afternoon, Ricardo! We have Thursday at 3 pm or Friday at 10 am. Which works better?",
-  "Quinta às 15h, por favor.": "Thursday at 3 pm, please.",
-  "Confirmar a consulta e enviar o lembrete na véspera.":
-    "Confirm the appointment and send a reminder the day before.",
   "Tratamentos e valores": "Treatments and prices",
   "Convênios aceitos": "Accepted insurance plans",
   "Preparo e horários": "Preparation and hours",
-  "Vocês atendem convênio?": "Do you take insurance?",
-  "Preciso remarcar minha consulta.": "I need to reschedule my appointment.",
-  "Qual o endereço da clínica?": "What's the clinic's address?",
   "API, webhooks e MCP": "API, webhooks and MCP",
   Advocacia: "Law firms",
   Agenda: "Scheduling",
@@ -187,7 +170,6 @@ export const INGLES_DA_VITRINE: Readonly<Record<string, string>> = {
   // ── O olho do hero, com o nicho que alterna ───────────────────────────
 
   // ── A faixa de benefícios do topo ──────────────────────────────────────
-  "Seu número de WhatsApp continua o mesmo": "Your WhatsApp number stays the same",
 
   // ── O problema ─────────────────────────────────────────────────────────
 
@@ -314,10 +296,6 @@ export const INGLES_DA_VITRINE: Readonly<Record<string, string>> = {
   "Histórico compartilhado": "Shared history",
   "Cliente da loja": "Store customer",
   "Sua equipe": "Your team",
-  "Oi! Vocês têm este modelo em estoque?": "Hi! Do you have this model in stock?",
-  "Oi, Mariana! Temos sim. Posso te ajudar a escolher o tamanho?":
-    "Hi, Mariana! We do. Can I help you choose a size?",
-  "Pode sim! Estou procurando o tamanho 38.": "Yes, please! I'm looking for size 38.",
   "Escreva uma mensagem...": "Write a message...",
   "Demonstração interativa com dados fictícios. Nenhuma mensagem é enviada.":
     "Interactive demo with fictional data. No messages are sent.",
@@ -339,7 +317,6 @@ export const INGLES_DA_VITRINE: Readonly<Record<string, string>> = {
   Proposta: "Proposal",
   Concluído: "Completed",
   "Próximo passo": "Next step",
-  "Confirmar o tamanho e acompanhar a decisão.": "Confirm the size and follow up on the decision.",
   "Mover para": "Move to",
   "Experimente mudar a etapa deste contato no exemplo acima.":
     "Try moving this contact to another stage in the example above.",
@@ -385,8 +362,6 @@ export const INGLES_DA_VITRINE: Readonly<Record<string, string>> = {
   "Ver em ação": "See it in action",
   "Conhecer os planos": "Explore pricing",
   "Prévia ilustrativa com dados fictícios": "Illustrative preview with fictional data",
-  "O controle continua com você": "You stay in control",
-  "Veja o atendimento acontecer.": "See support in action.",
   "Da primeira mensagem ao próximo passo da venda.":
     "From the first message to the next sales step.",
   "Um histórico para o time inteiro": "One history for the whole team",
@@ -448,19 +423,6 @@ export const INGLES_DA_VITRINE: Readonly<Record<string, string>> = {
   "Resposta imediata": "Instant reply",
   "Principais recursos no WhatsApp": "Core WhatsApp features",
   "Para quem é a plataforma": "Who it's built for",
-  "WhatsApp, IA e CRM para negócios reais": "WhatsApp, AI and CRM for real businesses",
-  "Seu WhatsApp": "Your WhatsApp",
-  "atende na hora.": "replies right away.",
-  "fecha com contexto.": "closes with context.",
-  "O CONTEXTO": "THE CONTEXT",
-  "O PROBLEMA": "THE PROBLEM",
-  "Sem resposta rápida, o interessado esfria e procura outro lugar.":
-    "Without a fast reply, the prospect loses interest and goes elsewhere.",
-  "COM A PLATAFORMA": "WITH THE PLATFORM",
-  "Um celular na mão de uma pessoa só trava o time inteiro.":
-    "One phone in one person's hand bottlenecks the entire team.",
-  "Conversas soltas viram propostas esquecidas no fim da semana.":
-    "Unorganized chats turn into forgotten quotes by the end of the week.",
   Recomendado: "Recommended",
 };
 

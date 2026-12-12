@@ -28,8 +28,9 @@ export function PaisesDisponiveis({ idioma }: { readonly idioma: IdiomaDoSite })
   const t = (texto: string) => textoDoSite(texto, idioma);
   const nomes = new Intl.DisplayNames([idioma], { type: "region" });
   const comPreco = idioma === "pt-BR";
-  const total = PAGINAS_DE_PAIS.length + 2; // Brasil e França têm páginas próprias.
+  const total = PAGINAS_DE_PAIS.length + 1; // Brasil e os mercados latino-americanos.
 
+  const titulo = comPreco ? "Brasil e América Latina" : "Brasil y América Latina";
   return (
     <section className={styles.mundo} aria-labelledby="paises-disponiveis">
       <div className={styles.cabeca}>
@@ -37,14 +38,10 @@ export function PaisesDisponiveis({ idioma }: { readonly idioma: IdiomaDoSite })
           {t("Disponível em")} {total} {t("países")}
         </p>
         <h2 id="paises-disponiveis">
-          {t("A mesma plataforma que atende empresas no México, na Espanha e na Argentina.")}
+          {titulo}
         </h2>
         <p>
-          {comPreco
-            ? t(
-                "Cada país tem página, idioma e preço do próprio mercado. Compare: aqui no Brasil, o mesmo plano sai pelo menor preço.",
-              )
-            : t("Cada país tem página, idioma e preço do próprio mercado.")}
+          {t("Cada país tem página, idioma e preço do próprio mercado.")}
         </p>
       </div>
       <ul className={styles.paises}>
@@ -77,16 +74,7 @@ export function PaisesDisponiveis({ idioma }: { readonly idioma: IdiomaDoSite })
             </li>
           );
         })}
-        <li>
-          <Link href="/fr" hrefLang="fr-FR">
-            <span className={styles.codigo}>FR</span>
-            <strong>{nomes.of("FR")}</strong>
-            <span className={styles.preco} lang="fr">
-              {new Intl.DisplayNames(["fr"], { type: "language" }).of("fr")}
-            </span>
-            <ArrowUpRight size={17} aria-hidden className={styles.seta} />
-          </Link>
-        </li>
+
       </ul>
     </section>
   );

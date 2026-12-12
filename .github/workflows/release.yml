@@ -22,6 +22,8 @@ on:
   workflow_dispatch: {}
   push:
     branches: [main]
+    # Só a remoção de fragmentos pode originar uma tag. O fluxo manual continua disponível.
+    paths: [".changes/**"]
 
 # O GITHUB_TOKEN aqui só clona e lê. Todo escopo de escrita vem do App, o que
 # mantém `tests/unit/workflows-tem-permissions.test.ts` sem entrada nova.

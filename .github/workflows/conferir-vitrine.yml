@@ -11,25 +11,57 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 5200c55c0d633617af7f34deac7cb0bfc7bc5894
+          ref: e81f4384da588afcafbde140ee439b559c2a5087
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Conferir domínio publicado
+      - name: Conferir cenas
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: local
+          SUPABASE_SERVICE_ROLE_KEY: local
+          NEXT_PUBLIC_APP_URL: https://atenza.online
+          STRIPE_SECRET_KEY: sk_test_local
+          STRIPE_PRICE_ESSENCIAL: price_local
         run: |
+          pnpm exec next dev -H 127.0.0.1 -p 3491 &
+          curl --retry 15 --retry-connrefused --retry-delay 2 -sS -o /dev/null http://127.0.0.1:3491/
           mkdir capturas
           node <<'JS'
           const { chromium, expect } = require('@playwright/test');
           (async()=>{
             const b=await chromium.launch({channel:'chrome'});
             try {
+              const ctx=await b.newContext({locale:"en-US",reducedMotion:'reduce',extraHTTPHeaders:{"cf-ipcountry":"US"}});
+              const base='http://127.0.0.1:3491';
+              const tab=await ctx.newPage();
+              for(const path of ['/','/es']){
+                await tab.goto(base+path,{waitUntil:'domcontentloaded'});
+                await expect(tab).toHaveURL(base+path);
+                const countries=tab.locator('section[aria-labelledby="paises-disponiveis"] li');
+                await expect(countries).toHaveCount(6);
+                console.log(path,await countries.allTextContents());
+                await expect(tab.locator('a[href="/fr"],a[href="/de"],a[href="/us"],a[href="/es/espana"],a[href="/en"]')).toHaveCount(0);
+                const tabs=tab.locator('main [role=tablist]').first().getByRole('tab');
+                await expect(tabs).toHaveCount(3);
+                for(const [i,word] of (path==='/'?['bolo','cabelo','cachorro']:['pastel','corte','perros']).entries()){
+                  await tabs.nth(i).click();
+                  await expect(tab.locator('main')).toContainText(word);
+                  await tab.screenshot({path:'capturas/chat'+(path==='/'?'BR':'ES')+i+'.png'});
+                }
+              }
+              for(const path of ['/fr','/us','/en-us','/de','/en-gb','/es/espana']){
+                const r=await ctx.request.get(base+path,{maxRedirects:0});
+                console.log(path,r.status(),r.headers().location);
+                expect(r.status()).toEqual(308);
+              }
+              await ctx.close();
               for (const [width,height,reducedMotion] of [[1440,900,'no-preference'],[390,844,'no-preference'],[320,620,'reduce']]){
-                const p=await b.newPage({viewport:{width,height},reducedMotion,locale:'pt-BR',userAgent:'Mozilla/5.0 (compatible; Atenza-WhatsApp-QA/1.0; +https://atenza.online/)'});
-                await p.goto('https://atenza.online/',{waitUntil:'domcontentloaded'});
-                console.log(p.url(), await p.title());
+                const p=await b.newPage({viewport:{width,height},reducedMotion,locale:'pt-BR'});
+                await p.goto('http://127.0.0.1:3491/',{waitUntil:'domcontentloaded'});
                 await p.screenshot({path:'capturas/topo'+width+'.png'});
                 const scene=p.locator('section[aria-labelledby="conversa-titulo"]');
                 await expect(scene).toBeAttached();
@@ -49,9 +81,7 @@ jobs:
                 await expect(p.locator('main')).toContainText('Teste por 7 dias com cartão',{timeout:45000});
                 await p.screenshot({path:'capturas/planos'+width+'.png'});
                 await p.locator('main a[href="/signup"]').first().click();
-                await p.waitForURL('https://atenza.online/signup',{timeout:25000});
-                await expect(p.locator('input[type="password"]').first()).toBeVisible();
-                console.log('cadastro',p.url(),await p.title());
+                await expect(p.locator('body')).toContainText('informe o cartão para iniciar o teste de 7 dias',{timeout:45000});
                 await expect(p.locator('input[type="email"]').first()).toBeVisible();
                 await p.screenshot({path:'capturas/cadastro'+width+'.png'});
                 await p.close();

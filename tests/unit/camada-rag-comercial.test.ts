@@ -135,6 +135,24 @@ describe("camada de AEO e RAG comercial (Atenza)", () => {
       }
     }
 
+    for (const caminho of [
+      "segmentos/confeitaria",
+      "segmentos/salao-barbearia",
+      "es/guias/crm-whatsapp-mexico",
+      "es/guias/crm-whatsapp-colombia",
+      "es/guias/turnos-whatsapp-argentina",
+      "es/guias/agendamiento-whatsapp-chile",
+      "es/guias/whatsapp-multiagente-peru",
+    ]) {
+      const resposta = await getLlmsMd(new Request(`https://www.atenza.online/llms-md/${caminho}`), {
+        params: Promise.resolve({ slug: caminho.split("/") }),
+      });
+      expect(resposta.status, caminho).toBe(200);
+      const md = await resposta.text();
+      expect(md).toContain("WhatsApp");
+      expect(md).not.toMatch(/\{marca\}|PRICE|undefined/);
+    }
+
     const resMdPt = await getLlmsMd(new Request("https://www.atenza.online/llms-md/x"), {
       params: Promise.resolve({ slug: ["comparativos", "alternativa-manychat-whatsapp-ia"] }),
     });

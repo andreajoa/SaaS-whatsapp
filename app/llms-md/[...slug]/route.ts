@@ -43,6 +43,7 @@ function renderPaginaSeoMd(raw: PaginaSeo, nome: string, base: string): string {
     "",
     `> ${p.resumoCitavel ?? p.intro}`,
     "",
+    `- **Title:** ${p.title}`,
     `- **Canonical URL:** ${canonical}`,
     `- **Markdown Mirror:** ${mdUrl}`,
     `- **Summary:** ${p.description}`,
@@ -91,6 +92,7 @@ function renderArtigoMd(raw: Artigo, nome: string, base: string): string {
     "",
     `- **Canonical URL:** ${canonical}`,
     `- **Markdown Mirror:** ${mdUrl}`,
+    `- **Title:** ${a.title}`,
     `- **Updated:** ${a.atualizado}`,
     `- **Language:** ${a.hreflang}`,
   ];
@@ -123,7 +125,7 @@ function renderArtigoMd(raw: Artigo, nome: string, base: string): string {
       "",
       isEn ? "## Sources" : "## Fuentes",
       "",
-      ...a.fontes.map((f) => `- [${f.rotulo}](${f.href})`),
+      ...a.fontes.map((f) => `- [${f.rotulo}](${new URL(f.href, base).toString()})`),
     );
   }
   return (

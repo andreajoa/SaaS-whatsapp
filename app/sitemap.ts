@@ -48,7 +48,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const url = (caminho: string) => new URL(caminho, env.NEXT_PUBLIC_APP_URL).toString();
 
   return [
-    ...["/mx"].map((path) => ({ url: url(path), priority: 0.8 })),
     ...["/", "/es"].map((path) => ({
       url: url(path),
       alternates: {
@@ -58,11 +57,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       },
     })),
     // Toda página editorial vem da lista fechada — página nova entra sozinha.
-    ...PAGES_SEO.map((p) => ({ url: url(`/${p.slug}`), lastModified: "2026-10-11" })),
+    ...PAGES_SEO.map((p) => ({ url: url(`/${p.slug}`), })),
     // Uma página por país, com hreflang entre todas (es-MX, es-CO…).
     ...PAGINAS_DE_PAIS.map((p) => ({
       url: url(caminhoDaPagina(p)),
-      lastModified: "2026-10-11",
       priority: 0.8,
       alternates: {
         languages: Object.fromEntries(
@@ -71,11 +69,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       },
     })),
     // Guias de compra por país.
-    ...ARTIGOS.filter((a) => a.caminho.startsWith("/es/") && !a.caminho.endsWith("-espana")).map((a) => ({ url: url(a.caminho), lastModified: "2026-10-12", priority: 0.7 })),
+    ...ARTIGOS.filter((a) => a.caminho.startsWith("/es/") && !a.caminho.endsWith("-espana")).map((a) => ({ url: url(a.caminho), lastModified: a.modificadoEm, priority: 0.7 })),
     // O guia da chave de IA nos três idiomas, com hreflang entre eles.
     ...["/ajuda/chave-de-ia", "/es/ayuda/clave-de-ia", "/en/help/ai-key"].map((c) => ({
       url: url(c),
-      lastModified: "2026-10-12",
       priority: 0.7,
       alternates: {
         languages: {
@@ -85,8 +82,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
         },
       },
     })),
-    { url: url("/demonstracao"), lastModified: "2026-10-10" },
-    { url: url("/precos"), lastModified: "2026-10-11", priority: 0.9 },
+    { url: url("/demonstracao"), },
+    { url: url("/precos"), priority: 0.9 },
     // Quem procura "como falar com o suporte" antes de assinar procura esta.
     { url: url("/contato"), changeFrequency: "yearly", priority: 0.5 },
     { url: url("/legal"), changeFrequency: "yearly", priority: 0.4 },

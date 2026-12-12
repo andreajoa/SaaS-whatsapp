@@ -8,7 +8,7 @@ import { visitanteAtual } from "@/lib/mercado/visitante";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Documentos" };
+export const metadata: Metadata = { alternates: { canonical: "/legal" }, title: "Documentos" };
 
 /**
  * O índice dos documentos legais.

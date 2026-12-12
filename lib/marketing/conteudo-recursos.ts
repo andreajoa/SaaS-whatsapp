@@ -91,13 +91,14 @@ export const PAGES_RECURSOS: readonly PaginaSeo[] = [
   },
   {
     slug: "recursos/follow-up-automatico",
-    title: "Follow-up automático no WhatsApp",
-    description:
-      "Volte a falar com quem parou no meio da conversa: follow-up automático por etapa do funil, por falta de resposta e por agendamento perdido, montado num fluxo visual.",
+    title: "Follow-up automático de orçamento no WhatsApp",
+    description: "Veja como programar o retorno de uma proposta, escrever uma mensagem útil e interromper o follow-up quando o cliente responder ou pedir para parar.",
     eyebrow: "Follow-up",
-    headline: "Nenhum cliente fica esquecido no meio da conversa.",
+    headline: "Como retomar um orçamento sem resposta pelo WhatsApp?",
     intro:
       'Orçamento enviado e sem resposta, cliente que disse "vou pensar", consulta marcada e faltada: é aí que a venda se perde. O follow-up automático da Atenza volta a falar com essas pessoas na hora certa, e para assim que elas respondem.',
+    resumoCitavel: "No Pro e no Ilimitado, use a etapa de orçamento enviado para iniciar o acompanhamento. Combine o retorno com o cliente, programe o intervalo e pare a sequência assim que ele responder.",
+    fatosChave: [{ rotulo: "Limite", valor: "Respeite o pedido de parar mensagens, inclusive em fluxos pausados." }],
     image: IMG.atendimento,
     sections: [
       {
@@ -120,6 +121,7 @@ export const PAGES_RECURSOS: readonly PaginaSeo[] = [
       },
     ],
     faq: [
+      { question: "Que mensagem enviar depois de um orçamento de instalação?", answer: "Se o cliente combinou um retorno, experimente “Oi, Lucas! Ficou alguma dúvida sobre a instalação dos dois aparelhos? Posso separar o custo da mão de obra e dos materiais.” Antes do envio, confira se é preciso usar um modelo aprovado." },
       {
         question: "O follow-up para quando o cliente responde?",
         answer:
@@ -139,13 +141,14 @@ export const PAGES_RECURSOS: readonly PaginaSeo[] = [
   },
   {
     slug: "recursos/agenda-whatsapp",
-    title: "Agendamento pelo WhatsApp com Google Agenda",
-    description:
-      "Agende consultas, visitas e reuniões pela conversa do WhatsApp, com horários livres da sua agenda, Google Agenda e Google Meet, confirmação e lembrete.",
+    title: "Agendamento automático no WhatsApp com Google Agenda",
+    description: "Conecte a agenda, defina a duração do serviço e teste uma reserva pelo WhatsApp. Confira como a IA trata horários ocupados e encaminha exceções.",
     eyebrow: "Agenda",
-    headline: "O cliente agenda pela conversa. A agenda já fica certa.",
+    headline: "Como agendar pelo WhatsApp e confirmar no Google Agenda?",
     intro:
       "Marcar horário pelo WhatsApp costuma ser um vai e vem de mensagens. Na Atenza, a conversa oferece os horários livres de verdade, o compromisso vai para a agenda da equipe e, quando é online, o link do Google Meet já sai junto.",
+    resumoCitavel: "Para automatizar uma reserva, configure os serviços e a disponibilidade de cada profissional. Ao conectar o Google Agenda, confira se a conversa oferece horários livres e se o compromisso confirmado aparece no calendário.",
+    fatosChave: [{ rotulo: "Plano", valor: "O agendamento está disponível desde o Essencial." }],
     image: IMG.clinica,
     sections: [
       {
@@ -167,6 +170,7 @@ export const PAGES_RECURSOS: readonly PaginaSeo[] = [
       },
     ],
     faq: [
+      { question: "Como testar se a IA respeita um horário ocupado?", answer: "Bloqueie um horário de teste no Google Agenda. Peça exatamente essa hora pelo WhatsApp e confira as alternativas. Escolha outra vaga e abra o calendário para verificar profissional, data, duração e fuso." },
       {
         question: "Preciso usar Google Agenda?",
         answer:
@@ -181,7 +185,7 @@ export const PAGES_RECURSOS: readonly PaginaSeo[] = [
         answer: "Sim. Compromissos online podem sair com link do Google Meet.",
       },
     ],
-    relatedSlugs: ["segmentos/clinicas", "recursos/follow-up-automatico", "agentes-ia-whatsapp"],
+    relatedSlugs: ["segmentos/salao-barbearia", "segmentos/clinicas", "recursos/follow-up-automatico", "agentes-ia-whatsapp"],
     kind: "feature",
   },
   {
@@ -383,10 +387,21 @@ function segmento(
     eyebrow: nome.charAt(0).toUpperCase() + nome.slice(1),
     headline: `O WhatsApp de ${nome} organizado, do primeiro contato ao retorno.`,
     intro: dor,
+    resumoCitavel: ia,
+    fatosChave: usos.map((valor, i) => ({ rotulo: `Uso ${i + 1}`, valor })),
+    ...(slug === "clinicas" ? {
+      title: "Secretária virtual com IA no WhatsApp para clínicas",
+      headline: "Como uma secretária virtual agenda consultas pelo WhatsApp?",
+      description: "Veja como a recepção de uma clínica pode confirmar horários, responder sobre convênios e passar dúvidas à equipe com o histórico da conversa.",
+    } : {}),
     image,
     sections: [
-      { title: "Como a Atenza entra na rotina", paragraphs: [], bullets: usos },
-      { title: "O agente de IA no seu segmento", paragraphs: [ia] },
+      {
+        title: "O que testar antes de levar a IA para a equipe",
+        paragraphs: [
+          `Simule um pedido comum de um cliente. Peça a um colega que assuma no meio do atendimento e confira se ele encontra o pedido original, o que ficou combinado e a próxima tarefa.`,
+        ],
+      },
       {
         title: "Comece sem complicação",
         paragraphs: [
@@ -401,6 +416,54 @@ function segmento(
 }
 
 export const PAGES_SEGMENTOS: readonly PaginaSeo[] = [
+  {
+    slug: "segmentos/salao-barbearia",
+    title: "Agendamento pelo WhatsApp para salão e barbearia",
+    description: "Organize cortes, escovas e outros serviços por profissional e duração. Teste um agendamento pelo WhatsApp com a agenda do salão já ocupada.",
+    eyebrow: "Salões e barbearias",
+    headline: "Como marcar um corte pelo WhatsApp enquanto a equipe atende?",
+    intro: "Na sexta à tarde, a cadeira está ocupada e o cliente pergunta se ainda consegue cortar o cabelo antes das seis. A resposta depende de quem está disponível e do tempo que o serviço exige.",
+    resumoCitavel: "Cadastre cada serviço com sua duração e os profissionais que o realizam. A IA consulta a disponibilidade, oferece opções no WhatsApp e confirma o horário escolhido. A equipe pode assumir pedidos especiais.",
+    fatosChave: [
+      { rotulo: "Agenda", valor: "Defina horários por profissional e conecte o Google Agenda se quiser sincronizar compromissos." },
+      { rotulo: "Equipe", valor: "O Essencial aceita um número e até três pessoas. O Pro aceita até três números e dez pessoas." },
+    ],
+    image: IMG.atendimento,
+    sections: [
+      { title: "Um corte cabe na agenda. Corte e barba também?", paragraphs: ["Imagine uma janela de 40 minutos. Se o corte leva 30 e o serviço combinado leva 50, só o corte cabe. Cadastre as duas opções separadamente e confira qual horário o sistema oferece para cada uma."] },
+      { title: "Teste a preferência por profissional", paragraphs: ["Peça uma escova com uma profissional que já tem compromisso. Verifique se a resposta respeita a preferência e se o atendimento permite combinar outro dia antes de confirmar."] },
+    ],
+    faq: [
+      { question: "Posso usar o mesmo WhatsApp para a recepção e os profissionais?", answer: "Sim. Convide cada pessoa com seu próprio acesso e configure as permissões da equipe." },
+      { question: "Como verificar se o agendamento foi feito?", answer: "Abra a agenda do profissional e confira o nome do cliente, o serviço, a data e a hora. Se conectou o Google Agenda, confira também o evento sincronizado." },
+    ],
+    relatedSlugs: ["recursos/agenda-whatsapp", "atendimento-whatsapp", "recursos/follow-up-automatico"],
+    kind: "segment",
+  },
+  {
+    slug: "segmentos/confeitaria",
+    title: "Encomendas de bolo pelo WhatsApp para confeitarias",
+    description: "Receba pedidos de bolo personalizado pelo WhatsApp. Organize data, tamanho, recheio e retirada antes de enviar o orçamento e confirmar a encomenda.",
+    eyebrow: "Confeitarias",
+    headline: "Como organizar encomendas de bolo pelo WhatsApp?",
+    intro: "Um pedido de bolo para sábado pode virar vinte mensagens. Quando chega a referência da decoração, a quantidade de convidados e o horário de retirada já ficaram para trás.",
+    resumoCitavel: "Use a IA para reunir os detalhes do pedido e consultar o cardápio cadastrado. Registre a encomenda no funil e deixe a confirmação de capacidade e preço personalizado com a confeitaria.",
+    fatosChave: [
+      { rotulo: "Pedido", valor: "Data, número de pessoas, massa, recheio, decoração e forma de entrega." },
+      { rotulo: "Confirmação", valor: "A equipe confere o prazo de produção e aprova o orçamento antes de prometer a entrega." },
+    ],
+    image: IMG.comercio,
+    sections: [
+      { title: "Comece pela data e pelo tamanho", paragraphs: ["Para um bolo de aniversário de 20 pessoas, descubra primeiro o dia e se haverá retirada. Depois, apresente os tamanhos e recheios disponíveis no cardápio. Se a decoração depender de uma foto, peça a referência e encaminhe o orçamento à pessoa responsável."] },
+      { title: "Separe orçamento de encomenda confirmada", paragraphs: ["Crie as etapas Aguardando detalhes, Valor enviado e Pedido confirmado. Se o cliente trocar a data, registre a alteração e consulte a produção de novo antes de avançar."] },
+    ],
+    faq: [
+      { question: "A IA pode informar o preço por quilo?", answer: "Sim, se o preço e as condições estiverem no material cadastrado. Reserve a avaliação de trabalhos personalizados para a equipe." },
+      { question: "Como retomar o contato com quem pediu um orçamento?", answer: "Combine um dia de retorno. No Pro e no Ilimitado, configure o follow-up automático para a etapa de proposta e interrompa quando a pessoa responder." },
+    ],
+    relatedSlugs: ["segmentos/e-commerce", "crm-whatsapp", "recursos/follow-up-automatico"],
+    kind: "segment",
+  },
   segmento(
     "clinicas",
     "clínicas e consultórios",

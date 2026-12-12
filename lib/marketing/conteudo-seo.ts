@@ -38,13 +38,14 @@ export type PaginaSeo = {
 const PAGES_BASE: readonly PaginaSeo[] = [
   {
     slug: "atendimento-whatsapp",
-    title: "Atendimento no WhatsApp com equipe, histórico e IA",
-    description:
-      "Organize o atendimento no WhatsApp em uma caixa compartilhada, com múltiplos atendentes, histórico, agentes de IA e passagem para a equipe humana.",
+    title: "WhatsApp com vários atendentes no mesmo número",
+    description: "Divida o atendimento entre vendas e suporte sem perder o histórico. Veja como distribuir conversas, definir responsáveis e comparar o custo por equipe.",
     eyebrow: "Atendimento em equipe",
-    headline: "Atendimento no WhatsApp que continua com a sua equipe.",
+    headline: "Como usar o mesmo WhatsApp com vários atendentes simultâneos?",
     intro:
       "Quando vendas e suporte dividem o WhatsApp, a dificuldade costuma ser saber quem está cuidando de cada conversa. Uma caixa compartilhada reúne mensagens, contexto e equipe no mesmo ambiente. Assim, o atendimento deixa de depender de alguém lembrar o que aconteceu no celular e passa a ter uma rotina que todos conseguem acompanhar.",
+    resumoCitavel: "Cada atendente entra com seu próprio acesso. Na caixa compartilhada da {marca}, a equipe vê quem assumiu a conversa e o que o cliente já informou. O Essencial atende até três pessoas em um número.",
+    fatosChave: [{ rotulo: "Equipe", valor: "Defina quem vê a fila e quem pode assumir conversas." }],
     image: {
       src: "/media/atenza/hero-office.webp",
       alt: "Cena ilustrativa de uma equipe trabalhando em um escritório",
@@ -84,6 +85,7 @@ const PAGES_BASE: readonly PaginaSeo[] = [
       },
     ],
     faq: [
+      { question: "O que muda em relação a abrir o WhatsApp em dois celulares?", answer: "Abrir a conta em outro aparelho resolve o acesso. Para dividir a fila, teste o que acontece quando dois atendentes recebem o mesmo pedido. Um assume, o outro confere o responsável e a próxima pessoa encontra a resposta anterior." },
       {
         question: "Vários atendentes conseguem trabalhar no mesmo atendimento?",
         answer:
@@ -109,13 +111,14 @@ const PAGES_BASE: readonly PaginaSeo[] = [
   },
   {
     slug: "chatbot-para-whatsapp",
-    title: "Chatbot para WhatsApp: respostas com contexto e equipe humana",
-    description:
-      "Entenda como configurar um chatbot para WhatsApp com base de conhecimento, dúvidas frequentes, testes de atendimento e passagem para uma pessoa.",
+    title: "Chatbot para WhatsApp Business com IA e atendimento humano",
+    description: "Configure respostas automáticas no WhatsApp Business e saiba quando chamar uma pessoa. Veja um teste prático com troca de produto e exceções.",
     eyebrow: "Automação de conversas",
-    headline: "Responda o que se repete. Dê atenção ao que exige cuidado.",
+    headline: "Como passar a conversa do chatbot para um atendente?",
     intro:
       "Quem procura um chatbot para WhatsApp geralmente quer reduzir a repetição de perguntas sobre horários, produtos ou condições. O primeiro passo é escolher quais dúvidas têm uma resposta confiável. Um agente de IA com base de conhecimento pode interpretar a mensagem e usar informações da empresa, enquanto a equipe humana acompanha exceções e assuntos que pedem uma decisão.",
+    resumoCitavel: "Um chatbot pode explicar o prazo de troca que a loja cadastrou. Se o cliente pedir uma exceção, configure a transferência para uma pessoa com o histórico da compra e da conversa.",
+    fatosChave: [{ rotulo: "Teste", valor: "Compare a resposta com a política escrita da loja." }],
     image: {
       src: "/media/atenza/segmento-comercio.webp",
       alt: "Cena ilustrativa de atendimento em um comércio",
@@ -155,6 +158,7 @@ const PAGES_BASE: readonly PaginaSeo[] = [
       },
     ],
     faq: [
+      { question: "Como testar um chatbot antes de contratar?", answer: "Envie três mensagens. Pergunte pelo horário, peça uma troca fora do prazo e depois solicite um atendente. Confira se a IA acerta a primeira, evita autorizar a exceção e entrega a conversa sem pedir tudo de novo." },
       {
         question: "Um chatbot com IA precisa de respostas prontas para cada frase?",
         answer:
@@ -171,7 +175,7 @@ const PAGES_BASE: readonly PaginaSeo[] = [
           "Atualize a fonte usada na base, retire a orientação antiga e teste novamente perguntas sobre troca. Avise a equipe para que respostas humanas e automáticas usem a mesma regra.",
       },
     ],
-    relatedSlugs: [
+    relatedSlugs: ["segmentos/confeitaria", 
       "agentes-ia-whatsapp",
       "atendimento-whatsapp",
       "guias/como-escolher-atendimento-whatsapp",
@@ -180,13 +184,14 @@ const PAGES_BASE: readonly PaginaSeo[] = [
   },
   {
     slug: "agentes-ia-whatsapp",
-    title: "Agentes de IA no WhatsApp com conhecimento do seu negócio",
-    description:
-      "Configure agentes de IA para WhatsApp com instruções, base de conhecimento, provedor próprio e continuidade do atendimento com sua equipe humana.",
+    title: "Agente de IA para WhatsApp com documentos da empresa",
+    description: "Organize documentos, preços e perguntas frequentes para um agente de IA no WhatsApp. Aprenda a testar a base de conhecimento e a passagem para a equipe.",
     eyebrow: "IA com contexto",
-    headline: "Seu conhecimento orienta a IA. Sua equipe continua no comando.",
+    headline: "Como fazer a IA do WhatsApp responder com o catálogo da empresa?",
     intro:
       "Um agente de IA no WhatsApp combina instruções, informações do negócio e contexto da conversa para elaborar respostas. Essa combinação pode apoiar o atendimento inicial e a qualificação de interessados. Para funcionar na prática, precisa de um escopo definido: o que responder, quais informações coletar e quando entregar a conversa a uma pessoa que possa decidir.",
+    resumoCitavel: "A busca na base de conhecimento recupera trechos relevantes antes de gerar a resposta. Essa técnica, conhecida como RAG, permite consultar o catálogo da empresa. A qualidade depende da fonte e das instruções configuradas.",
+    fatosChave: [{ rotulo: "Manutenção", valor: "Atualize o documento quando o preço ou a condição comercial mudar." }],
     image: {
       src: "/media/atenza/segmento-servicos.webp",
       alt: "Cena ilustrativa de profissionais organizando o atendimento de serviços",
@@ -226,6 +231,7 @@ const PAGES_BASE: readonly PaginaSeo[] = [
       },
     ],
     faq: [
+      { question: "Como evitar que a IA use uma tabela de preços antiga?", answer: "Remova versões vencidas da base ativa, identifique cada item pelo nome e código e confira o resultado com duas perguntas sobre o mesmo produto. Inclua um item ausente para verificar se a IA chama a equipe em vez de inventar um preço." },
       {
         question: "A IA aprende automaticamente tudo o que a empresa faz?",
         answer:
@@ -247,30 +253,34 @@ const PAGES_BASE: readonly PaginaSeo[] = [
   },
   {
     slug: "crm-whatsapp",
-    title: "CRM para WhatsApp com funil kanban e histórico de conversas",
-    description:
-      "Acompanhe oportunidades que chegam pelo WhatsApp com CRM em kanban, histórico e equipe. Saiba como organizar etapas, responsáveis e integrações.",
+    title: "CRM para WhatsApp Business com funil de vendas",
+    description: "Acompanhe pedidos de orçamento por etapa, responsável e próximo contato. Veja como usar o CRM para WhatsApp Business sem depender de uma planilha.",
     eyebrow: "Conversas e oportunidades",
-    headline: "A mensagem chegou. Agora a oportunidade precisa de um caminho.",
-    intro:
-      "Responder uma mensagem não basta para acompanhar uma venda. Um CRM para WhatsApp ajuda a relacionar o contato ao estágio da negociação e ao próximo trabalho da equipe. O funil em kanban oferece uma visão das oportunidades, enquanto o histórico de conversas preserva as informações que explicam por que cada caso está naquela etapa.",
+    headline: "Como montar um funil de vendas no WhatsApp Business?",
+    intro: "Um cliente pede o preço de 30 camisetas pelo WhatsApp, recebe a proposta e diz que vai decidir na sexta. Quando chega sexta, quem lembra de voltar à conversa?",
+    resumoCitavel: "No CRM da {marca}, registre cada pedido como uma oportunidade ligada à conversa. Organize o funil de vendas em etapas como pedido recebido, orçamento enviado e decisão. Registre o responsável e a data do próximo contato.",
+    fatosChave: [{ rotulo: "Indicador", valor: "Conte propostas sem responsável ou sem próximo passo." }],
     image: {
       src: "/media/atenza/segmento-comercio.webp",
       alt: "Cena ilustrativa de uma loja organizando o relacionamento com clientes",
     },
     sections: [
       {
-        title: "Use etapas que representem decisões reais",
+        title: "Da primeira mensagem à venda das camisetas",
         paragraphs: [
-          "Comece com o caminho que seu cliente percorre. Um exemplo para prestação de serviços é: novo interesse, necessidade entendida, proposta enviada e decisão pendente. Esses nomes são uma sugestão de organização, não uma regra obrigatória. Uma etapa útil informa o que já ocorreu e o que falta para a negociação avançar.",
-          "Evite criar uma coluna para cada detalhe do atendimento. Se duas etapas exigem exatamente a mesma ação, talvez possam ser uma só. Combine com a equipe o significado de cada estágio para que mover uma oportunidade represente uma mudança real. O kanban perde utilidade quando cada pessoa interpreta as colunas de um jeito.",
+          "No quadro de vendas, mova o cartão quando o cliente avançar. Use o histórico do WhatsApp Business para conferir o que ele aprovou antes de mudar a etapa.",
+        ],
+        bullets: [
+          "Pedido recebido — confirme tamanhos, estampa e data de entrega.",
+          "Orçamento enviado — registre o valor das 30 peças e quem enviou a proposta.",
+          "Decisão — combine o retorno de sexta com o comprador e atribua a tarefa a um vendedor.",
+          "Venda concluída — confira o aceite e registre o valor final. Se o cliente desistiu, anote o motivo da perda.",
         ],
       },
       {
-        title: "Mantenha a conversa perto da oportunidade",
+        title: "Como saber onde as vendas estão parando?",
         paragraphs: [
-          "O histórico ajuda quem assume o atendimento a entender o pedido, as condições discutidas e o motivo da espera. Na rotina comercial, esse contexto evita refazer perguntas e facilita revisar uma negociação que ficou parada. A caixa compartilhada permite que o trabalho continue quando o atendente inicial não está disponível.",
-          "Imagine um interessado que pediu um orçamento e respondeu apenas no dia seguinte. A equipe precisa localizar a conversa e conferir o que foi combinado antes de responder. O CRM acrescenta a visão do funil a esse atendimento: qual oportunidade está em andamento e que próximo passo deve ser acompanhado pelo responsável.",
+          "Separe as propostas enviadas na mesma semana. Se 4 de 20 viraram pedidos, a conversão desse grupo é de 20%. Confira quantas ainda aguardam resposta e quantas foram recusadas. Assim a equipe sabe quais conversas retomar.",
         ],
       },
       {
@@ -293,6 +303,7 @@ const PAGES_BASE: readonly PaginaSeo[] = [
       },
     ],
     faq: [
+      { question: "Quando vale a pena trocar a planilha por um CRM para WhatsApp?", answer: "Escolha cinco propostas em aberto. Se outra pessoa não consegue descobrir o preço combinado, o responsável e a próxima ação sem abrir vários lugares, teste reunir esses dados no funil e compare o tempo de consulta." },
       {
         question: "CRM para WhatsApp substitui a caixa de atendimento?",
         answer:

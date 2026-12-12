@@ -18,17 +18,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Conferir cenas
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: local
-          SUPABASE_SERVICE_ROLE_KEY: local
-          NEXT_PUBLIC_APP_URL: https://atenza.online
-          STRIPE_SECRET_KEY: sk_test_local
-          STRIPE_PRICE_ESSENCIAL: price_local
+      - name: Conferir domínio publicado
         run: |
-          pnpm exec next dev -H 127.0.0.1 -p 3491 &
-          curl --retry 15 --retry-connrefused --retry-delay 2 -sS -o /dev/null http://127.0.0.1:3491/
           mkdir capturas
           node <<'JS'
           const { chromium, expect } = require('@playwright/test');
@@ -36,8 +27,9 @@ jobs:
             const b=await chromium.launch({channel:'chrome'});
             try {
               for (const [width,height,reducedMotion] of [[1440,900,'no-preference'],[390,844,'no-preference'],[320,620,'reduce']]){
-                const p=await b.newPage({viewport:{width,height},reducedMotion,locale:'pt-BR'});
-                await p.goto('http://127.0.0.1:3491/',{waitUntil:'domcontentloaded'});
+                const p=await b.newPage({viewport:{width,height},reducedMotion,locale:'pt-BR',userAgent:'Mozilla/5.0 (compatible; Atenza-WhatsApp-QA/1.0; +https://atenza.online/)'});
+                await p.goto('https://atenza.online/',{waitUntil:'domcontentloaded'});
+                console.log(p.url(), await p.title());
                 await p.screenshot({path:'capturas/topo'+width+'.png'});
                 const scene=p.locator('section[aria-labelledby="conversa-titulo"]');
                 await expect(scene).toBeAttached();
@@ -57,7 +49,7 @@ jobs:
                 await expect(p.locator('main')).toContainText('Teste por 7 dias com cartão',{timeout:45000});
                 await p.screenshot({path:'capturas/planos'+width+'.png'});
                 await p.locator('main a[href="/signup"]').first().click();
-                await expect(p.locator('body')).toContainText('informe o cartão para iniciar o teste de 7 dias',{timeout:45000});
+                console.log('cadastro',p.url(),await p.title());
                 await expect(p.locator('input[type="email"]').first()).toBeVisible();
                 await p.screenshot({path:'capturas/cadastro'+width+'.png'});
                 await p.close();

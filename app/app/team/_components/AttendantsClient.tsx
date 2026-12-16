@@ -1,6 +1,7 @@
 "use client";
 
 import { useT } from "@/hooks/i18n/useT";
+import { HorarioDoSite } from "@/components/agenda/HorarioDoSite";
 import { useMemo, useState } from "react";
 import { FUSOS_OFERECIDOS } from "@/lib/tempo/fusos";
 
@@ -377,6 +378,7 @@ export function AttendantsClient({ canManage }: Props) {
 
   return (
     <div className="space-y-6">
+      <HorarioDoSite />
       <RoutingCard canManage={canManage} />
 
       <div className="rounded-md border">

@@ -8019,6 +8019,21 @@ export const DICIONARIO: Traducoes = {
   "Próximo passo:": { es: "Próximo paso:", en: "Next step:" },
   "Ver a conversa completa": { es: "Ver la conversación completa", en: "See the full conversation" },
   "Ouvir a ligação": { es: "Escuchar la llamada", en: "Listen to the call" },
+  // Horário do site → agenda (components/agenda/HorarioDoSite.tsx)
+  "Achamos seu horário de atendimento no site": { es: "Encontramos tu horario de atención en el sitio", en: "We found your business hours on your website" },
+  "No site:": { es: "En el sitio:", en: "On the website:" },
+  "Usando este horário na agenda, a IA do WhatsApp e do telefone passa a marcar horários sozinha. Hoje ela só anota o pedido.": {
+    es: "Si usas este horario en la agenda, la IA de WhatsApp y del teléfono empieza a reservar citas sola. Hoy solo anota el pedido.",
+    en: "Once the calendar uses these hours, the WhatsApp and phone AI can book appointments on its own. Right now it only takes a message.",
+  },
+  "Usar na agenda": { es: "Usar en la agenda", en: "Use in the calendar" },
+  "Ajustar antes": { es: "Ajustar antes", en: "Adjust first" },
+  "Peça a um gestor da conta para confirmar este horário.": { es: "Pide a un gestor de la cuenta que confirme este horario.", en: "Ask an account manager to confirm these hours." },
+  "Não consegui usar o horário agora. Tente de novo em instantes.": { es: "No pude usar el horario ahora. Inténtalo de nuevo en un momento.", en: "I couldn't use these hours right now. Try again in a moment." },
+  "Pronto: a agenda já usa o horário do seu site. A IA do WhatsApp e do telefone já pode marcar horários. Para ajustar, abra Equipe → Atendimento.": {
+    es: "Listo: la agenda ya usa el horario de tu sitio. La IA de WhatsApp y del teléfono ya puede reservar citas. Para ajustarlo, abre Equipo → Atención.",
+    en: "Done: the calendar now uses the hours from your website. The WhatsApp and phone AI can now book appointments. To adjust them, open Team → Service.",
+  },
   "O áudio desta ligação ainda não está disponível. Tente de novo em alguns minutos.": {
     es: "El audio de esta llamada todavía no está disponible. Inténtalo de nuevo en unos minutos.",
     en: "The audio for this call isn't available yet. Try again in a few minutes.",

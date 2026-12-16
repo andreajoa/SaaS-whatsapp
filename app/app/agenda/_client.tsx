@@ -1,6 +1,7 @@
 "use client";
 
 import { EntradaDaAgenda } from "@/components/agenda/EntradaDaAgenda";
+import { HorarioDoSite } from "@/components/agenda/HorarioDoSite";
 import { VinculoDaMarcacao } from "@/components/agenda/VinculoDaMarcacao";
 import { useLocaleDeData } from "@/hooks/i18n/useLocaleDeData";
 
@@ -294,6 +295,8 @@ export function AgendaClient({
         <AvisoDaConexaoGoogle />
         <EntradaDaAgenda onContext={onContext}/>
       </React.Suspense>
+
+      <HorarioDoSite />
 
       <CartaoDaConexaoGoogle
         configurado={googleConfigurado}

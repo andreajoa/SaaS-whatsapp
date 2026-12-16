@@ -236,7 +236,7 @@ async function pedacosDeDocumento(fonte: FonteRow): Promise<Pedaco[]> {
 async function pedacosDeSite(fonte: FonteRow): Promise<Pedaco[]> {
   const meta = (fonte.source_metadata ?? {}) as { url?: string };
   if (!meta.url) throw new ErroDoSite("a fonte não tem o endereço do site");
-  const { inicio, paginas } = await lerSite(meta.url);
+  const { inicio, paginas, horario } = await lerSite(meta.url);
   const admin = createAdminClient();
   await admin
     .from("ai_knowledge_sources")
@@ -247,6 +247,9 @@ async function pedacosDeSite(fonte: FonteRow): Promise<Pedaco[]> {
         url_final: inicio,
         paginas_lidas: paginas.map((p) => ({ url: p.url, titulo: p.titulo })),
         lido_em: new Date().toISOString(),
+        // Horário de atendimento achado no site: o painel oferece usar na
+        // agenda (`/api/v1/agenda/horario-do-site`). null = não achou nesta leitura.
+        horario_do_site: horario,
       },
     })
     .eq("id", fonte.id)

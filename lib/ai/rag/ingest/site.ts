@@ -21,6 +21,7 @@
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 
+import { horarioDasPaginas, horarioDosDadosEstruturados, type HorarioDoSite } from "@/lib/agenda/horario-do-site";
 import { chunkText } from "@/lib/ai/rag/chunker";
 
 export const MAX_PAGINAS_DO_SITE = 30;
@@ -307,7 +308,7 @@ function prioridade(u: URL): number {
 export async function lerSite(
   endereco: string,
   deps: { fetch?: typeof fetch; resolver?: Resolver; maxPaginas?: number } = {},
-): Promise<{ inicio: string; paginas: PaginaLida[] }> {
+): Promise<{ inicio: string; paginas: PaginaLida[]; horario: HorarioDoSite | null }> {
   const ctx = { fetch: deps.fetch ?? fetch, resolver: deps.resolver ?? resolverPadrao };
   const max = Math.max(1, Math.min(deps.maxPaginas ?? MAX_PAGINAS_DO_SITE, 100));
   const inicial = normalizarEndereco(endereco);
@@ -355,6 +356,14 @@ export async function lerSite(
     { url: base.toString(), titulo: tituloDoHtml(home.corpo), texto: textoDoHtml(home.corpo) },
   ];
   const textosVistos = new Set([paginas[0]!.texto]);
+  // Horário de atendimento em dados estruturados (schema.org) — só o HTML tem.
+  // Guardado na hora para não segurar o HTML de 30 páginas na memória.
+  const estruturados: HorarioDoSite[] = [];
+  const anotarEstruturado = (html: string, url: string) => {
+    const e = horarioDosDadosEstruturados(html);
+    if (e) estruturados.push({ ...e, pagina: url, origem: "dados_estruturados" });
+  };
+  anotarEstruturado(home.corpo, base.toString());
 
   // 4 de cada vez: rápido o bastante e gentil com o servidor do cliente.
   for (let i = 0; i < fila.length && paginas.length < max; i += 4) {
@@ -366,6 +375,7 @@ export async function lerSite(
       if (texto.length < 40 || textosVistos.has(texto)) continue;
       textosVistos.add(texto);
       paginas.push({ url: r.url.toString(), titulo: tituloDoHtml(r.corpo), texto });
+      anotarEstruturado(r.corpo, r.url.toString());
     }
   }
 
@@ -375,7 +385,8 @@ export async function lerSite(
       "o site abriu, mas não tem texto para ler (pode ser feito só de imagens ou montado por aplicativo). Cole o texto em \"Documento\".",
     );
   }
-  return { inicio: base.toString(), paginas: util };
+  // O que o site diz do horário vira SUGESTÃO para a agenda (o dono confirma).
+  return { inicio: base.toString(), paginas: util, horario: estruturados[0] ?? horarioDasPaginas(util) };
 }
 
 /** As páginas lidas, em trechos — cada trecho sabe de qual página veio. */

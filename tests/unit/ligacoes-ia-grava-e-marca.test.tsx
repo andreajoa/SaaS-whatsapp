@@ -98,6 +98,8 @@ describe("agenda na ligação", () => {
     expect(telefoneParaAgenda("(11) 98888-7777")).toBe("+5511988887777");
     expect(telefoneParaAgenda("+55 11 98888-7777")).toBe("+5511988887777");
     expect(telefoneParaAgenda("123")).toBeNull();
+    // O número da ligação já vem com DDI: americano de 11 dígitos não vira brasileiro.
+    expect(telefoneParaAgenda("+13155970553")).toBe("+13155970553");
   });
 
   it("linha que não está ativa não abre a agenda", async () => {

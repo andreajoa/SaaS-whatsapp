@@ -62,10 +62,15 @@ function contexto(admin: SupabaseClient, orgId: string, requestId: string): McpC
   };
 }
 
-/** Número que a pessoa ditou sem DDI (10 ou 11 dígitos) é do Brasil. */
+/**
+ * Número que a pessoa DITOU sem DDI (10 ou 11 dígitos) é do Brasil. Número que
+ * já vem com "+" (o da própria ligação) fica como está: "+1 315 597 0553" tem
+ * 11 dígitos e virava "+55 13155970553" — contato errado (teste real, 16/12).
+ */
 export function telefoneParaAgenda(bruto: string): string | null {
-  const d = (bruto ?? "").replace(/\D/g, "");
-  if (d.length === 10 || d.length === 11) return telefoneDeQuemLigou(`55${d}`);
+  const t = (bruto ?? "").trim();
+  const d = t.replace(/\D/g, "");
+  if (!t.startsWith("+") && (d.length === 10 || d.length === 11)) return telefoneDeQuemLigou(`55${d}`);
   return telefoneDeQuemLigou(d);
 }
 

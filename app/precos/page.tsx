@@ -166,7 +166,7 @@ export default async function PaginaDePrecos() {
             Para um número e até três pessoas, comece pelo Essencial. Todos os planos incluem IA, agenda e histórico das conversas. Teste por {DIAS_DE_TRIAL} dias com cartão. Renovação automática se não cancelar. O uso de IA é pago à parte ao provedor escolhido.
           </p>
           <p className={styles.intro}>
-            Sua empresa também recebe ligações? A IA atende o telefone 24 horas e cada ligação vira texto no painel.{" "}
+            Sua empresa também recebe ligações? A IA atende o telefone 24 horas, marca horário na sua agenda e cada ligação fica gravada no painel.{" "}
             <a href={`#${ID_DA_SECAO_DE_LIGACOES}`} data-medir="precos-ligacoes">
               Veja os planos de ligações
             </a>

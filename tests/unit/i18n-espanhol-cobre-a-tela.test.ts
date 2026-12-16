@@ -72,6 +72,7 @@ const FORA_DO_PRODUTO: Record<string, string> = {
   "app/de": "página comercial e Impressum escritos em alemão",
   "app/fr": "página comercial escrita em francês, preservada na recuperação",
   "app/precos": "página comercial brasileira em pt-BR, fora da interface autenticada",
+  "components/site/SecaoLigacoesIA.tsx": "seção comercial só do Brasil (a linha de telefone é um número brasileiro), em pt-BR",
 
   "app/design": "vitrine do design system: rota noindex, sem porta na navegação",
   "app/vitrine-agenda": "vitrine do kit visual da Agenda: dado de mentira, noindex",

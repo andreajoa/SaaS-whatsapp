@@ -47,6 +47,7 @@ import {
   type TextosDoVideo,
 } from "@/components/site/VideosDaHome";
 import { ConversaEmCena } from "@/components/site/ConversaEmCena";
+import { CHAMADA_DO_TOPO, ID_DA_SECAO_DE_LIGACOES, PERGUNTA_DAS_LIGACOES, SecaoLigacoesIA } from "@/components/site/SecaoLigacoesIA";
 import { contatoOficial } from "@/lib/marketing/contato";
 import styles from "@/components/site/atenza-home.module.css";
 import { marcaEhADoProduto } from "@/lib/branding";
@@ -411,6 +412,7 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
         ? "O consumo de IA é pago ao provedor escolhido. A Meta pode cobrar por algumas mensagens, como campanhas. Use o simulador com seus valores para calcular o total."
         : "Pagas el uso de IA al proveedor que elijas. Meta puede cobrar algunos mensajes, como los de campañas. Usa el simulador con tus valores para calcular el total.",
     },
+    ...(br ? [PERGUNTA_DAS_LIGACOES] : []),
     {
       question: t("Preciso trocar de número?"),
       answer: br
@@ -564,6 +566,13 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
                 </>}
                 <p>{br ? vitrineBR.condicoes : `Se requiere tarjeta. Cobro automático después de ${DIAS_DE_TRIAL} días si no cancelas. La IA se paga aparte.`}</p>
                 {contato && <a href={contato.whatsapp} data-medir="hero-whatsapp">{br ? vitrineBR.contato : "Consultar por WhatsApp ↗"}</a>}
+                {br && (
+                  <p>
+                    <a href={`#${ID_DA_SECAO_DE_LIGACOES}`} data-medir="hero-ligacoes">
+                      <strong>{"Novo:"}</strong> {CHAMADA_DO_TOPO}
+                    </a>
+                  </p>
+                )}
               </div>
               <span className={styles.heroDemoNote}>
                 {t("Prévia ilustrativa com dados fictícios")}
@@ -575,6 +584,9 @@ export default async function HomePage({ params }: { params?: Promise<{ idioma?:
         </div>
 
         <ConversaEmCena espanhol={idioma === "es"} />
+
+        {/* Ligações atendidas pela IA — só no Brasil: o número da linha é brasileiro. */}
+        {br && <SecaoLigacoesIA cadastro={cadastro} whatsappDeVendas={contato?.whatsapp} />}
         <SimuladorMensal mercado={mercado} planos={vendidos} es={!br} dias={DIAS_DE_TRIAL} whatsapp={contato?.whatsapp} />
 
         {/* 7. FlowNexa Interactive Features Showcase (Forest Textured + Wave) */}

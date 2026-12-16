@@ -21,6 +21,8 @@ import type { AtendimentoEspecial, ModoDoTelefone, PlanoDeLigacao, SegundosDeToq
 
 import { AtendimentoEspecialCard, QuemAtende } from "./_atendimento";
 import { PlanoDeLigacoes, RegrasDoPlano, TabelaDePlanos, type UsoNaTela } from "./_plano";
+import { UltimasLigacoes } from "./_ultimas";
+import type { UltimaLigacao } from "@/lib/ligacoes-ia/historico";
 
 interface Codigo {
   quando: string;
@@ -35,6 +37,7 @@ interface Estado {
   minutoExtraCentavos: number;
   recargas: number[];
   plano: UsoNaTela | null;
+  ultimas?: UltimaLigacao[];
   ddds: ReadonlyArray<{ ddd: string; cidade: string }>;
   linha: null | {
     status: "em_analise" | "ativa" | "recusada" | "cancelada";
@@ -421,6 +424,8 @@ function LinhaAtiva({ linha, estado, aoCancelar }: { linha: NonNullable<Estado["
           <EscolherPlano planos={estado.planos} aoMudar={aoCancelar} />
         </Card>
       )}
+
+      <UltimasLigacoes ligacoes={estado.ultimas ?? []} />
 
       <QuemAtende config={config} aoMudar={aoCancelar} />
 

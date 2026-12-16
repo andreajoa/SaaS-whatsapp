@@ -27,6 +27,7 @@ const schema = z.object({
   outcome: z.string().max(60).nullable().default(null),
   transcript: z.array(z.object({ role: z.string().max(20), text: z.string().max(4000) })).max(400).default([]),
   endedAt: z.string().max(40),
+  gravacao: z.string().uuid().optional(),
 });
 
 export async function POST(req: NextRequest): Promise<Response> {

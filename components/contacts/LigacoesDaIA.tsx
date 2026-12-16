@@ -2,21 +2,43 @@
 
 /**
  * "Ligações atendidas pela IA" na ficha do contato: o que a pessoa queria, o
- * próximo passo e, num clique, a conversa inteira em texto.
+ * próximo passo, o áudio da ligação e, num clique, a conversa inteira em texto.
  *
  * Some sozinho quando o contato nunca ligou. A leitura (e a desconfiança com o
  * JSON do banco) mora em `lib/ligacoes-ia/historico.ts`; aqui só se desenha.
  */
 import { format } from "date-fns";
+import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { useLocaleDeData } from "@/hooks/i18n/useLocaleDeData";
 import { useT } from "@/hooks/i18n/useT";
-import { duracaoLegivel, ligacoesDoContato, linhasDaTranscricao } from "@/lib/ligacoes-ia/historico";
+import { duracaoLegivel, enderecoDaGravacao, ligacoesDoContato, linhasDaTranscricao } from "@/lib/ligacoes-ia/historico";
 import { Phone } from "@/lib/ui/icons";
 
-export function LigacoesDaIA({ sourceMetadata }: { sourceMetadata: unknown }) {
+/**
+ * O player só baixa o áudio quando a pessoa aperta play (`preload="none"`).
+ * O arquivo chega do telefone alguns segundos depois de a ligação acabar: se
+ * ainda não chegou, avisa em vez de mostrar um player quebrado.
+ */
+function OuvirLigacao({ src }: { src: string }) {
+  const t = useT();
+  const [falhou, setFalhou] = useState(false);
+  if (falhou) {
+    return <p className="mt-2 text-muted-foreground">{t("O áudio desta ligação ainda não está disponível. Tente de novo em alguns minutos.")}</p>;
+  }
+  return (
+    <div className="mt-2">
+      <p className="mb-1 font-medium">{t("Ouvir a ligação")}</p>
+      <audio controls preload="none" src={src} className="w-full" onError={() => setFalhou(true)} data-testid="audio-da-ligacao">
+        <track kind="captions" />
+      </audio>
+    </div>
+  );
+}
+
+export function LigacoesDaIA({ sourceMetadata, contactId }: { sourceMetadata: unknown; contactId?: string }) {
   const t = useT();
   const locale = useLocaleDeData();
   const ligacoes = ligacoesDoContato(sourceMetadata);
@@ -57,6 +79,7 @@ export function LigacoesDaIA({ sourceMetadata }: { sourceMetadata: unknown }) {
                   <span className="font-medium">{t("Próximo passo:")}</span> {l.proximoPasso}
                 </p>
               )}
+              {l.gravacao && contactId && <OuvirLigacao src={enderecoDaGravacao(contactId, l.gravacao)} />}
               {falas.length > 0 && (
                 <details className="mt-2">
                   <summary className="cursor-pointer text-sm font-medium text-primary">

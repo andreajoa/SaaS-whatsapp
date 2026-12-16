@@ -109,3 +109,20 @@ export async function enviarConfiguracao(
     body: JSON.stringify({ orgId, numero, ...config }),
   });
 }
+
+/**
+ * O áudio de uma ligação gravada, como o motor de voz devolve (MP3, com Range
+ * para o player poder avançar). Devolve a resposta crua: quem chama repassa o
+ * corpo ao navegador sem carregar o arquivo inteiro na memória.
+ */
+export async function buscarGravacao(orgId: string, gravacao: string, range: string | null): Promise<Response> {
+  const { url, segredo } = base();
+  return fetch(
+    `${url}/api/internal/atenza/telefone/gravacao?org=${encodeURIComponent(orgId)}&g=${encodeURIComponent(gravacao)}`,
+    {
+      headers: { authorization: `Bearer ${segredo}`, ...(range ? { range } : {}) },
+      signal: AbortSignal.timeout(30_000),
+      cache: "no-store",
+    },
+  );
+}

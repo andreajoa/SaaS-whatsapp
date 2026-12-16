@@ -24,6 +24,15 @@ export interface LigacaoDaIA {
   urgente: boolean;
   /** Linhas "Cliente: …" / "IA: …", na ordem da conversa. */
   transcricao: string;
+  /** Id da gravação no motor de voz; sem ele a ligação não tem áudio para ouvir. */
+  gravacao: string | null;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** Endereço do áudio de uma ligação, servido pelo Atenza (o navegador nunca fala com o motor). */
+export function enderecoDaGravacao(contactId: string, gravacao: string): string {
+  return `/api/v1/ligacoes-ia/gravacao?contato=${encodeURIComponent(contactId)}&g=${encodeURIComponent(gravacao)}`;
 }
 
 export interface LinhaDaTranscricao {
@@ -54,6 +63,7 @@ function umaLigacao(v: unknown): LigacaoDaIA | null {
     dados: dadosDe(r.dados),
     urgente: r.urgente === true,
     transcricao: typeof r.transcricao === "string" ? r.transcricao : "",
+    gravacao: typeof r.gravacao === "string" && UUID.test(r.gravacao) ? r.gravacao : null,
   };
 }
 

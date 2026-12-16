@@ -86,7 +86,8 @@ async function contatoPeloTelefone(
   if (error) throw new Error(error.message);
   if (existente) {
     // Contato sem nome ganha o nome que a pessoa disse; nome salvo não é trocado.
-    if (nome && !(existente.display_name || existente.name)) {
+    const jaTemNome = [existente.display_name, existente.name].some((v) => typeof v === "string" && v.trim() !== "");
+    if (nome && !jaTemNome) {
       await admin.from("contacts").update({ name: nome, display_name: nome }).eq("id", existente.id).eq("organization_id", orgId);
     }
     return existente.id as string;

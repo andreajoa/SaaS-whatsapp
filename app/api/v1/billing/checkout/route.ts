@@ -140,6 +140,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
     const sessao = await criarCheckoutSession({
       priceId,
+      pixMensalBRL: moedaCobrada === "BRL" && mercado.moeda === "BRL",
       organizationId: orgId,
       email: authz.user.email,
       customerId: estado.stripeCustomerId,

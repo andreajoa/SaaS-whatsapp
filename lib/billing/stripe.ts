@@ -138,6 +138,38 @@ async function chamar<T>(
 // declarado e não lido é mais uma coisa para desalinhar na próxima versão deles.
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** O teto vem do preço da Stripe, nunca do navegador. Mantém o checkout
+ * original em planos anuais, cobranças por consumo ou preços indisponíveis. */
+async function pixAutomaticoMensal(priceId: string) {
+  type Preco = {
+    id: string;
+    active: boolean;
+    currency: string;
+    unit_amount: number | null;
+    recurring: { interval: string; interval_count: number; usage_type: string } | null;
+  };
+  const preco = await chamar<Preco>(`/prices/${encodeURIComponent(priceId)}`, {
+    method: "GET",
+  }).catch(() => null);
+  if (
+    !preco?.active ||
+    preco.id !== priceId ||
+    preco.currency !== "brl" ||
+    preco.recurring?.interval !== "month" ||
+    preco.recurring.interval_count !== 1 ||
+    preco.recurring.usage_type !== "licensed" ||
+    !preco.unit_amount ||
+    !Number.isSafeInteger(preco.unit_amount) ||
+    preco.unit_amount < 1
+  ) return {};
+  return {
+    payment_method_types: ["card", "pix"],
+    payment_method_options: {
+      pix: { mandate_options: { amount: preco.unit_amount, payment_schedule: "monthly" } },
+    },
+  };
+}
+
 export interface StripeCheckoutSession {
   id: string;
   /**
@@ -203,7 +235,8 @@ export interface StripePortalSession {
  * Por isso o `return_url` é obrigatório aqui mesmo com o cartão nunca o
  * usando: ele é o caminho de volta de quem pagou por um meio que redireciona.
  */
-export function criarCheckoutSession(params: {
+export async function criarCheckoutSession(params: {
+  pixMensalBRL?: boolean;
   priceId: string;
   organizationId: string;
   email: string;
@@ -220,11 +253,13 @@ export function criarCheckoutSession(params: {
   locale: string;
   idempotencyKey: string;
 }): Promise<StripeCheckoutSession> {
+  const pix = params.pixMensalBRL ? await pixAutomaticoMensal(params.priceId) : {};
   return chamar<StripeCheckoutSession>("/checkout/sessions", {
     method: "POST",
     idempotencyKey: params.idempotencyKey,
     corpo: {
       mode: "subscription",
+      ...pix,
       ui_mode: "embedded",
       locale: params.locale,
       branding_settings: { display_name: "Atenza" },

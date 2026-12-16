@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useT } from "@/hooks/i18n/useT";
 import { copyToClipboard } from "@/lib/clipboard";
 import {
@@ -145,7 +146,7 @@ function ModosDoDesvio({ config, aoMudar }: { config: ConfigDaLinha; aoMudar: ()
               <div className="min-w-[14rem] flex-1 space-y-1">
                 <p className="text-sm font-medium">
                   {t(m.titulo)}
-                  {ativo ? <span className="ml-2 rounded bg-emerald-600 px-2 py-0.5 text-xs text-white">{t("Ativado")}</span> : null}
+                  {ativo ? <span className="ml-2 rounded-md bg-emerald-600 px-2 py-0.5 text-xs text-white">{t("Ativado")}</span> : null}
                 </p>
                 <p className="text-xs text-muted-foreground">{t(m.porque)}</p>
               </div>
@@ -290,12 +291,13 @@ function paraCampo(iso: string | null): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
-function quando(iso: string): string {
-  return new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+function quando(iso: string, tag: string): string {
+  return new Date(iso).toLocaleString(tag, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 }
 
 export function AtendimentoEspecialCard({ config, aoMudar }: { config: ConfigDaLinha; aoMudar: () => Promise<void> }) {
   const t = useT();
+  const tag = useTagDeIdioma();
   const existente = config.especial;
   const [editando, setEditando] = useState(false);
   const [recado, setRecado] = useState(existente?.recado ?? "");
@@ -352,8 +354,8 @@ export function AtendimentoEspecialCard({ config, aoMudar }: { config: ConfigDaL
         >
           <p className="font-medium">
             {config.situacaoDoEspecial === "ativo"
-              ? `${t("Ativo agora, até")} ${quando(existente.fim)}`
-              : `${t("Agendado de")} ${quando(existente.inicio)} ${t("até")} ${quando(existente.fim)}`}
+              ? `${t("Ativo agora, até")} ${quando(existente.fim, tag)}`
+              : `${t("Agendado de")} ${quando(existente.inicio, tag)} ${t("até")} ${quando(existente.fim, tag)}`}
           </p>
           <p className="whitespace-pre-wrap text-muted-foreground">“{existente.recado}”</p>
           <p className="text-xs text-muted-foreground">

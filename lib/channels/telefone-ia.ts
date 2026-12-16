@@ -93,3 +93,19 @@ export async function cancelarLinha(orgId: string, numero: string): Promise<Resp
     body: JSON.stringify({ orgId, numero }),
   });
 }
+
+/** Como a linha atende: tocar o celular primeiro (só número novo) e o atendimento especial. */
+export async function enviarConfiguracao(
+  orgId: string,
+  numero: string,
+  config: {
+    roteamento: { modo: "ia" | "toca_primeiro"; celular: string | null; segundos: number };
+    especial: { recado: string; inicio: string; fim: string } | null;
+  },
+): Promise<RespostaDoMotor> {
+  return chamar("config", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ orgId, numero, ...config }),
+  });
+}

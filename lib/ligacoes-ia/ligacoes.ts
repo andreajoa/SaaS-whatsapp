@@ -14,6 +14,15 @@
  * minutos falados. O preço aparece ANTES de qualquer documento.
  */
 import { createAdminClient } from "@/lib/supabase/admin";
+import {
+  situacaoDoEspecial,
+  type AtendimentoEspecial,
+  type ModoDoTelefone,
+  type SegundosDeToque,
+  type UsoDaLinha,
+} from "@/lib/ligacoes-ia/modos";
+
+export * from "@/lib/ligacoes-ia/modos";
 
 export type StatusDaLinha = "em_analise" | "ativa" | "recusada" | "cancelada";
 
@@ -30,6 +39,14 @@ export interface EstadoDaLinha {
   precoAceitoEm: string;
   /** Itens que a linha acrescentou à assinatura do Stripe (para tirar ao cancelar). */
   itensDaAssinatura: string[];
+  /** Desvio do número que ele já tem (padrão) ou só o número novo. */
+  uso?: UsoDaLinha;
+  /** O que está valendo hoje. No desvio é o que ele marcou ao discar o código; null = ainda não escolheu. */
+  modo?: ModoDoTelefone | null;
+  segundos?: SegundosDeToque;
+  /** Celular que toca primeiro (só no uso "so_numero"), em E.164. */
+  celular?: string | null;
+  especial?: AtendimentoEspecial | null;
 }
 
 export function lerEstadoDaLinha(settings: unknown): EstadoDaLinha | null {
@@ -47,6 +64,14 @@ export function lerEstadoDaLinha(settings: unknown): EstadoDaLinha | null {
     ativadaEm: l.ativadaEm ?? null,
     precoAceitoEm: String(l.precoAceitoEm ?? ""),
     itensDaAssinatura: Array.isArray(l.itensDaAssinatura) ? l.itensDaAssinatura.map(String) : [],
+    uso: l.uso === "so_numero" ? "so_numero" : "desvio",
+    modo: l.modo === "toca_primeiro" || l.modo === "ia_atende_tudo" || l.modo === "desligado" ? l.modo : null,
+    segundos: l.segundos === 15 ? 15 : 20,
+    celular: typeof l.celular === "string" ? l.celular : null,
+    especial:
+      l.especial && typeof l.especial === "object" && l.especial.recado && l.especial.inicio && l.especial.fim
+        ? { recado: String(l.especial.recado), inicio: String(l.especial.inicio), fim: String(l.especial.fim) }
+        : null,
   };
 }
 
@@ -116,6 +141,22 @@ export function codigosDeDesvio(e164: string): Array<{ quando: string; ligar: st
     { quando: "Quando o celular estiver desligado ou sem sinal", ligar: `**62*${n}#`, desligar: "##62#" },
     { quando: "Sempre (todas as ligações vão para a IA)", ligar: `**21*${n}#`, desligar: "##21#" },
   ];
+}
+
+/**
+ * O que o motor de voz precisa saber. Só o uso "so_numero" toca o celular pelo
+ * motor: no desvio quem faz tocar é a operadora do cliente — se o motor também
+ * discasse o celular desviado, a ligação voltaria para cá em círculo.
+ */
+export function configParaOMotor(estado: EstadoDaLinha): {
+  roteamento: { modo: "ia" | "toca_primeiro"; celular: string | null; segundos: number };
+  especial: AtendimentoEspecial | null;
+} {
+  const toca = estado.uso === "so_numero" && estado.modo === "toca_primeiro" && Boolean(estado.celular);
+  return {
+    roteamento: { modo: toca ? "toca_primeiro" : "ia", celular: toca ? estado.celular ?? null : null, segundos: estado.segundos ?? 20 },
+    especial: estado.especial && situacaoDoEspecial(estado.especial) !== "encerrado" ? estado.especial : null,
+  };
 }
 
 // ---------------------------------------------------------------------------

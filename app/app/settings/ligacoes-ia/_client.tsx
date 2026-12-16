@@ -17,7 +17,9 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useT } from "@/hooks/i18n/useT";
-import { copyToClipboard } from "@/lib/clipboard";
+import type { AtendimentoEspecial, ModoDoTelefone, SegundosDeToque, SituacaoDoEspecial, UsoDaLinha } from "@/lib/ligacoes-ia/modos";
+
+import { AtendimentoEspecialCard, QuemAtende } from "./_atendimento";
 
 interface Codigo {
   quando: string;
@@ -37,6 +39,12 @@ interface Estado {
     enviadoEm: string;
     ativadaEm: string | null;
     codigos: Codigo[];
+    uso?: UsoDaLinha;
+    modo?: ModoDoTelefone | null;
+    segundos?: SegundosDeToque;
+    celular?: string | null;
+    especial?: AtendimentoEspecial | null;
+    situacaoDoEspecial?: SituacaoDoEspecial | null;
   };
 }
 
@@ -368,51 +376,34 @@ function EmAnalise({ linha, aoCancelar }: { linha: NonNullable<Estado["linha"]>;
 
 function LinhaAtiva({ linha, aoCancelar }: { linha: NonNullable<Estado["linha"]>; aoCancelar: () => Promise<void> }) {
   const t = useT();
-  async function copiar(texto: string): Promise<void> {
-    if (await copyToClipboard(texto)) toast.success(t("Copiado."));
-    else toast.error(t("Não consegui copiar. Selecione e copie à mão."));
-  }
+  const config = {
+    numero: linha.numero,
+    uso: linha.uso ?? "desvio",
+    modo: linha.modo ?? null,
+    segundos: linha.segundos ?? 20,
+    celular: linha.celular ?? null,
+    especial: linha.especial ?? null,
+    situacaoDoEspecial: linha.situacaoDoEspecial ?? null,
+  } as const;
   return (
     <div className="flex flex-col gap-6">
       <Card className="space-y-2 border-emerald-500/40 bg-emerald-50/40 p-5 dark:bg-emerald-900/10" data-testid="ligacoes-ativa">
         <p className="text-sm font-medium">{t("Pronto! A IA já atende neste número:")}</p>
         <p className="text-2xl font-semibold tracking-tight">{linha.numeroLegivel}</p>
         <p className="text-sm text-muted-foreground">
-          {t("Falta um passo: desviar o telefone da sua empresa para ele. Seus clientes continuam ligando para o número de sempre.")}
+          {config.uso === "so_numero"
+            ? t("Divulgue este número. Abaixo você escolhe se o seu celular toca primeiro ou se a IA atende tudo.")
+            : t("Falta um passo: desviar o telefone da sua empresa para ele. Seus clientes continuam ligando para o número de sempre.")}
         </p>
       </Card>
 
-      <Card className="space-y-4 p-5">
-        <h2 className="text-base font-semibold">{t("Como desviar o celular da empresa")}</h2>
-        <p className="text-sm text-muted-foreground">
-          {t("No celular da empresa, abra o discador, digite o código e aperte ligar. Vale para Vivo, Claro, TIM e Oi. Para desfazer, use o código da direita.")}
-        </p>
-        <div className="divide-y rounded-md border" data-testid="ligacoes-codigos">
-          {linha.codigos.map((c) => (
-            <div key={c.ligar} className="flex flex-wrap items-center justify-between gap-3 p-3 text-sm">
-              <span className="min-w-[12rem] flex-1">{t(c.quando)}</span>
-              <span className="flex items-center gap-2">
-                <code className="rounded-md bg-muted px-2 py-1">{c.ligar}</code>
-                <Button size="sm" variant="outline" onClick={() => void copiar(c.ligar)}>
-                  {t("Copiar")}
-                </Button>
-              </span>
-              <span className="text-xs text-muted-foreground">
-                {t("Desfazer:")} <code>{c.desligar}</code>
-              </span>
-            </div>
-          ))}
-        </div>
-        <p className="text-xs text-muted-foreground">
-          {t("Recomendado: “Quando você não atender” — você continua atendendo, e a IA pega o que você perder.")}
-        </p>
-        <p className="text-xs text-muted-foreground">
-          {t("Telefone fixo: ligue para a sua operadora e peça “desvio de chamadas” para o número acima.")}
-        </p>
-        <p className="text-xs text-muted-foreground">
-          {t("Para receber o resumo de cada ligação no seu WhatsApp, ligue a opção em Configurações › Notificações.")}
-        </p>
-      </Card>
+      <QuemAtende config={config} aoMudar={aoCancelar} />
+
+      <AtendimentoEspecialCard key={`${config.especial?.inicio ?? ""}-${config.especial?.fim ?? ""}`} config={config} aoMudar={aoCancelar} />
+
+      <p className="text-xs text-muted-foreground">
+        {t("Para receber o resumo de cada ligação no seu WhatsApp, ligue a opção em Configurações › Notificações.")}
+      </p>
 
       <div>
         <BotaoCancelar aoCancelar={aoCancelar} texto={t("Cancelar as ligações com IA")} />

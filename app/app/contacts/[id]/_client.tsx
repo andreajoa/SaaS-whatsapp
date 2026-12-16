@@ -132,7 +132,7 @@ export function ContactDetailClient({ contactId }: Props) {
 
       {/* Fora das abas pelo mesmo motivo das propostas: é o que o dono veio ver
           quando abre a ficha de quem ligou. Some se o contato nunca ligou. */}
-      {!contact.is_anonymized && <LigacoesDaIA sourceMetadata={contact.source_metadata} />}
+      {!contact.is_anonymized && <LigacoesDaIA sourceMetadata={contact.source_metadata} contactId={contactId} />}
 
       <Tabs defaultValue="overview">
         <TabsList>

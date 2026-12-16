@@ -8018,6 +8018,11 @@ export const DICIONARIO: Traducoes = {
   "Dados que passou:": { es: "Datos que dio:", en: "Details they gave:" },
   "Próximo passo:": { es: "Próximo paso:", en: "Next step:" },
   "Ver a conversa completa": { es: "Ver la conversación completa", en: "See the full conversation" },
+  "Ouvir a ligação": { es: "Escuchar la llamada", en: "Listen to the call" },
+  "O áudio desta ligação ainda não está disponível. Tente de novo em alguns minutos.": {
+    es: "El audio de esta llamada todavía no está disponible. Inténtalo de nuevo en unos minutos.",
+    en: "The audio for this call isn't available yet. Try again in a few minutes.",
+  },
   "Últimas ligações": { es: "Últimas llamadas", en: "Latest calls" },
   "Cada ligação vira texto: clique para ver o resumo e a conversa completa na ficha do cliente.": { es: "Cada llamada se convierte en texto: haz clic para ver el resumen y la conversación completa en la ficha del cliente.", en: "Every call becomes text: click to see the summary and the full conversation on the customer's record." },
   "Nenhuma ligação atendida ainda.": { es: "Todavía no hay llamadas atendidas.", en: "No answered calls yet." },

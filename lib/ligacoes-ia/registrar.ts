@@ -151,6 +151,7 @@ export async function registrarLigacao(
         proximo_passo: resumo.proximo_passo,
         urgente: resumo.urgente,
         transcricao: texto.slice(0, 6000),
+        ...(l.gravacao ? { gravacao: l.gravacao } : {}),
       };
       const { error: metaErr } = await admin
         .from("contacts")

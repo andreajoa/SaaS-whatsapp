@@ -200,6 +200,8 @@ export interface LigacaoTerminada {
   outcome: string | null;
   transcript: Array<{ role: string; text: string }>;
   endedAt: string;
+  /** Id da gravação no motor de voz (o áudio que o dono ouve na ficha), quando houve. */
+  gravacao?: string;
 }
 
 /** A ligação como texto corrido para o resumo. */

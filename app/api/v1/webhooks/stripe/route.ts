@@ -39,6 +39,7 @@ import { sincronizarAssinatura } from "@/lib/billing/sincronizar";
 import { lerAssinatura, verificarWebhook, type StripeSubscription } from "@/lib/billing/stripe";
 import { dispararTransacional } from "@/lib/marketing/disparo";
 import { concluirTentativa, marcarAssinatura } from "@/lib/marketing/funil";
+import { creditarRecarga, recargaDoEvento } from "@/lib/ligacoes-ia/consumo";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -52,6 +53,8 @@ export const runtime = "nodejs";
  */
 const EVENTOS_TRATADOS: ReadonlySet<string> = new Set([
   "checkout.session.completed",
+  // Pix compensa depois: a sessão fecha "unpaid" e o dinheiro chega aqui.
+  "checkout.session.async_payment_succeeded",
   "customer.subscription.created",
   "customer.subscription.updated",
   "customer.subscription.deleted",
@@ -108,6 +111,23 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   }
 
   try {
+    // Recarga de saldo de ligações (pagamento único, sem assinatura).
+    const recarga = recargaDoEvento(evento.type, evento.data.object);
+    if (recarga) {
+      if (recarga.paga) {
+        const r = await creditarRecarga(admin, recarga.orgId, { sessao: recarga.sessao, centavos: recarga.centavos });
+        void audit({
+          action: "settings.ligacoes_ia_changed",
+          organizationId: recarga.orgId,
+          resourceType: "organizations",
+          resourceId: recarga.orgId,
+          requestId,
+          bypassedRls: true,
+          metadata: { mudanca: "recarga", centavos: recarga.centavos, creditado: r.creditado, quitado: r.quitado ?? 0 },
+        });
+      }
+      return ok({ recebido: true, recarga: true, paga: recarga.paga }, { requestId });
+    }
     const resultado = await aplicar(admin, evento.type, evento.data.object);
 
     if (resultado.organizationId) {
@@ -323,3 +343,4 @@ function ehUuid(v: unknown): v is string {
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)
   );
 }
+

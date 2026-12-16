@@ -12,7 +12,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { adicionarItemNaAssinatura, precoPorChave } from "@/lib/billing/stripe";
 import { instalacaoCobra } from "@/lib/billing/planos";
 import { enviarConhecimento, statusDoPedido, type ItemDeConhecimento } from "@/lib/channels/telefone-ia";
-import { CHAVES_DE_PRECO, gravarEstadoDaLinha, lerEstadoDaLinha, type EstadoDaLinha } from "@/lib/ligacoes-ia/ligacoes";
+import { PLANOS_DE_LIGACAO } from "@/lib/ligacoes-ia/modos";
+import { gravarEstadoDaLinha, lerEstadoDaLinha, type EstadoDaLinha } from "@/lib/ligacoes-ia/ligacoes";
 
 export interface ResultadoDaVerificacao {
   emAnalise: number;
@@ -41,6 +42,10 @@ export async function conhecimentoDaEmpresa(admin: SupabaseClient, orgId: string
   });
 }
 
+/**
+ * Linha nova entra no plano Starter de ligações (100 ligações de 5 min =
+ * 500 min/mês, número incluso). O item do plano é o que o upgrade troca depois.
+ */
 async function acrescentarNaAssinatura(admin: SupabaseClient, orgId: string, estado: EstadoDaLinha): Promise<string[]> {
   if (!instalacaoCobra()) return [];
   const { data } = await admin
@@ -50,22 +55,15 @@ async function acrescentarNaAssinatura(admin: SupabaseClient, orgId: string, est
     .maybeSingle();
   const subscriptionId = (data as { stripe_subscription_id?: string | null } | null)?.stripe_subscription_id;
   if (!subscriptionId) throw new Error("organização sem assinatura no Stripe");
-  const chaves = CHAVES_DE_PRECO.BRL;
-  const [precoNumero, precoMinutos] = await Promise.all([precoPorChave(chaves.numero), precoPorChave(chaves.minutos)]);
-  if (!precoNumero || !precoMinutos) throw new Error("preços da linha não encontrados no Stripe");
-  const itemNumero = await adicionarItemNaAssinatura({
+  const precoPlano = await precoPorChave(PLANOS_DE_LIGACAO.starter.chaveDePreco);
+  if (!precoPlano) throw new Error("preço do plano Starter de ligações não encontrado no Stripe");
+  const itemPlano = await adicionarItemNaAssinatura({
     subscriptionId,
-    priceId: precoNumero,
+    priceId: precoPlano,
     medido: false,
-    idempotencyKey: `linha-ia-numero-${orgId}-${estado.pedidoId}`,
+    idempotencyKey: `linha-ia-plano-${orgId}-${estado.pedidoId}`,
   });
-  const itemMinutos = await adicionarItemNaAssinatura({
-    subscriptionId,
-    priceId: precoMinutos,
-    medido: true,
-    idempotencyKey: `linha-ia-minutos-${orgId}-${estado.pedidoId}`,
-  });
-  return [itemNumero, itemMinutos];
+  return [itemPlano];
 }
 
 export async function verificarPedidos(
@@ -108,6 +106,9 @@ export async function verificarPedidos(
           numero: r.numero ?? estado.numero,
           ativadaEm: new Date().toISOString(),
           itensDaAssinatura: itens,
+          plano: "starter",
+          itemDoPlano: itens[0] ?? null,
+          saldoCentavos: estado.saldoCentavos ?? 0,
           motivo: null,
         });
         out.ativadas++;

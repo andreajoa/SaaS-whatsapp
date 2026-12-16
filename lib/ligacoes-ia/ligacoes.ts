@@ -15,8 +15,12 @@
  */
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
+  LIMITE_PENDENTE_CENTAVOS,
+  RECADO_ATENDIMENTO_CURTO,
+  ehPlanoDeLigacao,
   situacaoDoEspecial,
   type AtendimentoEspecial,
+  type PlanoDeLigacaoId,
   type ModoDoTelefone,
   type SegundosDeToque,
   type UsoDaLinha,
@@ -47,6 +51,18 @@ export interface EstadoDaLinha {
   /** Celular que toca primeiro (só no uso "so_numero"), em E.164. */
   celular?: string | null;
   especial?: AtendimentoEspecial | null;
+  /** Plano de ligações (minutos por mês). Sem plano = linha antiga, cobrada por minuto no medidor. */
+  plano?: PlanoDeLigacaoId | null;
+  /** Item do plano na assinatura do Stripe (para trocar no upgrade). */
+  itemDoPlano?: string | null;
+  /** Consumo do ciclo — ver `usoDoCicloAtual`. Guardado cru; quem lê normaliza. */
+  consumo?: unknown;
+  /** Saldo pré-pago (Pix) para minutos além do plano, em centavos. */
+  saldoCentavos?: number;
+  /** Minutos além do plano sem saldo para pagar, em centavos — quitado na próxima recarga. */
+  dividaCentavos?: number;
+  /** Sessões de recarga já creditadas — a mesma recarga nunca entra duas vezes. */
+  recargas?: string[];
 }
 
 export function lerEstadoDaLinha(settings: unknown): EstadoDaLinha | null {
@@ -72,6 +88,12 @@ export function lerEstadoDaLinha(settings: unknown): EstadoDaLinha | null {
       l.especial && typeof l.especial === "object" && l.especial.recado && l.especial.inicio && l.especial.fim
         ? { recado: String(l.especial.recado), inicio: String(l.especial.inicio), fim: String(l.especial.fim) }
         : null,
+    plano: ehPlanoDeLigacao(l.plano) ? l.plano : null,
+    itemDoPlano: typeof l.itemDoPlano === "string" ? l.itemDoPlano : null,
+    consumo: l.consumo ?? null,
+    saldoCentavos: typeof l.saldoCentavos === "number" && Number.isFinite(l.saldoCentavos) ? Math.max(0, Math.round(l.saldoCentavos)) : 0,
+    dividaCentavos: typeof l.dividaCentavos === "number" && Number.isFinite(l.dividaCentavos) ? Math.max(0, Math.round(l.dividaCentavos)) : 0,
+    recargas: Array.isArray(l.recargas) ? l.recargas.map(String).slice(0, 50) : [],
   };
 }
 
@@ -153,9 +175,15 @@ export function configParaOMotor(estado: EstadoDaLinha): {
   especial: AtendimentoEspecial | null;
 } {
   const toca = estado.uso === "so_numero" && estado.modo === "toca_primeiro" && Boolean(estado.celular);
+  const doDono = estado.especial && situacaoDoEspecial(estado.especial) !== "encerrado" ? estado.especial : null;
+  // Pendência acima do limite: a IA atende curto (o recado do dono, se houver, tem prioridade).
+  const curto =
+    !doDono && (estado.dividaCentavos ?? 0) >= LIMITE_PENDENTE_CENTAVOS
+      ? { recado: RECADO_ATENDIMENTO_CURTO, inicio: new Date(Date.now() - 60_000).toISOString(), fim: new Date(Date.now() + 60 * 86_400_000).toISOString() }
+      : null;
   return {
     roteamento: { modo: toca ? "toca_primeiro" : "ia", celular: toca ? estado.celular ?? null : null, segundos: estado.segundos ?? 20 },
-    especial: estado.especial && situacaoDoEspecial(estado.especial) !== "encerrado" ? estado.especial : null,
+    especial: doDono ?? curto,
   };
 }
 

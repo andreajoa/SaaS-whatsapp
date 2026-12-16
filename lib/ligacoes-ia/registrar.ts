@@ -18,6 +18,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { lancarUsoNoMedidor } from "@/lib/billing/stripe";
 import { instalacaoCobra } from "@/lib/billing/planos";
 import { enviarResumoNoWhatsApp } from "@/lib/channels/resumo-do-dono";
+import { contarLigacao } from "@/lib/ligacoes-ia/consumo";
 import {
   EVENTO_DE_MINUTOS,
   lerEstadoDaLinha,
@@ -48,11 +49,17 @@ export interface ResultadoDoRegistro {
 export async function registrarLigacao(
   admin: SupabaseClient,
   l: LigacaoTerminada,
-  deps: { gerar?: typeof gerarResumo; enviar?: typeof enviarResumoNoWhatsApp; lancar?: typeof lancarUsoNoMedidor } = {},
+  deps: {
+    gerar?: typeof gerarResumo;
+    enviar?: typeof enviarResumoNoWhatsApp;
+    lancar?: typeof lancarUsoNoMedidor;
+    contar?: typeof contarLigacao;
+  } = {},
 ): Promise<ResultadoDoRegistro> {
   const gerar = deps.gerar ?? gerarResumo;
   const enviar = deps.enviar ?? enviarResumoNoWhatsApp;
   const lancar = deps.lancar ?? lancarUsoNoMedidor;
+  const contar = deps.contar ?? contarLigacao;
   const falhas: string[] = [];
 
   const { data: org, error: orgErr } = await admin
@@ -212,8 +219,15 @@ export async function registrarLigacao(
     else falhas.push(`whatsapp: ${r.motivo}`);
   }
 
-  // 4. minutos na fatura
-  if (instalacaoCobra()) {
+  // 4. minutos: com plano de ligações, descontam do plano (e do saldo Pix);
+  //    linha antiga sem plano segue no medidor do Stripe, minuto a minuto.
+  if (linha.plano) {
+    try {
+      await contar(admin, l.orgId, { id: `ligacao-${l.callId}`, segundos: l.durationSeconds, quem: "ia" });
+    } catch (err) {
+      falhas.push(`plano: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  } else if (instalacaoCobra()) {
     const { data: assinatura } = await admin
       .from("org_subscriptions")
       .select("stripe_customer_id")

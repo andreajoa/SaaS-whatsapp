@@ -12,6 +12,7 @@ import { z } from "zod";
 import { ok, fail } from "@/lib/api/wrappers";
 import { env } from "@/lib/env";
 import { logger } from "@/lib/logger";
+import { contarLigacao } from "@/lib/ligacoes-ia/consumo";
 import { registrarLigacao } from "@/lib/ligacoes-ia/registrar";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -40,6 +41,15 @@ export async function POST(req: NextRequest): Promise<Response> {
   if (!parsed.success) return fail("validation_failed", parsed.error.message, 400, { requestId });
 
   try {
+    // O dono atendeu no celular (toca primeiro): não há resumo, só os minutos no plano.
+    if (parsed.data.outcome === "atendida_pelo_dono") {
+      const c = await contarLigacao(createAdminClient(), parsed.data.orgId, {
+        id: parsed.data.callId,
+        segundos: parsed.data.durationSeconds,
+        quem: "dono",
+      });
+      return ok({ ignorada: c.ignorada ?? null, contada: !c.ignorada }, { requestId });
+    }
     const r = await registrarLigacao(createAdminClient(), parsed.data);
     if (r.falhas.length > 0) logger.warn("[ligacao-ia] registrada com falhas", { requestId, falhas: r.falhas });
     return ok(

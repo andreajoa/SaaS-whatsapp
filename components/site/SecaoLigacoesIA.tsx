@@ -41,7 +41,7 @@ const reais = (centavos: number): string =>
 /** A pergunta das ligações no FAQ (e no JSON-LD) da home e de /precos. */
 export const PERGUNTA_DAS_LIGACOES = {
   question: "A IA também atende as ligações da minha empresa?",
-  answer: `Sim. Você ativa as Ligações com IA dentro do Atenza: escolhe um número com o DDD da sua cidade, envia os documentos e desvia o telefone da empresa para ele. A IA atende 24 horas, tira as dúvidas, anota o pedido, manda o resumo no seu WhatsApp e cada ligação vira texto no painel. Os planos começam em ${reais(PLANOS_DE_LIGACAO.starter.precoMesCentavos)} por mês, com ${PLANOS_DE_LIGACAO.starter.ligacoes} ligações de até 5 minutos.`,
+  answer: `Sim. Você ativa as Ligações com IA dentro do Atenza: escolhe um número com o DDD da sua cidade, envia os documentos e desvia o telefone da empresa para ele. A IA atende 24 horas, tira as dúvidas, anota o pedido e cada ligação vira texto no painel. Se você quiser, o resumo também chega no seu WhatsApp. As ligações são um adicional ao seu plano do Atenza. Os planos começam em ${reais(PLANOS_DE_LIGACAO.starter.precoMesCentavos)} por mês, com ${PLANOS_DE_LIGACAO.starter.ligacoes} ligações de até 5 minutos.`,
 } as const;
 
 const DORES = [
@@ -55,7 +55,7 @@ const DORES = [
     Icone: PhoneMissed,
     titulo: "Ligou, ninguém atendeu, o cliente ligou para o concorrente.",
     texto:
-      "Cada ligação perdida pode ser um negócio perdido. Com a IA, toda ligação é atendida: de noite, no fim de semana e no feriado.",
+      "Cada ligação perdida pode ser um negócio perdido. Com a IA, as ligações são atendidas também de noite, no fim de semana e no feriado.",
   },
   {
     Icone: Clock,
@@ -70,14 +70,14 @@ const O_QUE_FAZ = [
   "Não inventa preço nem prazo: se não souber, anota e avisa que a equipe retorna.",
   "Anota o nome, o telefone e o que a pessoa precisa.",
   "Toda ligação vira texto no painel: o resumo e a conversa completa, para você ler quando quiser.",
-  "Manda o resumo de cada ligação no seu WhatsApp.",
+  "Se você quiser, manda o resumo de cada ligação no seu WhatsApp.",
   "A mesma IA continua atendendo o WhatsApp da empresa.",
 ] as const;
 
 const PASSOS = [
   "Escolha um número com o DDD da sua cidade e envie os documentos da empresa (ou os seus, se for pessoa física). A operadora aprova em 1 a 3 dias úteis.",
   "Desvie o telefone da empresa para esse número com um código que mostramos na tela. Seus clientes continuam ligando para o número de sempre.",
-  "Escolha se a IA atende tudo ou só quando você não atende em 15 ou 20 segundos. Pronto: nenhuma ligação fica sem resposta.",
+  "Escolha se a IA atende tudo ou só quando você não atende em 15 ou 20 segundos. Pronto: sua empresa para de perder ligação.",
 ] as const;
 
 export function SecaoLigacoesIA({
@@ -99,8 +99,8 @@ export function SecaoLigacoesIA({
           <h2 id="ligacoes-titulo">Telefone tocando sem ninguém para atender é cliente indo embora.</h2>
           <p>
             A mesma IA que responde o seu WhatsApp agora atende as ligações da sua empresa, 24 horas por dia.
-            Ela conversa com o cliente, tira as dúvidas, anota o pedido e te manda o resumo. Você não perde
-            mais nenhuma ligação.
+            Ela conversa com o cliente, tira as dúvidas, anota o pedido e deixa tudo no painel. Você para de
+            perder ligações e negócios.
           </p>
         </div>
 
@@ -146,7 +146,7 @@ export function SecaoLigacoesIA({
 
         <h3 className={styles.subtitulo}>Planos de ligações</h3>
         <p className={styles.explica}>
-          Somados ao seu plano do Atenza, na mesma fatura. O número já vem incluso e a IA da ligação está no
+          As ligações são um adicional para quem tem um plano do Atenza e entram na mesma fatura. O número já vem incluso e a IA da ligação está no
           preço. Cada plano é contado em minutos e mostrado em ligações de até 5 minutos.
         </p>
         <div className={styles.planos}>

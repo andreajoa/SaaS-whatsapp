@@ -17,9 +17,10 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useT } from "@/hooks/i18n/useT";
-import type { AtendimentoEspecial, ModoDoTelefone, SegundosDeToque, SituacaoDoEspecial, UsoDaLinha } from "@/lib/ligacoes-ia/modos";
+import type { AtendimentoEspecial, ModoDoTelefone, PlanoDeLigacao, SegundosDeToque, SituacaoDoEspecial, UsoDaLinha } from "@/lib/ligacoes-ia/modos";
 
 import { AtendimentoEspecialCard, QuemAtende } from "./_atendimento";
+import { PlanoDeLigacoes, RegrasDoPlano, TabelaDePlanos, type UsoNaTela } from "./_plano";
 
 interface Codigo {
   quando: string;
@@ -30,6 +31,10 @@ interface Codigo {
 interface Estado {
   disponivel: boolean;
   preco: { numeroMes: number; minuto: number; simbolo: string };
+  planos: PlanoDeLigacao[];
+  minutoExtraCentavos: number;
+  recargas: number[];
+  plano: UsoNaTela | null;
   ddds: ReadonlyArray<{ ddd: string; cidade: string }>;
   linha: null | {
     status: "em_analise" | "ativa" | "recusada" | "cancelada";
@@ -68,6 +73,12 @@ export function LigacoesComIA() {
   }
   useEffect(() => {
     void recarregar();
+    // Voltou do pagamento da recarga: o crédito entra quando o Pix compensa.
+    if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("recarga") === "ok") {
+      toast.success(t("Recebemos seu pagamento. O saldo aparece aqui assim que o Pix compensar (costuma ser na hora)."));
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (!carregou) return <p className="text-sm text-muted-foreground">{t("Carregando…")}</p>;
@@ -81,7 +92,7 @@ export function LigacoesComIA() {
   }
 
   const linha = estado.linha;
-  if (linha?.status === "ativa") return <LinhaAtiva linha={linha} aoCancelar={recarregar} />;
+  if (linha?.status === "ativa") return <LinhaAtiva linha={linha} estado={estado} aoCancelar={recarregar} />;
   if (linha?.status === "em_analise") return <EmAnalise linha={linha} aoCancelar={recarregar} />;
 
   return (
@@ -98,7 +109,7 @@ export function LigacoesComIA() {
         </Card>
       ) : null}
 
-      <ComoFunciona preco={estado.preco} />
+      <ComoFunciona estado={estado} />
 
       {mostrarFormulario ? (
         <Formulario estado={estado} aoEnviar={recarregar} />
@@ -113,7 +124,7 @@ export function LigacoesComIA() {
   );
 }
 
-function ComoFunciona({ preco }: { preco: Estado["preco"] }) {
+function ComoFunciona({ estado }: { estado: Estado }) {
   const t = useT();
   return (
     <Card className="space-y-4 p-5" data-testid="ligacoes-como-funciona">
@@ -124,14 +135,12 @@ function ComoFunciona({ preco }: { preco: Estado["preco"] }) {
         <li>{t("Aprovado, você desvia o telefone da sua empresa para esse número com um código que mostramos aqui. Seu número continua o mesmo para os clientes.")}</li>
         <li>{t("A IA atende, responde com o que está no seu site e nos seus materiais, anota o recado e manda o resumo no seu WhatsApp.")}</li>
       </ol>
-      <div className="rounded-md bg-muted p-4 text-sm" data-testid="ligacoes-preco">
+      <div className="space-y-3 rounded-md bg-muted p-4 text-sm" data-testid="ligacoes-preco">
         <p className="font-medium">{t("Quanto custa")}</p>
-        <p className="mt-1">
-          {dinheiro(preco.numeroMes, preco.simbolo)} {t("por mês pelo número")} + {dinheiro(preco.minuto, preco.simbolo)}{" "}
-          {t("por minuto de ligação atendida")}.
-        </p>
-        <p className="mt-1 text-muted-foreground">
-          {t("Entra na mesma fatura do seu plano. Só começa a contar quando o número for aprovado. Cancele quando quiser, aqui mesmo.")}
+        <TabelaDePlanos planos={estado.planos} destaque="starter" />
+        <RegrasDoPlano minutoExtraCentavos={estado.minutoExtraCentavos} />
+        <p className="text-muted-foreground">
+          {t("Você começa no Starter e sobe quando quiser, aqui mesmo. Entra na mesma fatura do seu plano e só começa a contar quando o número for aprovado.")}
         </p>
       </div>
       <p className="text-xs text-muted-foreground">
@@ -289,8 +298,10 @@ function Formulario({ estado, aoEnviar }: { estado: Estado; aoEnviar: () => Prom
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" checked={aceito} onChange={(e) => setAceito(e.target.checked)} data-testid="ligacoes-aceito" className="mt-1" />
           <span>
-            {t("Entendi o preço:")} {dinheiro(estado.preco.numeroMes, estado.preco.simbolo)} {t("por mês pelo número")} +{" "}
-            {dinheiro(estado.preco.minuto, estado.preco.simbolo)} {t("por minuto de ligação atendida, na mesma fatura do meu plano, a partir da aprovação.")}
+            {t("Entendi o preço: plano Starter de ligações por {preco}/mês (100 ligações de até 5 min = 500 minutos, número incluso), na mesma fatura do meu plano, a partir da aprovação. Minutos além do plano só com saldo por Pix ou subindo de plano.").replace(
+              "{preco}",
+              dinheiro((estado.planos[0]?.precoMesCentavos ?? 0) / 100, "R$"),
+            )}
           </span>
         </label>
         <div>
@@ -374,7 +385,7 @@ function EmAnalise({ linha, aoCancelar }: { linha: NonNullable<Estado["linha"]>;
   );
 }
 
-function LinhaAtiva({ linha, aoCancelar }: { linha: NonNullable<Estado["linha"]>; aoCancelar: () => Promise<void> }) {
+function LinhaAtiva({ linha, estado, aoCancelar }: { linha: NonNullable<Estado["linha"]>; estado: Estado; aoCancelar: () => Promise<void> }) {
   const t = useT();
   const config = {
     numero: linha.numero,
@@ -397,6 +408,20 @@ function LinhaAtiva({ linha, aoCancelar }: { linha: NonNullable<Estado["linha"]>
         </p>
       </Card>
 
+      {estado.plano ? (
+        <PlanoDeLigacoes uso={estado.plano} planos={estado.planos} recargas={estado.recargas} aoMudar={aoCancelar} />
+      ) : (
+        <Card className="space-y-3 p-5" data-testid="ligacoes-escolher-plano">
+          <h2 className="text-base font-semibold">{t("Escolha seu plano de ligações")}</h2>
+          <p className="text-sm text-muted-foreground">
+            {t("Sua linha está no preço antigo (número + minuto avulso). Com um plano você sabe quantas ligações cabem no mês e acompanha tudo aqui.")}
+          </p>
+          <TabelaDePlanos planos={estado.planos} />
+          <RegrasDoPlano minutoExtraCentavos={estado.minutoExtraCentavos} />
+          <EscolherPlano planos={estado.planos} aoMudar={aoCancelar} />
+        </Card>
+      )}
+
       <QuemAtende config={config} aoMudar={aoCancelar} />
 
       <AtendimentoEspecialCard key={`${config.especial?.inicio ?? ""}-${config.especial?.fim ?? ""}`} config={config} aoMudar={aoCancelar} />
@@ -408,6 +433,36 @@ function LinhaAtiva({ linha, aoCancelar }: { linha: NonNullable<Estado["linha"]>
       <div>
         <BotaoCancelar aoCancelar={aoCancelar} texto={t("Cancelar as ligações com IA")} />
       </div>
+    </div>
+  );
+}
+
+function EscolherPlano({ planos, aoMudar }: { planos: PlanoDeLigacao[]; aoMudar: () => Promise<void> }) {
+  const t = useT();
+  const [salvando, setSalvando] = useState<string | null>(null);
+  async function escolher(id: string): Promise<void> {
+    setSalvando(id);
+    const res = await fetch("/api/v1/settings/ligacoes-ia/plano", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ plano: id }),
+    });
+    setSalvando(null);
+    if (!res.ok) {
+      const j = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
+      toast.error(j.error?.message ?? t("Não deu certo. Tente de novo."));
+      return;
+    }
+    toast.success(t("Plano atualizado. Os minutos novos já valem neste mês."));
+    await aoMudar();
+  }
+  return (
+    <div className="flex flex-wrap gap-2">
+      {planos.map((p) => (
+        <Button key={p.id} variant="outline" disabled={salvando !== null} onClick={() => void escolher(p.id)}>
+          {salvando === p.id ? t("Mudando…") : `${t("Quero o")} ${p.nome}`}
+        </Button>
+      ))}
     </div>
   );
 }

@@ -34,6 +34,8 @@ import {
   validarEspecial,
   type EstadoDaLinha,
 } from "@/lib/ligacoes-ia/ligacoes";
+import { atendeCurto, fimDoCiclo } from "@/lib/ligacoes-ia/consumo";
+import { MINUTO_EXTRA_CENTAVOS, PLANOS_DE_LIGACAO, RECARGAS_PIX, resumoDoUso, usoDoCicloAtual } from "@/lib/ligacoes-ia/modos";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -51,10 +53,28 @@ export async function GET(_req: NextRequest): Promise<Response> {
   if (!authz.ok) return authz.response;
   try {
     const estado = lerEstadoDaLinha(await settingsDa(authz.org.orgId));
+    let plano = null;
+    if (estado?.status === "ativa" && estado.plano) {
+      const ate = await fimDoCiclo(createAdminClient(), authz.org.orgId);
+      const uso = usoDoCicloAtual(estado.uso, ate);
+      plano = {
+        ...resumoDoUso(estado.plano, uso, estado.saldoCentavos ?? 0),
+        ate,
+        ligacoesNoMes: uso.ligacoes,
+        maiorLigacaoMin: uso.maiorLigacaoMin,
+        minutosDono: uso.minutosDono,
+        dividaCentavos: estado.dividaCentavos ?? 0,
+        atendeCurto: atendeCurto(estado),
+      };
+    }
     return ok(
       {
         disponivel: motorDeVozConfigurado(),
         preco: PRECO.BRL,
+        planos: Object.values(PLANOS_DE_LIGACAO),
+        minutoExtraCentavos: MINUTO_EXTRA_CENTAVOS,
+        recargas: RECARGAS_PIX,
+        plano,
         ddds: DDDS,
         linha: estado
           ? {

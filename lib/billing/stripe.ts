@@ -422,3 +422,58 @@ export function verificarWebhook(
 
   return { ok: true, evento };
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Plano de ligações (troca de plano) e recarga de saldo por Pix
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Troca o preço de um item da assinatura (upgrade de plano) cobrando a diferença dos dias. */
+export async function trocarPrecoDoItem(params: { itemId: string; priceId: string; idempotencyKey: string }): Promise<string> {
+  const r = await chamar<{ id: string }>(`/subscription_items/${encodeURIComponent(params.itemId)}`, {
+    method: "POST",
+    corpo: { price: params.priceId, quantity: 1, proration_behavior: "always_invoice" },
+    idempotencyKey: params.idempotencyKey,
+  });
+  return r.id;
+}
+
+/**
+ * Checkout de pagamento único para colocar saldo de ligações. Pix primeiro
+ * (o pagamento do brasileiro), cartão como alternativa. O valor e a organização
+ * vão no `metadata` — é o que o webhook usa para creditar.
+ */
+export function criarCheckoutDeRecarga(params: {
+  organizationId: string;
+  centavos: number;
+  customerId: string | null;
+  email: string;
+  returnUrl: string;
+  idempotencyKey: string;
+}): Promise<StripeCheckoutSession & { url?: string | null }> {
+  const metadata = { organization_id: params.organizationId, tipo: "recarga_ligacoes", centavos: String(params.centavos) };
+  return chamar<StripeCheckoutSession & { url?: string | null }>("/checkout/sessions", {
+    method: "POST",
+    idempotencyKey: params.idempotencyKey,
+    corpo: {
+      mode: "payment",
+      locale: "pt-BR",
+      payment_method_types: ["pix", "card"],
+      line_items: [
+        {
+          quantity: 1,
+          price_data: {
+            currency: "brl",
+            unit_amount: params.centavos,
+            product_data: { name: "Saldo de ligações Atenza", description: "Minutos além do plano a R$ 0,60" },
+          },
+        },
+      ],
+      success_url: params.returnUrl,
+      cancel_url: params.returnUrl,
+      client_reference_id: params.organizationId,
+      metadata,
+      payment_intent_data: { metadata },
+      ...(params.customerId ? { customer: params.customerId } : { customer_email: params.email }),
+    },
+  });
+}

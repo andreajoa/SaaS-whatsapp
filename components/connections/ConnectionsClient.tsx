@@ -104,7 +104,21 @@ function enumerar(partes: (string | null)[], t: (texto: string) => string): stri
   return uteis.length > 0 ? `${uteis.join(", ")} ${t("e")} ${ultimo}` : ultimo;
 }
 
-export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean }) {
+export function ConnectionsClient({
+  wahaConfigured,
+  qrDaPlataforma = false,
+}: {
+  wahaConfigured: boolean;
+  /**
+   * A instalação conecta números pelo QR da conta dela (o cartão acima desta
+   * lista). Aí o botão "Conectar novo WhatsApp" do serviço próprio e o aviso de
+   * "serviço não configurado" saem: o cliente teria dois botões para a mesma
+   * coisa, e o do serviço próprio falha quando a instalação não o roda mais
+   * (medido no Atenza em 16/12/2026: o endereço respondia erro 1033 desde 04/12).
+   * A lista dos números continua — ela mostra todos, de qualquer transporte.
+   */
+  qrDaPlataforma?: boolean;
+}) {
   const tagDoIdioma = useTagDeIdioma();
   const t = useT();
   const qc = useQueryClient();
@@ -245,14 +259,16 @@ export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean 
               {t("Atualizar saúde")}
             </Button>
           )}
-          <Button size="sm" disabled={creating || !wahaConfigured} onClick={handleConnectNew}>
-            {creating ? (
-              <CircleNotch size={14} className="animate-spin" aria-hidden />
-            ) : (
-              <Plus size={14} aria-hidden />
-            )}
-            {t("Conectar novo WhatsApp")}
-          </Button>
+          {!qrDaPlataforma && (
+            <Button size="sm" disabled={creating || !wahaConfigured} onClick={handleConnectNew}>
+              {creating ? (
+                <CircleNotch size={14} className="animate-spin" aria-hidden />
+              ) : (
+                <Plus size={14} aria-hidden />
+              )}
+              {t("Conectar novo WhatsApp")}
+            </Button>
+          )}
         </div>
       </div>
 
@@ -264,7 +280,7 @@ export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean 
         else toast.error(t("Não foi possível copiar. Selecione e copie manualmente."));
       }}>{t("Copiar detalhes")}</Button></details>}
       <Link href="/app/settings/atendimento" className="text-sm underline">{t("Configurar responsáveis por número")}</Link>
-      {!wahaConfigured && (
+      {!wahaConfigured && !qrDaPlataforma && (
         <div className="rounded-md border border-warning bg-warning-bg p-4 text-sm text-warning-fg">
           <p className="font-medium">{t("O serviço do WhatsApp não está configurado.")}</p>
           <p className="mt-1">

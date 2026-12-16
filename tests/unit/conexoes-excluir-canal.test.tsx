@@ -321,3 +321,29 @@ describe("copiar detalhes de conexão no self-host HTTP", () => {
     expect(details).toHaveTextContent("request-owned");
   });
 });
+
+describe("instalação com QR da plataforma não oferece o botão do serviço próprio", () => {
+  // Medido no Atenza em 16/12/2026: o serviço próprio estava fora do ar desde
+  // 04/12 e o cliente via dois botões de conectar — o de cima funcionava, o de
+  // baixo falhava depois de dois minutos.
+  it("com QR da plataforma: sem 'Conectar novo WhatsApp' e sem aviso de serviço", () => {
+    render(wrap(<ConnectionsClient wahaConfigured={false} qrDaPlataforma />));
+
+    expect(screen.queryByRole("button", { name: /Conectar novo WhatsApp/ })).not.toBeInTheDocument();
+    expect(screen.queryByText("O serviço do WhatsApp não está configurado.")).not.toBeInTheDocument();
+    // A lista dos números continua lá.
+    expect(screen.getByText(/número conectado/)).toBeInTheDocument();
+  });
+
+  it("sem QR da plataforma (servidor próprio): o botão continua", () => {
+    render(wrap(<ConnectionsClient wahaConfigured />));
+
+    expect(screen.getByRole("button", { name: /Conectar novo WhatsApp/ })).toBeInTheDocument();
+  });
+
+  it("sem QR da plataforma e sem serviço: o aviso continua", () => {
+    render(wrap(<ConnectionsClient wahaConfigured={false} />));
+
+    expect(screen.getByText("O serviço do WhatsApp não está configurado.")).toBeInTheDocument();
+  });
+});

@@ -96,7 +96,7 @@ export function ConexoesShell({
         {/* O caminho do cliente vem PRIMEIRO: é o que funciona sem servidor de
             WhatsApp próprio. A lista abaixo segue para quem tem um. */}
         {qrDaPlataforma && <ConectarPorQrClient origem="conexoes" />}
-        <ConnectionsClient wahaConfigured={wahaConfigured} />
+        <ConnectionsClient wahaConfigured={wahaConfigured} qrDaPlataforma={qrDaPlataforma} />
       </TabsContent>
 
       <TabsContent value="voz" className="mt-0">

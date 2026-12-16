@@ -10,9 +10,11 @@
  * das chaves da Stripe. Escrever "R$ 247" à mão aqui é como os números do site
  * e do app deixam de bater.
  *
- * Só promete o que o produto faz hoje: a ligação vira TEXTO (resumo + conversa
- * completa na ficha do cliente), não áudio; a IA tira dúvidas e anota o pedido,
- * não fecha venda nem marca horário pelo telefone.
+ * Só promete o que o produto faz hoje (conferido numa ligação real em
+ * 16/12/2026): a ligação fica GRAVADA (áudio na ficha do cliente) e em texto
+ * (resumo + conversa completa); a IA avisa no começo que grava; tira dúvidas,
+ * anota o pedido e MARCA HORÁRIO na agenda do Atenza quando a empresa publicou
+ * os horários dela. Não fecha venda nem cobra pelo telefone.
  *
  * Só em português do Brasil: o número da linha é brasileiro, no nome do cliente.
  */
@@ -41,7 +43,7 @@ const reais = (centavos: number): string =>
 /** A pergunta das ligações no FAQ (e no JSON-LD) da home e de /precos. */
 export const PERGUNTA_DAS_LIGACOES = {
   question: "A IA também atende as ligações da minha empresa?",
-  answer: `Sim. Você ativa as Ligações com IA dentro do Atenza: escolhe um número com o DDD da sua cidade, envia os documentos e desvia o telefone da empresa para ele. A IA atende 24 horas, tira as dúvidas, anota o pedido e cada ligação vira texto no painel. Se você quiser, o resumo também chega no seu WhatsApp. As ligações são um adicional ao seu plano do Atenza. Os planos começam em ${reais(PLANOS_DE_LIGACAO.starter.precoMesCentavos)} por mês, com ${PLANOS_DE_LIGACAO.starter.ligacoes} ligações de até 5 minutos.`,
+  answer: `Sim. Você ativa as Ligações com IA dentro do Atenza: escolhe um número com o DDD da sua cidade, envia os documentos e desvia o telefone da empresa para ele. A IA atende 24 horas, tira as dúvidas, anota o que a pessoa precisa e marca horário na sua agenda do Atenza. Cada ligação fica gravada no painel: você ouve o áudio e lê o resumo e a conversa completa. Se você quiser, o resumo também chega no seu WhatsApp. As ligações são um adicional ao seu plano do Atenza. Os planos começam em ${reais(PLANOS_DE_LIGACAO.starter.precoMesCentavos)} por mês, com ${PLANOS_DE_LIGACAO.starter.ligacoes} ligações de até 5 minutos.`,
 } as const;
 
 const DORES = [
@@ -49,7 +51,7 @@ const DORES = [
     Icone: Users,
     titulo: "Você está numa reunião e o telefone toca.",
     texto:
-      "Não precisa escolher entre os dois. A IA atende, conversa com o cliente e anota tudo. Quando a reunião acabar, você lê o que foi falado e retorna para fechar.",
+      "Não precisa escolher entre os dois. A IA atende, conversa com o cliente, anota tudo e, se ele quiser, já marca o horário na sua agenda. Quando a reunião acabar, você ouve a ligação ou lê o resumo e retorna para fechar.",
   },
   {
     Icone: PhoneMissed,
@@ -69,7 +71,8 @@ const O_QUE_FAZ = [
   "Tira as dúvidas com o que você ensinou: o seu site e os seus materiais.",
   "Não inventa preço nem prazo: se não souber, anota e avisa que a equipe retorna.",
   "Anota o nome, o telefone e o que a pessoa precisa.",
-  "Toda ligação vira texto no painel: o resumo e a conversa completa, para você ler quando quiser.",
+  "Marca horário na sua agenda do Atenza: oferece os horários livres e confirma com a pessoa. Para isso, publique seus horários de atendimento no Atenza.",
+  "Toda ligação fica gravada no painel: você ouve o áudio, lê o resumo e a conversa completa quando quiser. A IA avisa no começo da ligação que ela é gravada.",
   "Se você quiser, manda o resumo de cada ligação no seu WhatsApp.",
   "A mesma IA continua atendendo o WhatsApp da empresa.",
 ] as const;
@@ -99,8 +102,8 @@ export function SecaoLigacoesIA({
           <h2 id="ligacoes-titulo">Telefone tocando sem ninguém para atender é cliente indo embora.</h2>
           <p>
             A mesma IA que responde o seu WhatsApp agora atende as ligações da sua empresa, 24 horas por dia.
-            Ela conversa com o cliente, tira as dúvidas, anota o pedido e deixa tudo no painel. Você para de
-            perder ligações e negócios.
+            Ela conversa com o cliente, tira as dúvidas, anota o que a pessoa precisa, marca horário na sua agenda e deixa a
+            ligação gravada no painel. Você para de perder ligações e negócios.
           </p>
         </div>
 

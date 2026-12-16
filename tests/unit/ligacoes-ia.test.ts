@@ -217,3 +217,29 @@ describe("pedido de número em análise", () => {
     expect(escritas).toHaveLength(0);
   });
 });
+
+describe("configuração que vai para o motor de voz", () => {
+  it("só o número novo faz o motor tocar o celular; no desvio quem toca é a operadora", async () => {
+    const { configParaOMotor } = await import("@/lib/ligacoes-ia/ligacoes");
+    const novo = { ...LINHA, uso: "so_numero" as const, modo: "toca_primeiro" as const, celular: "+5511999998888", segundos: 15 as const };
+    expect(configParaOMotor(novo).roteamento).toEqual({ modo: "toca_primeiro", celular: "+5511999998888", segundos: 15 });
+    expect(configParaOMotor({ ...novo, uso: "desvio" }).roteamento.modo).toBe("ia");
+    expect(configParaOMotor({ ...novo, modo: "ia_atende_tudo" }).roteamento.modo).toBe("ia");
+  });
+
+  it("atendimento especial que já terminou não vai para o motor", async () => {
+    const { configParaOMotor } = await import("@/lib/ligacoes-ia/ligacoes");
+    const velho = { recado: "x", inicio: "2020-01-01T00:00:00Z", fim: "2020-01-02T00:00:00Z" };
+    expect(configParaOMotor({ ...LINHA, especial: velho }).especial).toBeNull();
+    const futuro = { recado: "x", inicio: "2099-01-01T00:00:00Z", fim: "2099-01-02T00:00:00Z" };
+    expect(configParaOMotor({ ...LINHA, especial: futuro }).especial).toEqual(futuro);
+  });
+
+  it("estado antigo (sem os campos novos) continua lido como desvio, sem modo escolhido", () => {
+    const e = lerEstadoDaLinha({ ligacoes_ia: LINHA });
+    expect(e?.uso).toBe("desvio");
+    expect(e?.modo).toBeNull();
+    expect(e?.segundos).toBe(20);
+    expect(e?.especial).toBeNull();
+  });
+});

@@ -43,7 +43,7 @@ import { acquireDebounce } from "@/lib/ai/rag/debounce";
 import { chunkText, computeContentHash } from "@/lib/ai/rag/chunker";
 import { canonizarTipoDeFonte } from "@/lib/ai/rag/tipos-de-fonte";
 import { extrairTextoDoArquivo, ErroDeExtracao } from "@/lib/ai/rag/ingest/documento";
-import { ErroDoSite, lerSite, pedacosDoSite } from "@/lib/ai/rag/ingest/site";
+import { ErroDoSite, lerSite, pedacosDoSite, type PaginaLida as PaginaDoSite } from "@/lib/ai/rag/ingest/site";
 import { estimateTokens } from "@/lib/ai/runtime/history";
 import { formatProductForRag, type NuvemshopProduct } from "@/lib/ai/rag/format-product";
 import {
@@ -234,6 +234,14 @@ async function pedacosDeDocumento(fonte: FonteRow): Promise<Pedaco[]> {
  * anotado na fonte, para a tela mostrar quais páginas a IA leu.
  */
 async function pedacosDeSite(fonte: FonteRow): Promise<Pedaco[]> {
+  return pedacosDoSite(await lerEAnotarSite(fonte));
+}
+
+/**
+ * Lê o site e anota na fonte o que foi lido — inclusive o horário de
+ * atendimento, que vira sugestão para a agenda (`/api/v1/agenda/horario-do-site`).
+ */
+async function lerEAnotarSite(fonte: FonteRow): Promise<PaginaDoSite[]> {
   const meta = (fonte.source_metadata ?? {}) as { url?: string };
   if (!meta.url) throw new ErroDoSite("a fonte não tem o endereço do site");
   const { inicio, paginas, horario } = await lerSite(meta.url);
@@ -254,7 +262,7 @@ async function pedacosDeSite(fonte: FonteRow): Promise<Pedaco[]> {
     })
     .eq("id", fonte.id)
     .eq("organization_id", fonte.organization_id);
-  return pedacosDoSite(paginas);
+  return paginas;
 }
 
 /** Catálogo: os produtos já sincronizados desta organização. */
@@ -577,6 +585,18 @@ export async function processRagIndexer(row: EventRow): Promise<HandlerResult> {
         "Falta uma chave da OpenAI para preparar o material. Cadastre uma em IA › Credenciais " +
           "e a indexação recomeça sozinha — nada do que você enviou foi perdido.",
       );
+      // O HORÁRIO DO SITE não depende de chave de embedding: sem ele a agenda
+      // não oferece "usar o horário do site". Lido UMA vez (enquanto a fonte
+      // ainda não tem `horario_do_site`), não a cada nova tentativa — o site é
+      // do cliente e não deve ser relido em laço.
+      if (
+        canonizarTipoDeFonte(fonte.source_type) === "site" &&
+        !Object.prototype.hasOwnProperty.call(fonte.source_metadata ?? {}, "horario_do_site")
+      ) {
+        await lerEAnotarSite(fonte).catch((err) =>
+          console.warn("[rag-indexer] leitura do horário do site falhou", fonte.id, err instanceof Error ? err.message : String(err)),
+        );
+      }
       // `retry` e não `skipped`: o drain conta `skipped` como sucesso e marca o
       // evento consumido para sempre. Quem cadastrasse a chave amanhã não teria
       // mais nada esperando.

@@ -56,7 +56,7 @@ export interface EstadoDaLinha {
   /** Item do plano na assinatura do Stripe (para trocar no upgrade). */
   itemDoPlano?: string | null;
   /** Consumo do ciclo — ver `usoDoCicloAtual`. Guardado cru; quem lê normaliza. */
-  uso?: unknown;
+  consumo?: unknown;
   /** Saldo pré-pago (Pix) para minutos além do plano, em centavos. */
   saldoCentavos?: number;
   /** Minutos além do plano sem saldo para pagar, em centavos — quitado na próxima recarga. */
@@ -90,7 +90,7 @@ export function lerEstadoDaLinha(settings: unknown): EstadoDaLinha | null {
         : null,
     plano: ehPlanoDeLigacao(l.plano) ? l.plano : null,
     itemDoPlano: typeof l.itemDoPlano === "string" ? l.itemDoPlano : null,
-    uso: l.uso ?? null,
+    consumo: l.consumo ?? null,
     saldoCentavos: typeof l.saldoCentavos === "number" && Number.isFinite(l.saldoCentavos) ? Math.max(0, Math.round(l.saldoCentavos)) : 0,
     dividaCentavos: typeof l.dividaCentavos === "number" && Number.isFinite(l.dividaCentavos) ? Math.max(0, Math.round(l.dividaCentavos)) : 0,
     recargas: Array.isArray(l.recargas) ? l.recargas.map(String).slice(0, 50) : [],

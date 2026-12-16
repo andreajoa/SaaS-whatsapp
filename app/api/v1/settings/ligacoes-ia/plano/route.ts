@@ -28,12 +28,12 @@ export async function POST(req: NextRequest): Promise<Response> {
   try {
     const r = await escolherPlano(createAdminClient(), authz.org.orgId, b.plano);
     void audit({
-      action: "ligacoes_ia.plano_trocado",
+      action: "settings.ligacoes_ia_changed",
       organizationId: authz.org.orgId,
       resourceType: "organizations",
       resourceId: authz.org.orgId,
       requestId,
-      metadata: { plano: r.plano },
+      metadata: { mudanca: "plano", plano: r.plano },
     });
     return ok(r, { requestId });
   } catch (err) {

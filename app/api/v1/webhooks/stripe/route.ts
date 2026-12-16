@@ -117,13 +117,13 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       if (recarga.paga) {
         const r = await creditarRecarga(admin, recarga.orgId, { sessao: recarga.sessao, centavos: recarga.centavos });
         void audit({
-          action: "ligacoes_ia.recarga_creditada",
+          action: "settings.ligacoes_ia_changed",
           organizationId: recarga.orgId,
           resourceType: "organizations",
           resourceId: recarga.orgId,
           requestId,
           bypassedRls: true,
-          metadata: { centavos: recarga.centavos, creditado: r.creditado, quitado: r.quitado ?? 0 },
+          metadata: { mudanca: "recarga", centavos: recarga.centavos, creditado: r.creditado, quitado: r.quitado ?? 0 },
         });
       }
       return ok({ recebido: true, recarga: true, paga: recarga.paga }, { requestId });

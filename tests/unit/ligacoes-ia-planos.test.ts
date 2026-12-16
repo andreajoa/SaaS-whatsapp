@@ -152,7 +152,7 @@ const LINHA: EstadoDaLinha = {
 
 describe("contarLigacao / creditarRecarga", () => {
   it("passa do limite sem saldo → atende curto; recarga quita e volta ao normal", async () => {
-    const b = bancoDe({ ...LINHA, uso: { ...cicloVazio("x"), minutosIa: 0 } });
+    const b = bancoDe({ ...LINHA, consumo: { ...cicloVazio("x"), minutosIa: 0 } });
     bancoDaVez.atual = b;
     const avisar = vi.fn(async () => undefined);
     const motor = vi.fn(async () => ({ ok: true }));

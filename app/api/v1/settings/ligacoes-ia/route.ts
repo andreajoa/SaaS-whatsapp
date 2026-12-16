@@ -56,7 +56,7 @@ export async function GET(_req: NextRequest): Promise<Response> {
     let plano = null;
     if (estado?.status === "ativa" && estado.plano) {
       const ate = await fimDoCiclo(createAdminClient(), authz.org.orgId);
-      const uso = usoDoCicloAtual(estado.uso, ate);
+      const uso = usoDoCicloAtual(estado.consumo, ate);
       plano = {
         ...resumoDoUso(estado.plano, uso, estado.saldoCentavos ?? 0),
         ate,

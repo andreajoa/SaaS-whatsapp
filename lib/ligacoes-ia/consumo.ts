@@ -69,7 +69,7 @@ export async function contarLigacao(
   if (!estado.plano) return { ignorada: "sem_plano" };
 
   const ate = await fimDoCiclo(admin, orgId);
-  const uso = usoDoCicloAtual(estado.uso, ate);
+  const uso = usoDoCicloAtual(estado.consumo, ate);
   const r = consumirMinutos(estado.plano, uso, estado.saldoCentavos ?? 0, {
     id: ligacao.id,
     minutos: Math.max(1, Math.ceil(ligacao.segundos / 60)),
@@ -80,7 +80,7 @@ export async function contarLigacao(
   const curtoAntes = atendeCurto(estado);
   const novo: EstadoDaLinha = {
     ...estado,
-    uso: r.uso,
+    consumo: r.uso,
     saldoCentavos: r.saldoCentavos,
     dividaCentavos: (estado.dividaCentavos ?? 0) + r.semSaldo * MINUTO_EXTRA_CENTAVOS,
   };

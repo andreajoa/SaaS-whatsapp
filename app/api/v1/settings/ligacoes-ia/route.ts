@@ -36,6 +36,7 @@ import {
 } from "@/lib/ligacoes-ia/ligacoes";
 import { atendeCurto, fimDoCiclo } from "@/lib/ligacoes-ia/consumo";
 import { MINUTO_EXTRA_CENTAVOS, PLANOS_DE_LIGACAO, RECARGAS_PIX, resumoDoUso, usoDoCicloAtual } from "@/lib/ligacoes-ia/modos";
+import { ultimasLigacoes, type UltimaLigacao } from "@/lib/ligacoes-ia/historico";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -45,6 +46,24 @@ async function settingsDa(orgId: string): Promise<unknown> {
   const { data, error } = await admin.from("organizations").select("settings").eq("id", orgId).maybeSingle();
   if (error) throw new Error(error.message);
   return data?.settings ?? null;
+}
+
+/**
+ * As últimas ligações que a IA atendeu, juntando as fichas dos contatos que têm
+ * ligação (`source_metadata.ligacoes_ia`). Falhar aqui não derruba a tela da
+ * linha: a lista vem vazia e o resto continua.
+ */
+async function ultimasDa(orgId: string): Promise<UltimaLigacao[]> {
+  const { data, error } = await createAdminClient()
+    .from("contacts")
+    .select("id, name, display_name, phone_number, ligacoes:source_metadata->ligacoes_ia")
+    .eq("organization_id", orgId)
+    .eq("is_anonymized", false)
+    .not("source_metadata->ligacoes_ia", "is", null)
+    .order("last_activity_at", { ascending: false, nullsFirst: false })
+    .limit(40);
+  if (error || !data) return [];
+  return ultimasLigacoes(data as Parameters<typeof ultimasLigacoes>[0], 20);
 }
 
 export async function GET(_req: NextRequest): Promise<Response> {
@@ -75,6 +94,7 @@ export async function GET(_req: NextRequest): Promise<Response> {
         minutoExtraCentavos: MINUTO_EXTRA_CENTAVOS,
         recargas: RECARGAS_PIX,
         plano,
+        ultimas: estado?.status === "ativa" ? await ultimasDa(authz.org.orgId) : [],
         ddds: DDDS,
         linha: estado
           ? {

@@ -1,4 +1,5 @@
 import { SimuladorMensal } from "@/components/site/SimuladorMensal";
+import { ID_DA_SECAO_DE_LIGACOES, PERGUNTA_DAS_LIGACOES, SecaoLigacoesIA } from "@/components/site/SecaoLigacoesIA";
 import { contatoOficial } from "@/lib/marketing/contato";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -116,6 +117,7 @@ const FAQ = [
     answer:
       "Cobramos só a assinatura. Pela API oficial do WhatsApp, a Meta pode cobrar por algumas mensagens (como as de campanha), direto na sua conta do WhatsApp Business.",
   },
+  PERGUNTA_DAS_LIGACOES,
   {
     question: "Posso trocar de plano ou cancelar?",
     answer:
@@ -162,6 +164,13 @@ export default async function PaginaDePrecos() {
           <h1>Quantas pessoas atendem no seu WhatsApp?</h1>
           <p className={styles.intro}>
             Para um número e até três pessoas, comece pelo Essencial. Todos os planos incluem IA, agenda e histórico das conversas. Teste por {DIAS_DE_TRIAL} dias com cartão. Renovação automática se não cancelar. O uso de IA é pago à parte ao provedor escolhido.
+          </p>
+          <p className={styles.intro}>
+            Sua empresa também recebe ligações? A IA atende o telefone 24 horas e cada ligação vira texto no painel.{" "}
+            <a href={`#${ID_DA_SECAO_DE_LIGACOES}`} data-medir="precos-ligacoes">
+              Veja os planos de ligações
+            </a>
+            .
           </p>
         </section>
 
@@ -212,6 +221,8 @@ export default async function PaginaDePrecos() {
             </div>
           </div>
         </section>
+
+        <SecaoLigacoesIA cadastro="/signup" whatsappDeVendas={contatoOficial(env.NEXT_PUBLIC_APP_URL)?.whatsapp} />
 
         <SimuladorMensal mercado={mercado} planos={vendidos} dias={DIAS_DE_TRIAL} whatsapp={contatoOficial(env.NEXT_PUBLIC_APP_URL)?.whatsapp} />
 

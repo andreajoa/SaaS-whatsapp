@@ -20,6 +20,7 @@ import { TimelineView } from "@/components/contacts/TimelineView";
 import { EditContactDialog } from "@/components/contacts/EditContactDialog";
 import { AnonymizeDialog } from "@/components/contacts/AnonymizeDialog";
 import { PropostasDeDado } from "@/components/contacts/PropostasDeDado";
+import { LigacoesDaIA } from "@/components/contacts/LigacoesDaIA";
 import { ConversaNoDossie } from "@/components/kanban/ConversaNoDossie";
 import { rotuloDoContato } from "@/lib/contacts/rotulo-do-contato";
 import { phoneForDisplay } from "@/lib/channels/phone-variants";
@@ -128,6 +129,10 @@ export function ContactDetailClient({ contactId }: Props) {
           aoDecidir={() => void q.refetch()}
         />
       )}
+
+      {/* Fora das abas pelo mesmo motivo das propostas: é o que o dono veio ver
+          quando abre a ficha de quem ligou. Some se o contato nunca ligou. */}
+      {!contact.is_anonymized && <LigacoesDaIA sourceMetadata={contact.source_metadata} />}
 
       <Tabs defaultValue="overview">
         <TabsList>

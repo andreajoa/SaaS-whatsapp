@@ -7,6 +7,7 @@ import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
 import { resumoDaJornada, type HorarioDoSite as Sugestao } from "@/lib/agenda/horario-do-site";
 import { CalendarCheck } from "@/lib/ui/icons";
+import { cn } from "@/lib/utils";
 
 /**
  * "Achamos seu horário no site. Usar na agenda?"
@@ -26,7 +27,7 @@ interface Resposta {
   data: { sugestao: Sugestao | null; sem_horario: number; pode_aplicar: boolean };
 }
 
-export function HorarioDoSite() {
+export function HorarioDoSite({ className }: { className?: string } = {}) {
   const t = useT();
   const qc = useQueryClient();
   const { data } = useQuery({
@@ -47,7 +48,7 @@ export function HorarioDoSite() {
       <div
         data-testid="horario-do-site-usado"
         role="status"
-        className="flex items-start gap-3 rounded-md border border-border bg-surface p-4 text-sm"
+        className={cn("flex items-start gap-3 rounded-md border border-border bg-surface p-4 text-sm", className)}
       >
         <CalendarCheck size={20} aria-hidden className="mt-0.5 shrink-0 text-accent-700" />
         <p>
@@ -64,7 +65,10 @@ export function HorarioDoSite() {
   return (
     <div
       data-testid="horario-do-site"
-      className="flex flex-col gap-3 rounded-md border border-accent-300 bg-surface p-4 text-sm sm:flex-row sm:items-start sm:justify-between"
+      className={cn(
+        "flex flex-col gap-3 rounded-md border border-accent-300 bg-surface p-4 text-sm sm:flex-row sm:items-start sm:justify-between",
+        className,
+      )}
     >
       <div className="flex items-start gap-3">
         <CalendarCheck size={20} aria-hidden className="mt-0.5 shrink-0 text-accent-700" />

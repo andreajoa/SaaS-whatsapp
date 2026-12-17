@@ -1,7 +1,7 @@
 /**
  * /api/v1/agenda/horario-do-site — "Achamos seu horário no site. Usar na agenda?"
  *
- * GET  → a sugestão (o horário que a leitura do site achou) e se ainda há
+ * GET  → (qualquer membro, inclusive suporte só-leitura) a sugestão (o horário que a leitura do site achou) e se ainda há
  *        responsável de atendimento sem horário publicado.
  * POST → manager+ confirma: grava a jornada SÓ em quem ainda não publicou.
  *
@@ -25,7 +25,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(): Promise<Response> {
   const requestId = randomUUID();
-  const authz = await requireRole("agent", { requestId, resource: "horario_do_site" });
+  const authz = await requireRole("viewer", { requestId, resource: "horario_do_site" });
   if (!authz.ok) return authz.response;
   try {
     const { sugestao, semHorario } = await estadoDoHorarioDoSite(createAdminClient(), authz.org.orgId);

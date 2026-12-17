@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { HorarioDoSite } from "@/components/agenda/HorarioDoSite";
 import Link from "next/link";
 import { loadAuthUser, resolveActiveOrg } from "@/lib/auth/server";
 import { InboxLayout } from "@/components/inbox/InboxLayout";
@@ -35,5 +36,14 @@ export default async function InboxPage({
     );
   }
   const { id } = await searchParams;
-  return <InboxLayout initialSelectedId={id ?? null} />;
+  // Primeira tela depois do login: o aviso "Achamos seu horário no site" aparece
+  // aqui também, para o dono não precisar procurar a Agenda (some sozinho quando
+  // não há sugestão ou o horário já foi usado).
+  // Sem aviso, o Inbox fica exatamente como era (o componente não desenha nada).
+  return (
+    <>
+      <HorarioDoSite className="mb-4" />
+      <InboxLayout initialSelectedId={id ?? null} />
+    </>
+  );
 }

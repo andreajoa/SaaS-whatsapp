@@ -652,7 +652,7 @@ export function CRMSidePanel({ conversation }: Props) {
                       {t(ESTADO_LEGIVEL[d.estado] ?? d.estado)}
                     </span>
                     <span className="shrink-0 tabular-nums text-muted-foreground">
-                      {t("há")} {horasDesde(d.aberta_em)}h
+                      {t("há")} {horasDesde(d.aberta_em) < 48 ? `${horasDesde(d.aberta_em)}h` : `${Math.floor(horasDesde(d.aberta_em) / 24)} ${t("dias")}`}
                     </span>
                   </div>
                   {/* O invariante 4 na frase, não só na cor: quem enxerga mal

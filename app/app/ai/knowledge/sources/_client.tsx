@@ -1,5 +1,6 @@
 "use client";
 
+import { HorarioDoSite } from "@/components/agenda/HorarioDoSite";
 import { useT } from "@/hooks/i18n/useT";
 import { useCallback, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -71,6 +72,7 @@ export function AcervoClient({ initialSources, initialChave, agentes }: Props) {
   return (
     <div className="space-y-5">
       <ChaveDeConhecimento estado={estado} onChaveCadastrada={recarregar} />
+      <HorarioDoSite />
 
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-text-muted">
